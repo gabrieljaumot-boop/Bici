@@ -1,0 +1,48 @@
+name: Carrers per al planificador
+
+# Descarrega els carrers d'OpenStreetMap (Overpass) i els desa a web/xarxa/
+# perquè el planificador calculi les rutes a l'instant i sense connexió.
+# S'executa sol cada mes i també es pot llançar a mà: Actions → "Carrers per al planificador" → Run workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      zones:
+        description: "Zones (amb, maresme, girona, tarragona, lleida, reus, sabadell-terrassa, mataro, o 'totes')"
+        default: "totes"
+      refresh:
+        description: "Tornar a descarregar també les que ja hi són (true/false)"
+        default: "false"
+  schedule:
+    - cron: "17 3 1 * *"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: xarxa
+  cancel-in-progress: false
+
+jobs:
+  xarxa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Descarrega els carrers
+        run: |
+          ZONES="${{ github.event.inputs.zones || 'totes' }}"
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event.inputs.refresh }}" = "true" ]; then R="--refresh"; else R=""; fi
+          python3 web/eines/xarxa.py --zona "$ZONES" $R
+      - name: Desa els canvis
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/xarxa
+          if git diff --cached --quiet; then echo "Sense canvis"; exit 0; fi
+          git commit -m "Actualitza els carrers del planificador ($(date +%Y-%m-%d))"
+          git pull --rebase origin main
+          git push origin main

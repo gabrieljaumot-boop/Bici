@@ -23,6 +23,7 @@ MIRRORS = ['https://overpass-api.de/api/interpreter',
            'https://overpass.private.coffee/api/interpreter']
 ZONES = {
     'amb': (41.25, 1.90, 41.54, 2.33),
+    'maresme': (41.47, 2.25, 41.70, 2.80),
     'girona': (41.93, 2.76, 42.02, 2.88),
     'tarragona': (41.07, 1.13, 41.17, 1.30),
     'lleida': (41.58, 0.56, 41.66, 0.68),
@@ -136,33 +137,40 @@ def fetch(q):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--zona', default='amb'); ap.add_argument('--bbox'); ap.add_argument('--out', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'xarxa'))
+    ap.add_argument('--zona', default='amb', help="una o més zones separades per comes, o 'totes'")
+    ap.add_argument('--bbox'); ap.add_argument('--out', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'xarxa'))
+    ap.add_argument('--refresh', action='store_true', help='torna a descarregar també les teules que ja existeixen')
     a = ap.parse_args()
-    s, w, n, e = map(float, a.bbox.split(',')) if a.bbox else ZONES[a.zona]
+    boxes = [tuple(map(float, a.bbox.split(',')))] if a.bbox else [ZONES[z] for z in (ZONES if a.zona == 'totes' else a.zona.split(','))]
     os.makedirs(a.out, exist_ok=True)
     ip = os.path.join(a.out, 'index.json')
     idx = json.load(open(ip)) if os.path.exists(ip) else {'v': 1, 'tile': TILE, 'tiles': []}
     have = set(idx['tiles'])
-    tys = range(math.floor(s / TILE), math.floor(n / TILE) + 1); txs = range(math.floor(w / TILE), math.floor(e / TILE) + 1)
-    todo = [(ty, tx) for ty in tys for tx in txs]
-    print(f'{len(todo)} teules a descarregar')
+    todo = []
+    for s, w, n, e in boxes:
+        for ty in range(math.floor(s / TILE), math.floor(n / TILE) + 1):
+            for tx in range(math.floor(w / TILE), math.floor(e / TILE) + 1):
+                if (ty, tx) not in todo and (a.refresh or f'{ty}_{tx}' not in have): todo.append((ty, tx))
+    print(f'{len(todo)} teules a descarregar', flush=True)
+    fails = 0
     for k, (ty, tx) in enumerate(todo, 1):
         b = [round(ty * TILE, 5), round(tx * TILE, 5), round((ty + 1) * TILE, 5), round((tx + 1) * TILE, 5)]
         key = f'{ty}_{tx}'
         try:
             osm = fetch(query(*b))
+            if osm.get('remark') and 'error' in osm['remark'].lower(): raise RuntimeError(osm['remark'])
         except Exception as ex:
-            print(f'  {key}: error ({ex}), la saltem'); continue
+            fails += 1; print(f'  {key}: error ({ex}), la saltem', flush=True); continue
         out = convert(osm, b)
         if not out['w']:
-            print(f'  [{k}/{len(todo)}] {key}: buida'); continue
+            print(f'  [{k}/{len(todo)}] {key}: buida', flush=True); continue
         json.dump(out, open(os.path.join(a.out, key + '.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
         have.add(key)
-        print(f'  [{k}/{len(todo)}] {key}: {len(out["w"])} vies')
+        print(f'  [{k}/{len(todo)}] {key}: {len(out["w"])} vies', flush=True)
         idx['tiles'] = sorted(have); idx['date'] = time.strftime('%Y-%m-%d')
         json.dump(idx, open(ip, 'w'))
         time.sleep(3)
-    print('Fet. Puja la carpeta xarxa/ juntament amb la web.')
+    print(f'Fet ({fails} errors). Puja la carpeta xarxa/ juntament amb la web.')
 
 
 if __name__ == '__main__':

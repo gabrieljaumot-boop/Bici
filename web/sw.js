@@ -1,6 +1,6 @@
 /* Rodem · service worker: app sense connexió */
 const V='rodem-dfe942ac';
-const CORE=['./','index.html','app.9e2bd0f6.js','data.json','geo.topo.json','stats.json','plan_demo.json','xarxa/index.json','osm.json','bcn_carrers.json','icon.svg','hero.webp','hero-s.webp','hero-dark.webp','icon-192.png','icon-512.png','manifest.webmanifest','fonts/instrument-sans-latin-400-normal.woff2','fonts/instrument-sans-latin-500-normal.woff2','fonts/instrument-sans-latin-600-normal.woff2','fonts/instrument-sans-latin-700-normal.woff2'];
+const CORE=['./','index.html','app.688c9d56.js','data.json','geo.topo.json','stats.json','plan_demo.json','xarxa/index.json','osm.json','bcn_carrers.json','icon.svg','hero.webp','hero-s.webp','hero-dark.webp','icon-192.png','icon-512.png','manifest.webmanifest','fonts/instrument-sans-latin-400-normal.woff2','fonts/instrument-sans-latin-500-normal.woff2','fonts/instrument-sans-latin-600-normal.woff2','fonts/instrument-sans-latin-700-normal.woff2'];
 const TILES='rodem-tiles',FONTS='rodem-fonts',MAXT=6000;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('rodem-')&&!['rodem-tiles','rodem-fonts','rodem-xarxa'].includes(k)&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
