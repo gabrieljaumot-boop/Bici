@@ -1,0 +1,519 @@
+Bellvís|2251
+Albatàrrec|2247
+Torregrossa|2227
+Bagà|2181
+Ullastrell|2179
+Callús|2151
+Castellví de Rosanes|2098
+Olesa de Bonesvalls|2092
+Arbeca|2085
+Alforja|2027
+Vallfogona de Balaguer|2016
+Vallmoll|1937
+el Montmell|1916
+Naut Aran|1896
+Seròs|1890
+Batea|1881
+Soses|1870
+Ribes de Freser|1846
+la Secuita|1828
+Oliana|1828
+la Riera de Gaià|1806
+Bordils|1801
+Avinyonet del Penedès|1745
+Alp|1727
+Cabrera d'Anoia|1712
+Avinyonet de Puigventós|1689
+Tivissa|1624
+Ascó|1609
+Ivars d'Urgell|1591
+Sarral|1588
+Fonollosa|1584
+Albesa|1571
+Benavent de Segrià|1571
+Llívia|1561
+Artesa de Lleida|1536
+Torrelavit|1509
+Palau-saverdera|1498
+Santa Eulàlia de Riuprimer|1486
+Sant Iscle de Vallalta|1463
+Font-rubí|1432
+Castellnou de Bages|1430
+Puigverd de Lleida|1417
+Vallbona d'Anoia|1405
+Miralcamp|1389
+Vila-rodona|1379
+Anglesola|1370
+Riudecanyes|1359
+el Pla del Penedès|1352
+Térmens|1344
+Almoster|1338
+Cabra del Camp|1325
+Perafort|1319
+Sant Martí de Tous|1273
+Llers|1262
+Sant Martí de Centelles|1260
+Torà|1253
+la Fuliola|1249
+Riudecols|1248
+Bellcaire d'Urgell|1226
+Sant Guim de Freixenet|1214
+Olost|1213
+Puigpelat|1208
+Serinyà|1196
+Cercs|1193
+Benissanet|1192
+Figaró-Montmany|1190
+Vilajuïga|1183
+Verges|1180
+Viladrau|1175
+Botarell|1170
+Vilanova de Bellpuig|1168
+Montferrer i Castellbò|1163
+Masdenverge|1149
+Vilobí del Penedès|1149
+Flaçà|1145
+Bossòst|1144
+Riba-roja d'Ebre|1126
+la Vall de Boí|1119
+Calders|1114
+la Pobla de Lillet|1107
+Vilanova de la Barca|1100
+Gimenells i el Pla de la Font|1095
+Montesquiu|1095
+Portbou|1082
+Santa Maria d'Oló|1078
+Os de Balaguer|1072
+el Port de la Selva|1058
+Vilanova de Segrià|1057
+Bàscara|1055
+Isona i Conca Dellà|1042
+Cornudella de Montsant|1033
+Sant Cugat Sesgarrigues|1028
+Corbera d'Ebre|1016
+Olius|1003
+Sant Llorenç de Morunys|1000
+Cervià de Ter|997
+Castellserà|992
+la Llacuna|984
+l'Aleixar|980
+Garriguella|967
+Aiguamúrcia|965
+Ribera d'Urgellet|960
+Guardiola de Berguedà|951
+Castellfollit de la Roca|947
+Sant Bartomeu del Grau|939
+Tivenys|937
+Esterri d'Àneu|920
+Rellinars|920
+Maials|916
+Agullana|910
+Olvan|910
+Barbens|908
+Saus, Camallera i Llampaies|908
+Sudanell|897
+Maspujols|893
+Vimbodí i Poblet|893
+Castelldans|891
+Verdú|885
+Sant Feliu de Buixalleu|878
+Santa Maria de Martorelles|872
+Sant Jordi Desvalls|867
+la Fatarella|856
+Tornabous|842
+Sant Miquel de Fluvià|840
+Lladó|828
+Carme|819
+Camarasa|818
+Vila-sacra|815
+Organyà|809
+Fondarella|807
+Òrrius|806
+Fortià|801
+Ginestar|800
+els Alamús|799
+Torrelameu|799
+Rasquera|796
+Menàrguens|793
+la Torre de Cabdella|787
+Vilalba Sasserra|780
+Castellcir|778
+Maçanet de Cabrenys|775
+Sidamon|769
+l'Albi|764
+Pratdip|763
+Bonastre|762
+la Granadella|762
+Monistrol de Calders|762
+les Masies de Roda|749
+Canet d'Adri|744
+Vila-sana|744
+Bellcaire d'Empordà|737
+Castellnou de Seana|728
+Vilabella|725
+la Portella|723
+la Galera|717
+Muntanyola|712
+Sant Martí de Llémena|705
+Capmany|691
+Miravet|683
+Sant Climent Sescebes|675
+Sant Martí de Riucorb|675
+Prades|671
+Sant Quirze Safaja|671
+Castellolí|659
+el Poal|652
+Cervià de les Garrigues|640
+Montgai|640
+Sant Mateu de Bages|637
+Vilagrassa|633
+la Torre de l'Espanyol|630
+Puigdàlber|629
+Sant Feliu Sasserra|629
+Solivella|627
+el Far d'Empordà|626
+Godall|621
+Montellà i Martinet|619
+Vilalba dels Arcs|614
+la Nou de Gaià|611
+Vilanova d'Escornalbou|611
+Campins|609
+Àger|608
+Marçà|599
+Querol|595
+Rajadell|594
+Pau|590
+Coll de Nargó|583
+Massalcoreig|576
+Sant Boi de Lluçanès|574
+Oristà|571
+Guils de Cerdanya|568
+la Riba|568
+Masllorenç|567
+Vilaplana|560
+Nulles|557
+els Prats de Rei|554
+Darnius|549
+Mas de Barberans|546
+Castelló de Farfanya|543
+Paüls|543
+Garcia|540
+l'Albiol|538
+Fontanals de Cerdanya|531
+Salomó|530
+Riudaura|528
+Sant Joan de Mollet|526
+Rodonyà|522
+els Plans de Sió|521
+Belianes|518
+Pontons|518
+Alió|506
+Vilaller|506
+Fogars de Montclús|503
+Pira|499
+el Pont d'Armentera|498
+Bolvir|497
+Sant Ramon|495
+Ger|494
+Colera|490
+Maià de Montcal|488
+Barberà de la Conca|480
+el Masroig|480
+Montoliu de Lleida|477
+la Tallada d'Empordà|476
+Montmajor|474
+Montferri|473
+Arnes|463
+Vilanova de Meià|462
+Castellfollit del Boix|460
+Alt Àneu|457
+la Sentiu de Sió|454
+la Pera|452
+Argelaguer|451
+Vinaixa|449
+Soriguera|447
+Vilada|443
+Torre-serona|440
+Esponellà|438
+Perafita|438
+Conca de Dalt|435
+Penelles|435
+les Avellanes i Santa Linya|430
+Parlavà|429
+Gualta|428
+Llardecans|427
+Algerri|426
+Borredà|426
+Capçanes|426
+Vinebre|426
+Freginals|425
+Osor|422
+Porrera|417
+Ulldemolins|414
+Espolla|412
+Preixana|404
+el Rourell|403
+Vilanant|402
+l'Estany|401
+Santa Llogaia d'Àlguema|400
+Ordis|396
+Blancafort|393
+Brunyola i Sant Martí Sapresa|393
+Collsuspina|390
+Preixens|390
+Juncosa|389
+Jafre|387
+Sanaüja|387
+Sarroca de Lleida|381
+Vall de Cardós|381
+Espot|379
+Montseny|379
+Molló|373
+Vilamacolum|373
+Sant Aniol de Finestres|372
+Alfara de Carles|363
+Sant Martí Sesgueioles|360
+Santa Fe del Penedès|360
+Salàs de Pallars|354
+Copons|352
+Peramola|349
+Mieres|348
+Cantallops|346
+Figuerola del Camp|346
+Baix Pallars|344
+la Pobla de Massaluca|344
+l'Albagés|343
+Cubells|342
+Terrades|342
+Tavèrnoles|341
+Llavorsí|336
+la Palma d'Ebre|335
+Poboleda|333
+l'Espluga Calba|332
+Isòvol|330
+Rupià|329
+el Soleràs|317
+Vilanova de Sau|317
+Marganell|310
+el Molar|308
+Planoles|306
+Sunyer|306
+Palau-sator|305
+Almatret|303
+Navès|302
+Cabacés|301
+Saldes|300
+Masarac i Vilarnadal|296
+Bellaguarda|295
+Bellmunt del Priorat|294
+Cistella|294
+el Brull|293
+Aguilar de Segarra|291
+Foixà|291
+Lluçà|289
+Pontós|289
+la Masó|288
+Lles de Cerdanya|288
+Madremanya|288
+Talavera|285
+Alfés|284
+la Coma i la Pedra|283
+la Guingueta d'Àneu|283
+Es Bòrdes|281
+Rupit i Pruit|281
+Cabanelles|280
+Regencós|279
+Pinós|277
+Malla|274
+Torrebesses|273
+Vallcebre|272
+Alpens|270
+Das|270
+les Valls d'Aguilar|269
+Ullastret|266
+Riner|264
+Riumors|264
+l'Espunyola|263
+Gavet de la Conca|262
+Sant Martí Vell|262
+Sant Llorenç de la Muga|258
+Puiggròs|257
+els Guiamets|256
+Espinelves|254
+Lladorre|254
+Prats i Sansor|254
+Bovera|253
+Prullans|252
+Crespià|251
+Sant Miquel de Campmajor|250
+Guimerà|249
+Puigverd d'Agramunt|247
+Rocafort de Queralt|246
+Fígols i Alinyà|244
+Alcanó|240
+Caseres|240
+Rubió|240
+Maldà|239
+Rabós|239
+Gratallops|232
+Mura|232
+Odèn|231
+Sant Julià de Cerdanyola|231
+Serra de Daró|231
+la Baronia de Rialb|230
+les Piles|230
+Biure|225
+Duesaigües|223
+Vallfogona de Ripollès|222
+Vallbona de les Monges|221
+la Selva de Mar|220
+Aspa|219
+Sora|219
+Mollet de Peralada|215
+Gósol|214
+Ultramort|214
+Vilopriu|213
+Massoteres|212
+Pujalt|212
+Talamanca|212
+Viladasens|212
+Bassella|210
+la Pobla de Cérvoles|209
+Llobera|208
+la Bisbal de Montsant|207
+Urús|207
+la Vilella Baixa|206
+Queralbs|206
+Beuda|205
+els Garidells|204
+Pinell de Solsonès|203
+Vilamaniscle|202
+Foradada|200
+Montmaneu|200
+les Llosses|199
+el Milà|197
+Gombrèn|197
+Oliola|195
+Ossó de Sió|195
+Sant Guim de la Plana|195
+Vilanova de l'Aguda|195
+Ciutadilla|194
+el Vilosell|192
+Santa Cecília de Voltregà|192
+Setcases|192
+Toses|192
+els Omellons|189
+la Vansa i Fórnols|189
+Pedret i Marzà|188
+Garrigoles|186
+Lladurs|185
+Mont-ral|185
+Bellmunt d'Urgell|183
+Montoliu de Segarra|181
+Orpí|179
+Gaià|178
+Pradell de la Teixeta|178
+Biosca|177
+Siurana|177
+Vilamòs|176
+Santa Maria de Merlès|175
+Calonge de Segarra|174
+Gallifa|174
+Viver i Serrateix|173
+Tarroja de Segarra|172
+Vilaür|170
+Vidrà|169
+Fontanilles|168
+Albanyà|167
+Campelles|165
+el Pont de Bar|165
+les Oluges|165
+Castellar de n'Hug|164
+Granyena de les Garrigues|164
+la Floresta|164
+Sant Mori|164
+Santa Maria de Besora|164
+Castellar del Riu|163
+la Nou de Berguedà|163
+el Cogul|162
+Estaràs|162
+Passanant i Belltall|162
+Abella de la Conca|161
+Colldejou|161
+Pardines|161
+Clariana de Cardener|160
+Renau|158
+Sant Pere Sallavinera|158
+Sales de Llierca|157
+Senterada|157
+Sagàs|154
+Castellfollit de Riubregós|151
+Granyena de Segarra|147
+Castellar de la Ribera|144
+la Morera de Montsant|144
+Tírvia|144
+Granyanella|140
+Sant Martí d'Albars|140
+els Torms|138
+Santa Maria de Miralles|137
+Torroja del Priorat|137
+Palau de Santa Eulàlia|136
+Guixers|135
+Estamariu|133
+Llimiana|132
+Montclar|132
+Tavertet|131
+la Vilella Alta|130
+Arbolí|129
+l'Argentera|129
+Farrera|128
+Tarrés|125
+Sant Esteve de la Sarga|124
+Josa i Tuixén|123
+la Figuera|123
+Pontils|123
+els Omells de na Gaia|121
+la Torre de Fontaubella|119
+Alòs de Balaguer|118
+Sarroca de Bellera|114
+Conesa|113
+Meranges|111
+Vilanova de Prades|110
+Margalef|108
+Sant Agustí de Lluçanès|108
+Capafonts|106
+la Molsosa|105
+Ivorra|102
+Llorac|102
+Canejan|101
+Sobremunt|101
+el Lloar|100
+Riu de Cerdanya|99
+la Vajol|98
+Vallfogona de Riucorb|98
+Susqueda|95
+Capolat|92
+Fulleda|92
+Cabó|91
+Nalec|89
+Vallclara|89
+Montornès de Segarra|88
+Sant Sadurní d'Osormort|85
+Granera|83
+Arsèguel|78
+Bellprat|69
+Castell de l'Areny|69
+Tiurana|67
+Cabanabona|65
+Arres|63
+Esterri de Cardós|63
+Bausen|60
+Savallà del Comtat|48
+Senan|46
+la Quar|44
+Fígols|42
+Cava|40
+Forès|40
+la Febró|36
+Gisclareny|30
+Sant Jaume de Frontanyà|26

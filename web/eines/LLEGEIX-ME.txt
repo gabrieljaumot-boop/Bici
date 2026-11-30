@@ -1,0 +1,41 @@
+Rodem · eines
+
+actualitza.py  ->  baixa de carrilbici.opendata.cat (OpenStreetMap, ODbL) les xifres dels
+                   947 municipis i el traçat de tots els carrils bici de Catalunya, i
+                   regenera osm.json i stats.json al costat d'index.html.
+
+  1. pip install shapely
+  2. python3 actualitza.py
+  3. Torna a pujar la carpeta a Netlify.
+
+Recomanat un cop per setmana (la font s'actualitza cada setmana).
+
+------------------------------------------------------------
+PLANIFICADOR DE RUTES · xarxa de carrers (xarxa.py)
+------------------------------------------------------------
+El planificador calcula les rutes al teu navegador amb els carrers
+d'OpenStreetMap. Funciona de dues maneres:
+
+1) Sense fer res: la primera vegada que algú planifica una ruta en una
+   zona, l'app descarrega els carrers d'Overpass (servei públic d'OSM)
+   i els guarda al mòbil 30 dies. Després funciona sense connexió.
+
+2) Recomanat per a l'AMB: precalcula la xarxa i puja-la amb la web.
+   Les rutes surten a l'instant i funcionen offline des del primer dia.
+
+     cd eines
+     python3 xarxa.py                # Àrea Metropolitana de Barcelona
+     python3 xarxa.py --zona girona  # també: tarragona, lleida, reus,
+                                     # sabadell-terrassa, mataro
+
+   Crea la carpeta  xarxa/  (al costat d'index.html). Puja-la a Netlify
+   amb la resta. Repeteix-ho cada uns quants mesos per tenir els canvis
+   d'OSM (carrils nous, zones 30, superilles...).
+
+Què prioritza (perfil "Més segura"):
+  carril bici exclusiu > carril a la calçada > carrer de prioritat
+  invertida / plataforma única / superilla > zona 30 > carrer de vianants
+  (amb la bici a poc a poc) > carrer residencial > carrer amb trànsit >
+  via principal. Mai envia ningú per autopistes ni autovies, i respecta
+  els sentits únics (excepte on la bici pot anar a contrasentit). Si cal
+  anar a contrasentit, ho marca com a tram "a peu amb la bici".

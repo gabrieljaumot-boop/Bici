@@ -1,0 +1,169 @@
+#!/usr/bin/env python3
+"""
+Rodem · Descarrega la xarxa de carrers (OpenStreetMap) per al planificador de rutes.
+
+Genera teules de 0,04° a  ../xarxa/<ty>_<tx>.json  i  ../xarxa/index.json.
+Amb aquests fitxers publicats, el planificador funciona a l'instant i sense
+connexió a tota la zona descarregada. Sense ells, l'app descarrega la xarxa
+d'Overpass sobre la marxa (només cal connexió la primera vegada).
+
+Ús:
+    python3 xarxa.py                 # Àrea Metropolitana de Barcelona (per defecte)
+    python3 xarxa.py --zona girona   # altres zones predefinides (vegeu ZONES)
+    python3 xarxa.py --bbox 41.35,2.05,41.45,2.25   # s,w,n,e
+
+Només fa servir la biblioteca estàndard de Python 3. Respecta els límits
+d'Overpass: una petició cada pocs segons. L'AMB tarda uns 10-20 minuts.
+"""
+import json, math, os, sys, time, urllib.request, urllib.parse, argparse
+
+TILE = 0.04
+MIRRORS = ['https://overpass-api.de/api/interpreter',
+           'https://overpass.kumi.systems/api/interpreter',
+           'https://overpass.private.coffee/api/interpreter']
+ZONES = {
+    'amb': (41.25, 1.90, 41.54, 2.33),
+    'girona': (41.93, 2.76, 42.02, 2.88),
+    'tarragona': (41.07, 1.13, 41.17, 1.30),
+    'lleida': (41.58, 0.56, 41.66, 0.68),
+    'reus': (41.12, 1.07, 41.18, 1.13),
+    'sabadell-terrassa': (41.52, 1.97, 41.60, 2.15),
+    'mataro': (41.52, 2.40, 41.58, 2.47),
+}
+EXCL = 'motorway|motorway_link|construction|proposed|abandoned|platform|raceway|bus_guideway|elevator|via_ferrata|escape|rest_area|services|razed|disused'
+
+
+def query(s, w, n, e):
+    bb = f'{s},{w},{n},{e}'
+    return (f'[out:json][timeout:90];(way["highway"]["highway"!~"^({EXCL})$"]["area"!="yes"]["footway"!~"^(sidewalk|crossing)$"]'
+            f'["service"!~"^(parking_aisle|driveway|drive-through)$"]({bb});way["highway"="footway"]["bicycle"~"^(yes|designated|permissive)$"]({bb}););out body geom qt;')
+
+
+# ---------- classificació (idèntica a la de l'app, planner.js · classify) ----------
+LANEV = {'lane', 'track', 'opposite_lane', 'opposite_track', 'share_busway', 'shared_busway', 'opposite_share_busway'}
+NO = {'no', 'private', 'dismount'}
+
+
+def speed(v):
+    if not v: return None
+    v = v.strip().lower()
+    if v in ('walk', 'es:zone20', 'es:living_street'): return 10
+    if v in ('es:zone30',): return 30
+    try: return float(v.split()[0].replace('mph', ''))
+    except Exception: return None
+
+
+def classify(t):
+    """Retorna (classe, sentit). classe 0 = no apte."""
+    h = t.get('highway', ''); bic = t.get('bicycle', ''); acc = t.get('access', '')
+    if acc in ('private', 'no') and bic not in ('yes', 'designated', 'permissive'): return 0, 0
+    lanes = {t.get(k, '') for k in ('cycleway', 'cycleway:both', 'cycleway:left', 'cycleway:right')}
+    ms = speed(t.get('maxspeed')) or speed(t.get('zone:maxspeed')) or speed(t.get('maxspeed:type'))
+    c = 0
+    if h == 'cycleway' or (h in ('path', 'footway', 'bridleway', 'track', 'service', 'pedestrian') and bic == 'designated'):
+        c = 1
+    elif h in ('footway', 'path', 'bridleway', 'corridor'):
+        c = 4 if bic in ('yes', 'permissive') else 8
+    elif h == 'steps':
+        c = 9
+    elif h == 'pedestrian':
+        c = 8 if bic in NO else 4
+    elif h == 'living_street' or t.get('cyclestreet') == 'yes' or t.get('bicycle_road') == 'yes':
+        c = 10
+    elif h in ('residential', 'service', 'unclassified', 'road', 'track', 'busway'):
+        c = 5
+    elif h in ('tertiary', 'tertiary_link'):
+        c = 6
+    elif h in ('secondary', 'secondary_link', 'primary', 'primary_link', 'trunk', 'trunk_link'):
+        c = 7
+        if h.startswith('trunk') and bic not in ('yes', 'designated'): return 0, 0
+    else:
+        return 0, 0
+    if c in (5, 6, 7):
+        if bic in ('no',): return 0, 0
+        if lanes & LANEV: c = 2
+        elif t.get('motor_vehicle') in ('destination', 'no') or (ms and ms <= 20): c = 10
+        elif ms and ms <= 30: c = 3
+    # sentit
+    o = 0
+    ow = t.get('oneway', '');
+    if ow in ('yes', 'true', '1') or t.get('junction') in ('roundabout', 'circular'): o = 1
+    elif ow == '-1': o = 2
+    if c in (1, 4, 8, 9) and ow == '': o = 0
+    if t.get('oneway:bicycle') == 'no' or t.get('cycleway') in ('opposite', 'opposite_lane', 'opposite_track') \
+            or t.get('cycleway:left:oneway') == 'no' or t.get('cycleway:right:oneway') == 'no' or t.get('cycleway:both:oneway') == 'no':
+        o = 0
+    if c in (8, 9): o = 0  # a peu amb la bici
+    return c, o
+
+
+def convert(osm, bbox):
+    names, nidx, nodes, ways = {}, {}, [], []
+    for el in osm.get('elements', []):
+        if el.get('type') != 'way' or 'geometry' not in el: continue
+        t = el.get('tags', {})
+        c, o = classify(t)
+        if not c: continue
+        nm = t.get('name') or t.get('ref') or ''
+        if nm not in names: names[nm] = len(names)
+        ids = []
+        for nid, g in zip(el['nodes'], el['geometry']):
+            if g is None: continue
+            if nid not in nidx:
+                nidx[nid] = len(nodes) // 3
+                nodes += [nid, round(g['lat'] * 1e5), round(g['lon'] * 1e5)]
+            ids.append(nidx[nid])
+        if len(ids) < 2: continue
+        ways.append([c, o, names[nm]] + ids)
+    nl = [''] * len(names)
+    for k, v in names.items(): nl[v] = k
+    return {'v': 1, 'b': bbox, 'nm': nl, 'n': nodes, 'w': ways}
+
+
+def fetch(q):
+    data = urllib.parse.urlencode({'data': q}).encode()
+    last = None
+    for attempt in range(6):
+        url = MIRRORS[attempt % len(MIRRORS)]
+        try:
+            req = urllib.request.Request(url, data=data, headers={'User-Agent': 'Rodem/1.0 (https://rodem.cat)'})
+            with urllib.request.urlopen(req, timeout=180) as r:
+                return json.loads(r.read())
+        except Exception as e:
+            last = e; time.sleep(8 + attempt * 6)
+    raise last
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--zona', default='amb'); ap.add_argument('--bbox'); ap.add_argument('--out', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'xarxa'))
+    a = ap.parse_args()
+    s, w, n, e = map(float, a.bbox.split(',')) if a.bbox else ZONES[a.zona]
+    os.makedirs(a.out, exist_ok=True)
+    ip = os.path.join(a.out, 'index.json')
+    idx = json.load(open(ip)) if os.path.exists(ip) else {'v': 1, 'tile': TILE, 'tiles': []}
+    have = set(idx['tiles'])
+    tys = range(math.floor(s / TILE), math.floor(n / TILE) + 1); txs = range(math.floor(w / TILE), math.floor(e / TILE) + 1)
+    todo = [(ty, tx) for ty in tys for tx in txs]
+    print(f'{len(todo)} teules a descarregar')
+    for k, (ty, tx) in enumerate(todo, 1):
+        b = [round(ty * TILE, 5), round(tx * TILE, 5), round((ty + 1) * TILE, 5), round((tx + 1) * TILE, 5)]
+        key = f'{ty}_{tx}'
+        try:
+            osm = fetch(query(*b))
+        except Exception as ex:
+            print(f'  {key}: error ({ex}), la saltem'); continue
+        out = convert(osm, b)
+        if not out['w']:
+            print(f'  [{k}/{len(todo)}] {key}: buida'); continue
+        json.dump(out, open(os.path.join(a.out, key + '.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
+        have.add(key)
+        print(f'  [{k}/{len(todo)}] {key}: {len(out["w"])} vies')
+        idx['tiles'] = sorted(have); idx['date'] = time.strftime('%Y-%m-%d')
+        json.dump(idx, open(ip, 'w'))
+        time.sleep(3)
+    print('Fet. Puja la carpeta xarxa/ juntament amb la web.')
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rodem · Carrils bici i planificador de rutes en bici de Catalunya</title>
+<link rel="artifact-thumbnail" href="og.png">
+<meta name="description" content="El mapa de la bici de Catalunya: carrils bici dels 947 municipis, zones pacificades, vies verdes i un planificador de rutes que et porta pels carrers més tranquils. Gratis i sense registre.">
+<meta property="og:title" content="Rodem · Tota Catalunya en bici, en un sol mapa">
+<meta property="og:description" content="2.035 km de carril bici en 328 municipis, vies verdes i grans rutes. Busca el teu poble i surt a pedalar.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://rodem.cat/"><meta property="og:locale" content="ca_ES"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="en_GB"><meta property="og:site_name" content="Rodem"><link rel="canonical" href="https://rodem.cat/"><link rel="alternate" hreflang="ca" href="https://rodem.cat/"><link rel="alternate" hreflang="es" href="https://rodem.cat/?lang=es"><link rel="alternate" hreflang="en" href="https://rodem.cat/?lang=en"><link rel="alternate" hreflang="x-default" href="https://rodem.cat/">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#d4ecf3">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rodem"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preload" href="fonts/instrument-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Rodem","url":"https://rodem.cat/","description":"El mapa de la bici de Catalunya","inLanguage":["ca","es","en"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Rodem","url":"https://rodem.cat/","applicationCategory":"TravelApplication","operatingSystem":"Web, Android, iOS","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Mapa dels carrils bici de Catalunya i planificador de rutes en bici per carrils bici i zones pacificades.","inLanguage":"ca"}</script>
+<!--FAQLD-->
+<style>/*LEAFLET_CSS*/</style>
+<style>/*APP_CSS*/</style>
+<script>(function(){var h=location.hash.slice(1);if(!h||h==="mapa"||/^(ruta|comarca|municipi|provincia)-|^planifica/.test(h))document.documentElement.classList.add("boot-app")})()</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-loc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></symbol>
+  <symbol id="i-area" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></symbol>
+  <symbol id="i-mtn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 20l7-12 4 6 3-4 6 10z"/></symbol>
+  <symbol id="i-town" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21V10l5-3 5 3v11M13 21V6l4-3 4 3v15M3 21h18"/><path d="M7 13h2M7 17h2M16 9h2M16 13h2M16 17h2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#" aria-label="Rodem"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="currentColor"/><path d="M8 22.5c4.5-1 5.5-10 10-10s4.5 6.5 9 4.5" fill="none" stroke="#ff4f9a" stroke-width="3.4" stroke-linecap="round"/><circle cx="8" cy="22.5" r="2.2" fill="#fff"/></svg>Rodem</a>
+  <nav aria-label="Seccions"><a href="#planifica" data-i="nav_plan">Planifica</a><a href="#rutes" data-i="nav_routes">Rutes</a><a href="#dades" data-i="nav_data">Municipis</a><a href="#com" data-i="nav_how">Com funciona</a><a href="#preguntes" data-i="nav_faq">Preguntes</a></nav>
+  <div class="lang" role="group" aria-label="Idioma"><button data-l="ca" aria-pressed="true">CA</button><button data-l="es" aria-pressed="false">ES</button><button data-l="en" aria-pressed="false">EN</button></div>
+  <a class="btn" href="#mapa" data-i="cta_map">Obre el mapa</a>
+  <button class="menu" id="menuBtn" aria-label="Menú"><svg><use href="#i-menu"/></svg></button>
+</header>
+<div class="drawer" id="drawer"><div>
+  <button class="ibtn" id="drawerX" aria-label="Tanca" style="align-self:flex-end"><svg><use href="#i-x"/></svg></button>
+  <a href="#planifica" data-i="nav_plan">Planifica</a><a href="#rutes" data-i="nav_routes">Rutes</a><a href="#dades" data-i="nav_data">Municipis</a><a href="#com" data-i="nav_how">Com funciona</a><a href="#preguntes" data-i="nav_faq">Preguntes</a>
+  <a class="btn pink" href="#mapa" data-i="cta_map">Obre el mapa</a>
+</div></div>
+
+<main>
+<section class="hero band" aria-labelledby="h1">
+  <div class="wrap in">
+    <div class="copy">
+      <a class="hbadge" href="#planifica"><span class="dotp"></span><b data-i="hb_new">Nou</b><span data-i="hb_txt">Planificador de rutes per carrers tranquils</span><svg><use href="#i-arrow"/></svg></a>
+      <h1 id="h1"><span data-i="h1a">Tota Catalunya</span><span><span data-i="h1b1">en bici,</span> <em class="mk" data-i="h1b2">en un sol mapa</em></span></h1>
+      <p class="lead" data-i="lead">Els carrils bici dels 947 municipis, les vies verdes i un planificador que et porta pels carrers més tranquils. Gratis, sense app i sense registre.</p>
+      <div class="hsearch">
+        <form class="box" id="hform" role="search"><svg class="ic" style="color:var(--mute)"><use href="#i-search"/></svg><input id="hq" type="search" autocomplete="off" aria-label="Cerca" placeholder="Poble, carrer, adreça o ruta"><button class="btn pink" type="submit" aria-label="Cerca"><span data-i="go">Cerca</span><svg><use href="#i-arrow"/></svg></button></form>
+        <div class="results" id="hres" role="listbox"></div>
+      </div>
+      <div class="quick" id="quick"><button data-q="plan"><i style="background:var(--pac)"></i>Com hi vaig?</button><button data-q="bcn"><i style="background:var(--blue)"></i>Barcelona</button><button data-q="fam"><i style="background:var(--green)"></i>Vies verdes en família</button><button data-q="pir"><i style="background:var(--pink)"></i>Pirinexus</button><button data-q="gi"><i style="background:var(--blue)"></i>Girona</button></div>
+      <div class="figs" id="figs"><div><b>2.035</b><span>km de carril bici</span></div><div><b>328</b><span>municipis amb carril</span></div><div><b>876</b><span>km de grans rutes i vies verdes</span></div><div><b>90,5 %</b><span>de la població té carril al municipi</span></div></div>
+    </div>
+    <div class="fig" id="heroFig"><picture><source media="(prefers-color-scheme: dark)" srcset="hero-dark.webp"><img class="ph" src="hero.webp" srcset="hero-s.webp 440w, hero.webp 682w" sizes="(max-width:900px) 92vw, 682px" alt="Mapa dels carrils bici de Barcelona" width="682" height="680" fetchpriority="high" decoding="async"></picture></div>
+  </div>
+</section>
+<div class="trust"><div class="wrap"><span data-i="tr_lbl">Fet amb dades obertes de</span><b>OpenStreetMap</b><b>Ajuntament de Barcelona</b><b>AMB</b><b>ICGC</b><b>carrilbici.opendata.cat</b></div></div>
+
+<section class="band plansec" id="nou-planificador" aria-labelledby="h-plan">
+  <div class="wrap cols">
+    <div>
+      <span class="kicker" data-i="plan_k">Nou · Planificador</span>
+      <h2 id="h-plan" data-i="plan_t">De casa a la feina, pels carrers més tranquils</h2>
+      <p class="sub2" data-i="plan_p">Digues d’on surts i on vas. Rodem busca el camí que passa per més carrils bici i zones pacificades, i et diu quant en fas per cada tipus de via.</p>
+      <form class="plform" id="plform" autocomplete="off">
+        <label class="plf"><i class="dot a">A</i><input id="lpa" placeholder="Des d’on surts?" data-ip="pl_from" aria-label="Origen"></label>
+        <label class="plf"><i class="dot b">B</i><input id="lpb" placeholder="On vas?" data-ip="pl_to" aria-label="Destí"></label>
+        <button class="btn pink" type="submit"><svg><use href="#i-route"/></svg><span data-i="plan_go">Planifica una ruta</span></button>
+      </form>
+      <ul class="plb">
+        <li><i style="background:var(--blue)"></i><span data-i="plan_b1">Carrils bici i vies verdes primer</span></li>
+        <li><i style="background:var(--pac)"></i><span data-i="plan_b2">Després zones 30, superilles i carrers de vianants</span></li>
+        <li><i style="background:var(--orange)"></i><span data-i="plan_b3">Evita les vies amb molt trànsit</span></li>
+        <li><i style="background:var(--ink)"></i><span data-i="plan_b4">Navegació amb GPS i veu, voltes circulars i GPX</span></li>
+      </ul>
+    </div>
+    <div class="phone" aria-hidden="true"><div class="notch"></div><div class="scr" id="phone3"></div></div>
+  </div>
+</section>
+
+<section class="band" id="rutes" aria-labelledby="h-rutes">
+  <div class="wrap">
+    <div class="head">
+      <div><h2 id="h-rutes" data-i="routes_t">Tria per on vols pedalar</h2><p class="sub2" data-i="routes_p">Cada ruta amb els quilòmetres, el desnivell, el temps estimat, les etapes i el GPX per al teu mòbil o GPS.</p></div>
+      <div class="seg" id="rfilter" role="group" aria-label="Filtre"></div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="dots" id="dots"></div>
+  </div>
+</section>
+
+<section class="band data" id="dades" aria-labelledby="h-data">
+  <div class="wrap">
+    <div class="head">
+      <div><h2 id="h-data" data-i="data_t">Carrils bici, municipi a municipi</h2><p class="sub2" id="dataLead"></p></div>
+      <div class="seg" id="metric" role="group" aria-label="Mètrica"></div>
+    </div>
+    <div class="dgrid">
+      <div class="choro" id="choro"><div class="tipbox" id="ctip"></div>
+        <div class="choroctl"><div class="seg sm" id="level" role="group" aria-label="Nivell"></div></div>
+        <div class="scale" id="scale"></div>
+      </div>
+      <div class="provs" id="provs"></div>
+    </div>
+    <div class="insights" id="insights"></div>
+    <div class="bands">
+      <div><h3 data-i="band_t">Com més petit és el poble, més carril per habitant</h3><p class="sub3" data-i="band_p">Km de carril per cada 1.000 habitants, segons la mida del municipi. Les vies verdes i els camins entre pobles fan pujar els municipis petits.</p><div class="hbars" id="bandbars"></div></div>
+      <div><h3 data-i="dist_t">Quants quilòmetres té cada municipi</h3><p class="sub3" data-i="dist_p">Nombre de municipis segons els km de carril bici que tenen.</p><div class="hbars" id="distbars"></div></div>
+    </div>
+    <div class="explorer" id="explorer">
+      <div class="exhead">
+        <h3 data-i="ex_t">Explora els 947 municipis</h3>
+        <div class="exctl">
+          <div class="srch2"><svg><use href="#i-search"/></svg><input type="search" id="exq" autocomplete="off" aria-label="Cerca municipi" placeholder="Cerca un municipi o una comarca"></div>
+          <select id="exprov" aria-label="Província"></select>
+          <select id="exsort" aria-label="Ordena"></select>
+        </div>
+      </div>
+      <div class="tscroll"><table class="tbl" id="extbl"><thead></thead><tbody></tbody></table></div>
+      <div class="exfoot"><span id="excount"></span><button class="btn ghost" id="exmore" data-i="ex_more">Mostra'n més</button></div>
+    </div>
+    <div class="explorer" id="comtbl">
+      <div class="exhead"><h3 data-i="ct_t">Les 43 comarques</h3><div class="seg sm" id="ctsort" role="group"></div></div>
+      <div class="tscroll"><table class="tbl"><thead id="cthead"></thead><tbody id="ctbody"></tbody></table></div>
+      <div class="exfoot"><span></span><button class="btn ghost" id="ctmore" data-i="ct_more">Mostra-les totes</button></div>
+    </div>
+    <p class="srcline" id="srcline"></p>
+  </div>
+</section>
+
+<section class="band how" id="com" aria-labelledby="h-com">
+  <div class="wrap cols">
+    <div>
+      <h2 id="h-com" data-i="how_t">De la idea a pedalar en tres tocs</h2>
+      <p class="sub2" data-i="how_p">Res per instal·lar ni configurar. Obre la web al mòbil i ja ho tens.</p>
+      <div class="steps" id="steps"></div>
+    </div>
+    <div class="phone" aria-hidden="true"><div class="notch"></div><div class="scr" id="phone"></div></div>
+  </div>
+</section>
+
+<section class="band ways" aria-labelledby="h-ways">
+  <div class="wrap">
+    <h2 id="h-ways" data-i="ways_t">Pensat per a com pedales tu</h2>
+    <div class="grid">
+      <div class="way"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="36" height="30" rx="5"/><path d="M6 20h36M16 10V5M32 10V5"/><path d="M13 33c5-2 7-8 12-8s6 4 10 3" stroke="#ff4f9a"/></svg><h3 data-i="w1_t">Cada dia, a la feina</h3><p data-i="w1_p">Quins carrers tenen carril bici i quants quilòmetres té el teu municipi, comparat amb la comarca i el país.</p><a href="#mapa"><span data-i="w1_a">Mira els carrils</span> →</a></div>
+      <div class="way"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="33" r="8"/><circle cx="36" cy="33" r="8"/><path d="M13 33l7-14h10l6 14M20 19l-3-6h-4"/><path d="M3 45h42" stroke="#43d48d"/></svg><h3 data-i="w2_t">En família</h3><p data-i="w2_p">Vies verdes planes i sense cotxes, sobre antics traçats de tren. Saps la distància i el temps abans de sortir.</p><a href="#rutes" data-go="fam"><span data-i="w2_a">Rutes per a famílies</span> →</a></div>
+      <div class="way"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 40l12-19 8 10 7-9 15 18z"/><path d="M5 45c9-3 14-8 21-8s12 3 19 2" stroke="#ff4f9a"/><circle cx="36" cy="10" r="4"/></svg><h3 data-i="w3_t">Cicloturisme per etapes</h3><p data-i="w3_p">Travessa el país de l'Ebre a l'Empordà amb la Transcat, o fes el bucle Pirinexus entre Girona i el Vallespir.</p><a href="#rutes" data-go="tour"><span data-i="w3_a">Grans rutes</span> →</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="band cover" id="cobertura" aria-labelledby="h-cov">
+  <div class="wrap cols">
+    <div>
+      <h2 id="h-cov" data-i="cov_t">El teu poble no hi surt prou bé?</h2>
+      <p class="sub2" data-i="cov_p">Les dades venen d'OpenStreetMap, el mapa obert que fem entre tots. Si hi falta un carril o n'hi ha un de més, avisa'ns i ho revisem.</p>
+      <div class="feat">
+        <div><svg><use href="#i-phone"/></svg><h3 data-i="f1_t">Sense app ni registre</h3><p data-i="f1_p">Funciona al navegador del mòbil i de l'ordinador. Cap compte, cap anunci.</p></div>
+        <div><svg><use href="#i-mtn"/></svg><h3 data-i="f2_t">Perfil i desnivell</h3><p data-i="f2_p">Passa el dit pel perfil i el mapa et mostra on puja i quant.</p></div>
+        <div><svg><use href="#i-clock"/></svg><h3 data-i="f3_t">Temps al teu ritme</h3><p data-i="f3_p">Tranquil, normal o esportiu: calculem les hores i els dies segons com pedales.</p></div>
+        <div><svg><use href="#i-dl"/></svg><h3 data-i="f4_t">GPX i etapes</h3><p data-i="f4_p">Descarrega la ruta per a Komoot, Wikiloc o Garmin i navega-la etapa a etapa.</p></div>
+      </div>
+    </div>
+    <form class="notify" id="notify" name="avisa" method="POST" data-netlify="true" netlify-honeypot="bot">
+      <input type="hidden" name="form-name" value="avisa">
+      <p hidden><label>No omplis això <input name="bot"></label></p>
+      <h3 style="font-size:24px" data-i="n_t">Avisa'ns d'un carril o d'una ruta</h3>
+      <p class="sub" data-i="n_p">Digues-nos el municipi i què hi has vist. Si vols, et responem quan estigui al mapa.</p>
+      <label for="n_mun" data-i="n_mun">Municipi</label>
+      <input type="text" id="n_mun" name="municipi" list="munlist" autocomplete="off" placeholder="Sant Andreu de la Barca">
+      <datalist id="munlist"></datalist>
+      <label for="n_msg" data-i="n_msg">Què hi falta o què està malament?</label>
+      <textarea id="n_msg" name="missatge"></textarea>
+      <label for="n_email" data-i="n_email">Correu electrònic (opcional)</label>
+      <input type="email" id="n_email" name="email" autocomplete="email" placeholder="nom@exemple.cat">
+      <button class="btn pink" type="submit" style="margin-top:18px;width:100%" data-i="n_send">Envia</button>
+      <div class="msg" id="n_out" role="status"></div>
+    </form>
+  </div>
+</section>
+
+<section class="band appsec" id="app-sec" aria-labelledby="h-app">
+  <div class="wrap cols">
+    <div>
+      <h2 id="h-app" data-i="app_t">Rodem també és una app, i funciona sense cobertura</h2>
+      <p class="sub2" data-i="app_p">Instal·la-la al mòbil en un toc, sense passar per cap botiga. Els carrils, les rutes i els municipis queden desats al telèfon, i pots guardar el mapa de la teva zona per pedalar on no hi ha senyal.</p>
+      <div class="apps3">
+        <div><b data-i="app1_t">Sense botiga d’apps</b><p data-i="app1_p">S’instal·la des del navegador i ocupa menys de 5 MB.</p></div>
+        <div><b data-i="app2_t">Sense connexió</b><p data-i="app2_p">Les dades de tot Catalunya viatgen amb tu. Desa el mapa de carrers de la zona on vas.</p></div>
+        <div><b data-i="app3_t">Sempre al dia</b><p data-i="app3_p">Quan tens connexió, s’actualitza sola amb els carrils nous de cada setmana.</p></div>
+      </div>
+      <div class="ctas" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:26px"><button class="btn pink" data-install><svg><use href="#i-dl"/></svg><span data-i="inst">Instal·la l’app</span></button><a class="btn ghost" href="#mapa" data-i="cta_map">Obre el mapa</a></div>
+      <div class="how2"><p><b>Android</b> · <span data-i="inst_and">Chrome mostra el botó «Instal·la». També ho tens al menú ⋮ › Instal·la l’aplicació.</span></p><p><b>iPhone</b> · <span data-i="inst_ios">A Safari, toca Comparteix › Afegeix a la pantalla d’inici.</span></p></div>
+    </div>
+    <div class="phone" aria-hidden="true"><div class="notch"></div><div class="scr" id="phone2"></div></div>
+  </div>
+</section>
+
+<section class="band citylinks noframe-sec" id="ciutats" aria-labelledby="h-ciut">
+  <div class="wrap">
+    <h2 id="h-ciut" data-i="cl_t">Carril bici a cada ciutat</h2>
+    <p class="sub2" data-i="cl_p">La fitxa de cada municipi: quilòmetres, carrers amb carril, tipus de carril i comparació amb la comarca.</p>
+    <div class="clgrid"><!--CITYLINKS--></div>
+    <p class="clmore"><a class="noframe" data-href-ca="municipis/index.html" data-href-es="es/municipios/index.html" data-href-en="en/municipalities/index.html" href="municipis/index.html" data-i="cl_all">Tots els 947 municipis →</a> · <a class="noframe" data-href-ca="ranquing-carril-bici.html" data-href-es="es/ranking-carril-bici.html" data-href-en="en/bike-lane-ranking.html" href="ranquing-carril-bici.html" data-i="ft_rank">Rànquing de municipis</a></p>
+  </div>
+</section>
+
+<section class="band faq" id="preguntes" aria-labelledby="h-faq">
+  <div class="wrap cols">
+    <div><h2 id="h-faq" data-i="faq_t">Preguntes freqüents</h2><p class="sub2" data-i="faq_p">I si no hi trobes la resposta, escriu-nos des del formulari.</p></div>
+    <div id="faqlist"></div>
+  </div>
+</section>
+
+<section class="band closing">
+  <div class="wrap"><h2 data-i="close_t">Agafa la bici. El mapa ja el portes a la butxaca.</h2><a class="btn" href="#mapa"><span data-i="cta_map">Obre el mapa</span><svg><use href="#i-arrow"/></svg></a></div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <div><a class="logo" href="#"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16"/><path d="M8 22.5c4.5-1 5.5-10 10-10s4.5 6.5 9 4.5" fill="none" stroke="#ff4f9a" stroke-width="3.4" stroke-linecap="round"/></svg>Rodem</a><p style="margin-top:12px;max-width:320px" data-i="foot_p">El mapa de la bici de Catalunya. Fet a Barcelona, per a tot el país.</p></div>
+    <div><b data-i="foot_nav">Explora</b><ul><li><a href="#mapa" data-i="cta_map">Obre el mapa</a></li><li><a href="#planifica" data-i="nav_plan">Planifica</a></li><li><a class="noframe" href="planificador-rutes-bici.html" data-href-ca="planificador-rutes-bici.html" data-href-es="es/planificador-rutas-bici.html" data-href-en="en/bike-route-planner-barcelona.html" data-i="ft_plan">Planificador de rutes</a></li><li><a class="noframe" href="carril-bici-amb.html" data-href-ca="carril-bici-amb.html" data-href-es="es/carril-bici-amb.html" data-href-en="en/bike-lanes-barcelona-metropolitan-area.html" data-i="ft_amb">Carril bici a l’AMB</a></li><li><a class="noframe" href="rutes/index.html" data-href-ca="rutes/index.html" data-href-es="es/rutas/index.html" data-href-en="en/routes/index.html" data-i="ft_routes">Totes les rutes</a></li><li><a class="noframe" href="ranquing-carril-bici.html" data-href-ca="ranquing-carril-bici.html" data-href-es="es/ranking-carril-bici.html" data-href-en="en/bike-lane-ranking.html" data-i="ft_rank">Rànquing de municipis</a></li><li><a class="noframe" href="provincia/barcelona.html" data-href-ca="provincia/barcelona.html" data-href-es="es/provincia/barcelona.html" data-href-en="en/province/barcelona.html">Barcelona</a> · <a class="noframe" href="provincia/girona.html" data-href-ca="provincia/girona.html" data-href-es="es/provincia/girona.html" data-href-en="en/province/girona.html">Girona</a> · <a class="noframe" href="provincia/lleida.html" data-href-ca="provincia/lleida.html" data-href-es="es/provincia/lleida.html" data-href-en="en/province/lleida.html">Lleida</a> · <a class="noframe" href="provincia/tarragona.html" data-href-ca="provincia/tarragona.html" data-href-es="es/provincia/tarragona.html" data-href-en="en/province/tarragona.html">Tarragona</a></li><li><a href="#rutes" data-i="nav_routes">Rutes</a></li><li><a href="#dades" data-i="nav_data">Municipis</a></li><li><a href="municipis/index.html" data-i="foot_all">Fitxa de cada municipi</a></li><li><a href="#preguntes" data-i="nav_faq">Preguntes</a></li></ul></div>
+    <div><b data-i="foot_src">Fonts de dades</b><ul id="srclist"></ul></div>
+    <small>© 2026 Rodem · Dades © col·laboradors d'OpenStreetMap (ODbL)</small>
+  </div>
+</footer>
+
+<div class="app" id="app" aria-label="Mapa">
+  <div id="map"></div>
+  <div class="embedui"><button class="btn pink" id="embedGo"><svg><use href="#i-full"/></svg><span data-i="embed_go">Explora el mapa</span></button><div class="elegend"><span><i style="background:var(--blue)"></i><b data-i="lt_head">Carrils bici</b></span><span><i style="background:var(--pink)"></i><b data-i="l_gran">Grans rutes</b></span><span><i style="background:var(--green)"></i><b data-i="k_verda">Vies verdes</b></span></div></div>
+  <div class="fab">
+    <div class="grp"><button id="b_close" aria-label="Tanca el mapa"><svg><use href="#i-x"/></svg></button></div>
+    <div class="grp"><button id="b_plan" aria-label="Planifica una ruta" title="Planifica una ruta"><svg><use href="#i-route"/></svg></button></div>
+    <div class="grp"><button id="b_zin" aria-label="Apropa"><svg><use href="#i-plus"/></svg></button><button id="b_zout" aria-label="Allunya"><svg><use href="#i-minus"/></svg></button></div>
+    <div class="grp"><button id="b_home" aria-label="Tota Catalunya"><svg><use href="#i-full"/></svg></button><button id="b_loc" aria-label="On sóc"><svg><use href="#i-loc"/></svg></button></div>
+  </div>
+  <div class="mlegend" id="mlegend"></div>
+  <div class="mchips" id="mchips" role="toolbar" aria-label="Filtres del mapa"></div>
+  <aside class="side" id="side">
+    <button class="handle" id="handle" aria-label="Mida del panell"></button>
+    <div class="top" id="stop">
+      <div class="row1">
+        <div class="srch"><svg><use href="#i-search"/></svg><input type="search" id="q" autocomplete="off" aria-label="Cerca" placeholder="Poble, comarca o ruta"><button class="clr" id="qclr" aria-label="Esborra"><svg class="ic"><use href="#i-x"/></svg></button><div class="results" id="res" role="listbox"></div></div>
+        <button class="ibtn" id="b_layers" aria-label="Capes" aria-expanded="false"><svg><use href="#i-layers"/></svg></button>
+      </div>
+    </div>
+    <div class="pop" id="pop"></div>
+    <div class="body" id="pbody"><div class="skel"></div><div class="skel" style="margin-top:8px"></div><div class="skel" style="margin-top:8px"></div></div>
+  </aside>
+  <div class="coach" id="coach"><span data-i="coach">Les línies blaves són els carrils bici. Toca’n una, o qualsevol municipi, per veure’n els detalls.</span><br><button id="coachOk" data-i="coach_ok">Entesos</button></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script>/*LEAFLET_JS*/</script>
+<script>/*TOPO_JS*/</script>
+<script>/*APP_JS*/</script>
+</body>
+</html>

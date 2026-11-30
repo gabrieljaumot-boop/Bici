@@ -1,0 +1,329 @@
+name|slug|prov|pob|km_total|km_exist|km_comp|per1000|trams
+Barcelona|barcelona|Barcelona|1686208|245.82|243.19|115.79|0.1458|4640
+Reus|reus|Tarragona|109961|55.23|55.23|0.6|0.5023|328
+Sabadell|sabadell|Barcelona|221564|50.68|50.68|1.34|0.2287|206
+Sant Cugat del Vallès|sant-cugat-del-valles|Barcelona|98649|48.27|48.27|11.03|0.4893|332
+Lleida|lleida|Lleida|144878|46.42|46.42|0.34|0.3204|247
+l'Hospitalet de Llobregat|l-hospitalet-de-llobregat|Barcelona|282299|45.28|45.28|13.84|0.1604|616
+Girona|girona|Girona|106476|38.7|38.7|5.23|0.3634|269
+el Prat de Llobregat|el-prat-de-llobregat|Barcelona|65910|37.21|36.98|26.27|0.5646|518
+Terrassa|terrassa|Barcelona|228294|31.98|31.87|7.49|0.1401|191
+Amposta|amposta|Tarragona|22623|29.89|29.89|0.0|1.3214|67
+Cambrils|cambrils|Tarragona|36686|29.73|29.73|0.0|0.8103|96
+Vic|vic|Barcelona|49333|28.1|28.1|0.0|0.5696|205
+Vilanova i la Geltrú|vilanova-i-la-geltru|Barcelona|70293|28.02|25.45|1.71|0.3986|253
+Salou|salou|Tarragona|30442|27.63|27.38|0.0|0.9076|90
+Mataró|mataro|Barcelona|130887|25.15|25.15|1.39|0.1922|127
+Deltebre|deltebre|Tarragona|11941|23.21|23.21|0.36|1.9435|32
+Viladecans|viladecans|Barcelona|67179|23.18|23.18|3.92|0.345|206
+Banyoles|banyoles|Girona|20707|22.34|22.34|0.0|1.079|106
+Cerdanyola del Vallès|cerdanyola-del-valles|Barcelona|57831|21.35|21.35|0.0|0.3691|208
+Tortosa|tortosa|Tarragona|35513|20.74|20.74|5.0|0.584|65
+Tarragona|tarragona|Tarragona|141018|20.53|20.53|0.94|0.1456|180
+Igualada|igualada|Barcelona|41755|19.88|19.88|0.0|0.4762|56
+Montcada i Reixac|montcada-i-reixac|Barcelona|37096|18.19|18.19|1.54|0.4904|145
+Castelló d'Empúries|castello-d-empuries|Girona|12132|17.9|17.9|0.0|1.4754|74
+Badalona|badalona|Barcelona|226219|17.88|14.02|2.21|0.079|229
+Sant Joan Despí|sant-joan-despi|Barcelona|35012|17.75|17.75|4.2|0.5069|211
+Sant Adrià de Besòs|sant-adria-de-besos|Barcelona|38672|16.15|15.86|0.13|0.4175|162
+Mont-roig del Camp|mont-roig-del-camp|Tarragona|14185|15.14|15.14|0.0|1.0671|57
+Gavà|gava|Barcelona|47961|15.06|15.06|3.84|0.3139|146
+Vilafranca del Penedès|vilafranca-del-penedes|Barcelona|41541|15.03|15.03|0.0|0.3619|53
+Cornellà de Llobregat|cornella-de-llobregat|Barcelona|91196|14.54|14.38|9.17|0.1594|231
+Barberà del Vallès|barbera-del-valles|Barcelona|33644|14.31|14.31|0.0|0.4253|82
+Sant Jaume d'Enveja|sant-jaume-d-enveja|Tarragona|3671|14.2|14.2|0.0|3.8687|12
+Llagostera|llagostera|Girona|9486|13.9|13.9|0.0|1.4648|31
+Campllong|campllong|Girona|544|13.69|13.69|0.0|25.1574|18
+Sitges|sitges|Barcelona|32496|13.48|13.48|0.0|0.4149|48
+Blanes|blanes|Girona|41935|13.35|13.35|0.1|0.3183|86
+Castelldefels|castelldefels|Barcelona|69196|13.06|13.06|5.52|0.1887|133
+Sant Feliu de Llobregat|sant-feliu-de-llobregat|Barcelona|46381|12.92|12.92|1.07|0.2785|130
+Sant Joan de les Abadesses|sant-joan-de-les-abadesses|Girona|3373|12.73|12.73|0.0|3.7755|45
+Olot|olot|Girona|38836|12.45|12.45|0.12|0.3206|56
+Cassà de la Selva|cassa-de-la-selva|Girona|10941|11.69|11.69|0.33|1.0683|27
+Jorba|jorba|Barcelona|827|11.31|11.31|0.0|13.6779|34
+Palafrugell|palafrugell|Girona|24245|11.2|11.2|0.51|0.4618|43
+Horta de Sant Joan|horta-de-sant-joan|Tarragona|1157|11.06|11.06|0.0|9.5586|22
+Bescanó|bescano|Girona|5122|10.91|10.91|0.0|2.1293|19
+Castell d'Aro, Platja d'Aro i s'Agaró|castell-d-aro-platja-d-aro-i-s-agaro|Girona|12773|10.88|10.88|0.0|0.8518|37
+Vila-seca|vila-seca|Tarragona|24061|10.7|10.7|0.0|0.4446|35
+Roquetes|roquetes|Tarragona|8374|10.58|10.58|0.0|1.2633|36
+Begues|begues|Barcelona|7439|10.52|10.52|0.3|1.4142|55
+Lloret de Mar|lloret-de-mar|Girona|42134|10.51|9.97|0.0|0.2494|58
+la Vall d'en Bas|la-vall-d-en-bas|Girona|3221|10.34|10.34|0.0|3.2117|26
+Santa Perpètua de Mogoda|santa-perpetua-de-mogoda|Barcelona|25936|10.19|10.19|3.68|0.3928|71
+Santa Coloma de Gramenet|santa-coloma-de-gramenet|Barcelona|120903|10.01|10.01|1.07|0.0828|78
+Sant Pere de Ribes|sant-pere-de-ribes|Barcelona|32006|9.98|9.98|0.0|0.3118|34
+Salt|salt|Girona|33946|9.87|9.87|0.16|0.2908|34
+Calonge i Sant Antoni|calonge-i-sant-antoni|Girona|12203|9.82|9.82|0.0|0.8049|60
+Santa Maria de Palautordera|santa-maria-de-palautordera|Barcelona|9994|9.58|9.58|0.0|0.9582|34
+Sant Boi de Llobregat|sant-boi-de-llobregat|Barcelona|84588|9.49|9.49|32.78|0.1122|228
+Palamós|palamos|Girona|18619|9.46|9.46|0.0|0.5081|46
+Esplugues de Llobregat|esplugues-de-llobregat|Barcelona|47700|9.44|9.44|4.13|0.198|142
+Santa Cristina d'Aro|santa-cristina-d-aro|Girona|5833|9.42|9.42|0.0|1.6153|27
+Torroella de Montgrí|torroella-de-montgri|Girona|12421|9.17|9.17|0.0|0.7381|21
+Balaguer|balaguer|Lleida|17597|8.63|8.63|0.0|0.4906|30
+Vilablareix|vilablareix|Girona|3772|8.17|8.17|0.0|2.1651|40
+Cardedeu|cardedeu|Barcelona|19091|8.04|8.04|0.4|0.4214|45
+Sant Just Desvern|sant-just-desvern|Barcelona|20815|8.04|8.04|4.73|0.3863|130
+Porqueres|porqueres|Girona|4782|8.01|8.01|0.0|1.6743|48
+Ripollet|ripollet|Barcelona|39430|7.87|7.6|1.63|0.1996|57
+Sant Feliu de Pallerols|sant-feliu-de-pallerols|Girona|1670|7.84|7.84|0.0|4.6964|20
+Amer|amer|Girona|2421|7.68|7.68|0.0|3.1718|17
+Gurb|gurb|Barcelona|2711|7.59|7.59|0.0|2.7986|70
+Mollet del Vallès|mollet-del-valles|Barcelona|52045|7.56|7.34|0.23|0.1453|60
+Bot|bot|Tarragona|552|7.53|7.53|0.0|13.6333|22
+l'Escala|l-escala|Girona|10630|7.46|7.46|0.0|0.7015|32
+Granollers|granollers|Barcelona|63897|7.35|7.35|2.79|0.115|66
+Malgrat de Mar|malgrat-de-mar|Barcelona|19270|6.95|6.95|0.68|0.3607|34
+la Vall de Bianya|la-vall-de-bianya|Girona|1347|6.89|6.89|0.0|5.1114|16
+Cornellà del Terri|cornella-del-terri|Girona|2394|6.84|6.84|0.0|2.8578|32
+Celrà|celra|Girona|5553|6.8|6.8|0.0|1.2248|22
+Fornells de la Selva|fornells-de-la-selva|Girona|2780|6.79|6.79|0.0|2.4415|16
+Figueres|figueres|Girona|48670|6.68|6.68|0.74|0.1372|45
+Roses|roses|Girona|20255|6.65|6.65|0.18|0.3282|25
+Parets del Vallès|parets-del-valles|Barcelona|18879|6.47|6.47|0.85|0.3425|35
+Sant Pere Pescador|sant-pere-pescador|Girona|2207|6.39|6.39|0.0|2.8951|16
+la Selva del Camp|la-selva-del-camp|Tarragona|5839|6.3|6.3|0.0|1.0788|10
+Cabrera de Mar|cabrera-de-mar|Barcelona|5014|6.28|6.28|0.0|1.2518|16
+les Franqueses del Vallès|les-franqueses-del-valles|Barcelona|20667|6.14|6.14|0.0|0.2971|6
+Xerta|xerta|Tarragona|1153|6.12|6.12|0.0|5.3052|18
+el Vendrell|el-vendrell|Tarragona|40526|6.04|6.04|0.0|0.1491|31
+el Pinell de Brai|el-pinell-de-brai|Tarragona|975|5.9|5.9|0.0|6.0547|23
+Sant Gregori|sant-gregori|Girona|4244|5.87|5.87|0.0|1.3843|16
+Quart|quart|Girona|4099|5.84|5.84|0.0|1.4251|18
+Manresa|manresa|Barcelona|79737|5.82|5.82|0.64|0.073|64
+Cruïlles, Monells i Sant Sadurní de l'Heura|cruilles-monells-i-sant-sadurni-de-l-heura|Girona|1323|5.8|5.8|0.0|4.3813|9
+Aldover|aldover|Tarragona|897|5.78|5.78|0.0|6.44|5
+Rubí|rubi|Barcelona|81523|5.41|5.41|0.0|0.0663|37
+Talarn|talarn|Lleida|541|5.4|5.4|0.0|9.9729|17
+Martorell|martorell|Barcelona|28483|5.38|5.38|0.0|0.1888|21
+Benifallet|benifallet|Tarragona|724|5.36|5.36|0.0|7.4062|23
+Aiguaviva|aiguaviva|Girona|800|5.25|5.25|0.0|6.5602|5
+Pineda de Mar|pineda-de-mar|Barcelona|29415|5.22|5.22|0.74|0.1775|19
+Subirats|subirats|Barcelona|3287|5.19|5.19|0.0|1.5792|5
+Riudellots de la Selva|riudellots-de-la-selva|Girona|2128|5.17|5.17|0.0|2.4277|16
+Llambilles|llambilles|Girona|728|5.02|5.02|0.0|6.8979|19
+Tordera|tordera|Barcelona|18795|4.97|4.97|0.98|0.2645|6
+Mollerussa|mollerussa|Lleida|15680|4.94|4.94|0.0|0.3152|10
+el Palau d'Anglesola|el-palau-d-anglesola|Lleida|2200|4.91|4.91|0.0|2.231|24
+Sant Quirze del Vallès|sant-quirze-del-valles|Barcelona|20110|4.9|4.9|0.0|0.2436|17
+les Planes d'Hostoles|les-planes-d-hostoles|Girona|1748|4.73|4.73|0.0|2.707|11
+Caldes de Malavella|caldes-de-malavella|Girona|8445|4.51|4.51|0.0|0.5344|17
+la Garriga|la-garriga|Barcelona|17277|4.5|4.5|0.0|0.2607|27
+Cubelles|cubelles|Barcelona|17300|4.47|4.47|0.0|0.2582|25
+Santa Margarida i els Monjos|santa-margarida-i-els-monjos|Barcelona|7718|4.34|4.34|0.0|0.5623|15
+Torredembarra|torredembarra|Tarragona|17953|4.31|4.31|0.0|0.2401|4
+Vandellòs i l'Hospitalet de l'Infant|vandellos-i-l-hospitalet-de-l-infant|Tarragona|7082|4.21|4.21|0.0|0.5943|18
+Mont-ras|mont-ras|Girona|1691|4.17|4.17|0.0|2.4672|4
+la Cellera de Ter|la-cellera-de-ter|Girona|2013|4.16|4.16|0.0|2.0676|28
+Alcanar|alcanar|Tarragona|9871|4.13|4.13|0.0|0.4186|11
+Ripoll|ripoll|Girona|10773|4.09|4.09|0.0|0.3797|16
+Palol de Revardit|palol-de-revardit|Girona|467|4.07|4.07|0.0|8.7141|10
+Manlleu|manlleu|Barcelona|21291|4.0|4.0|0.0|0.1877|18
+Viladecavalls|viladecavalls|Barcelona|7790|4.0|4.0|0.0|0.5136|9
+Sant Andreu de la Barca|sant-andreu-de-la-barca|Barcelona|27039|3.98|3.98|0.95|0.1473|25
+Palau-solità i Plegamans|palau-solita-i-plegamans|Barcelona|15444|3.92|3.92|2.03|0.2541|41
+l'Aldea|l-aldea|Tarragona|4554|3.91|3.91|0.0|0.8596|7
+Sant Joan les Fonts|sant-joan-les-fonts|Girona|3103|3.9|2.2|0.0|1.2556|9
+Sant Fruitós de Bages|sant-fruitos-de-bages|Barcelona|9225|3.85|3.85|0.37|0.4173|11
+Avià|avia|Barcelona|2242|3.84|3.84|0.0|1.7133|5
+Santa Susanna|santa-susanna|Barcelona|3999|3.83|3.83|0.0|0.9588|15
+Olesa de Montserrat|olesa-de-montserrat|Barcelona|24703|3.8|3.8|0.0|0.154|18
+Vilafant|vilafant|Girona|5696|3.61|3.61|0.0|0.6343|9
+la Seu d'Urgell|la-seu-d-urgell|Lleida|12759|3.59|3.59|0.0|0.2817|4
+Camarles|camarles|Tarragona|3428|3.56|3.56|0.0|1.0399|14
+Castellbisbal|castellbisbal|Barcelona|12965|3.5|3.5|0.19|0.2703|23
+Esparreguera|esparreguera|Barcelona|22499|3.48|3.48|0.0|0.1549|33
+Llinars del Vallès|llinars-del-valles|Barcelona|10699|3.42|3.42|0.0|0.3199|7
+Molins de Rei|molins-de-rei|Barcelona|26930|3.4|3.27|0.0|0.1264|32
+Abrera|abrera|Barcelona|12981|3.36|3.36|0.0|0.259|13
+Pals|pals|Girona|2583|3.29|3.29|0.0|1.2755|11
+Sant Feliu de Guíxols|sant-feliu-de-guixols|Girona|22934|3.2|3.2|0.0|0.1396|19
+Altafulla|altafulla|Tarragona|5809|3.16|3.16|0.0|0.5446|12
+la Pobla de Claramunt|la-pobla-de-claramunt|Barcelona|2356|3.1|3.1|0.0|1.315|9
+Santa Pau|santa-pau|Girona|1610|3.08|3.08|0.0|1.9101|12
+Anglès|angles|Girona|5915|3.0|3.0|0.0|0.5066|18
+Vilassar de Mar|vilassar-de-mar|Barcelona|21169|2.97|2.97|7.27|0.1402|48
+Sarrià de Ter|sarria-de-ter|Girona|5378|2.96|2.96|0.0|0.5502|10
+la Llagosta|la-llagosta|Barcelona|13070|2.91|2.5|0.15|0.2226|11
+Lliçà de Vall|llica-de-vall|Barcelona|6858|2.76|2.76|0.0|0.4019|5
+Sant Sadurní d'Anoia|sant-sadurni-d-anoia|Barcelona|12915|2.76|2.76|0.0|0.2136|16
+Pallejà|palleja|Barcelona|11811|2.67|2.67|0.15|0.2263|24
+la Pobla de Montornès|la-pobla-de-montornes|Tarragona|3357|2.61|2.61|0.0|0.7777|7
+Castellar del Vallès|castellar-del-valles|Barcelona|25301|2.6|2.6|0.0|0.1026|25
+Maçanet de la Selva|macanet-de-la-selva|Girona|7972|2.54|2.54|0.14|0.3191|9
+les Valls de Valira|les-valls-de-valira|Lleida|810|2.53|2.53|0.0|3.1291|2
+Tossa de Mar|tossa-de-mar|Girona|6241|2.53|2.53|0.0|0.4048|9
+Gironella|gironella|Barcelona|5072|2.52|2.52|0.0|0.4962|9
+Sant Andreu de Llavaneres|sant-andreu-de-llavaneres|Barcelona|11942|2.5|2.5|0.0|0.209|7
+Tiana|tiana|Barcelona|9323|2.49|2.49|0.0|0.2668|9
+Valls|valls|Tarragona|25085|2.46|2.46|0.0|0.0981|85
+Sant Julià de Ramis|sant-julia-de-ramis|Girona|3639|2.42|2.42|0.2|0.6649|25
+Sant Vicenç de Torelló|sant-vicenc-de-torello|Barcelona|2090|2.42|2.42|0.0|1.1601|4
+Prat de Comte|prat-de-comte|Tarragona|188|2.4|2.4|0.0|12.7855|19
+Vilallonga de Ter|vilallonga-de-ter|Girona|395|2.4|2.4|0.0|6.0826|1
+la Ràpita|la-rapita|Tarragona|15802|2.37|2.37|0.0|0.1497|5
+Sant Esteve de Palautordera|sant-esteve-de-palautordera|Barcelona|3081|2.34|2.34|0.0|0.7589|12
+Argentona|argentona|Barcelona|12850|2.18|2.18|0.0|0.1696|8
+Peralada|peralada|Girona|2047|2.18|2.18|0.0|1.0647|4
+Torrelles de Llobregat|torrelles-de-llobregat|Barcelona|6136|2.16|2.16|0.0|0.3525|1
+Ogassa|ogassa|Girona|218|2.15|2.15|0.0|9.8591|5
+Santpedor|santpedor|Barcelona|7707|2.12|2.12|0.0|0.2757|5
+Bràfim|brafim|Tarragona|697|2.11|2.11|0.0|3.0271|7
+Premià de Mar|premia-de-mar|Barcelona|28928|2.04|2.04|7.02|0.0706|63
+Sant Pere de Vilamajor|sant-pere-de-vilamajor|Barcelona|4923|2.03|2.03|0.0|0.413|4
+Montagut i Oix|montagut-i-oix|Girona|1002|2.0|1.43|0.0|1.9994|3
+Bigues i Riells del Fai|bigues-i-riells-del-fai|Barcelona|10035|1.98|1.98|0.0|0.1976|14
+Golmés|golmes|Lleida|1913|1.97|1.97|0.0|1.0273|1
+les Preses|les-preses|Girona|1924|1.95|1.95|0.0|1.0119|5
+Sant Antoni de Vilamajor|sant-antoni-de-vilamajor|Barcelona|6654|1.93|1.93|0.0|0.2895|11
+Cunit|cunit|Tarragona|15750|1.92|1.92|0.0|0.1217|13
+Garrigàs|garrigas|Girona|470|1.92|1.92|0.0|4.0935|3
+la Bisbal d'Empordà|la-bisbal-d-emporda|Girona|11637|1.92|1.92|0.0|0.1646|5
+Tàrrega|tarrega|Lleida|18570|1.9|1.9|0.0|0.1023|9
+Canovelles|canovelles|Barcelona|17264|1.89|1.89|0.0|0.1097|4
+Alàs i Cerc|alas-i-cerc|Lleida|325|1.85|1.85|0.0|5.6772|2
+Sils|sils|Girona|6706|1.84|1.84|0.0|0.2743|10
+l'Ampolla|l-ampolla|Tarragona|3692|1.82|1.82|0.0|0.4933|4
+Pont de Molins|pont-de-molins|Girona|572|1.79|1.79|0.0|3.123|8
+Begur|begur|Girona|4227|1.77|1.77|0.0|0.4178|4
+Òdena|odena|Barcelona|3695|1.75|1.75|0.0|0.4737|6
+Rialp|rialp|Lleida|663|1.73|1.73|0.0|2.6053|1
+Cabanes|cabanes|Girona|975|1.72|1.72|0.0|1.7643|1
+Riells i Viabrea|riells-i-viabrea|Girona|4497|1.7|1.7|0.0|0.378|3
+Sant Celoni|sant-celoni|Barcelona|18708|1.7|1.7|0.0|0.091|10
+la Roca del Vallès|la-roca-del-valles|Barcelona|10956|1.69|1.69|0.0|0.1543|7
+Solsona|solsona|Lleida|9393|1.66|1.66|0.0|0.1772|5
+Cervelló|cervello|Barcelona|9633|1.53|1.53|1.01|0.1583|19
+Juià|juia|Girona|345|1.52|1.52|0.0|4.4073|1
+Vilassar de Dalt|vilassar-de-dalt|Barcelona|9299|1.51|1.51|0.0|0.1625|5
+Camós|camos|Girona|713|1.49|1.49|0.0|2.084|9
+Sant Pere de Torelló|sant-pere-de-torello|Barcelona|2596|1.48|1.48|0.0|0.5715|2
+l'Ametlla del Vallès|l-ametlla-del-valles|Barcelona|9448|1.46|1.46|0.0|0.155|3
+l'Ametlla de Mar|l-ametlla-de-mar|Tarragona|7347|1.45|1.45|0.0|0.1973|6
+Besalú|besalu|Girona|2577|1.41|0.71|0.0|0.5461|11
+Torroella de Fluvià|torroella-de-fluvia|Girona|770|1.4|1.4|0.0|1.821|5
+Collbató|collbato|Barcelona|4847|1.34|1.34|0.0|0.2758|12
+Santa Eulàlia de Ronçana|santa-eulalia-de-roncana|Barcelona|7916|1.33|1.33|0.0|0.1684|13
+Santa Margarida de Montbui|santa-margarida-de-montbui|Barcelona|10519|1.32|1.32|0.0|0.1252|9
+Sant Pau de Segúries|sant-pau-de-seguries|Girona|722|1.28|1.28|0.0|1.7792|6
+Vinyols i els Arcs|vinyols-i-els-arcs|Tarragona|2425|1.26|1.26|0.0|0.5181|4
+Sant Vicenç dels Horts|sant-vicenc-dels-horts|Barcelona|28595|1.19|0.79|3.0|0.0415|58
+Boadella i les Escaules|boadella-i-les-escaules|Girona|260|1.17|1.17|0.0|4.5113|1
+Castellbell i el Vilar|castellbell-i-el-vilar|Barcelona|4130|1.13|1.13|0.0|0.2728|2
+Roda de Berà|roda-de-bera|Tarragona|8027|1.13|1.13|0.0|0.1406|6
+Vilanova del Vallès|vilanova-del-valles|Barcelona|5644|1.13|1.13|0.0|0.2004|11
+Vilobí d'Onyar|vilobi-d-onyar|Girona|3304|1.07|1.07|0.0|0.3233|4
+Llanars|llanars|Girona|515|1.04|1.04|0.0|2.0106|4
+Sant Ferriol|sant-ferriol|Girona|236|1.04|0.37|0.0|4.4162|3
+Sort|sort|Lleida|2258|1.03|1.03|0.0|0.4543|2
+Lliçà d'Amunt|llica-d-amunt|Barcelona|16225|1.0|1.0|0.0|0.0616|2
+Arenys de Mar|arenys-de-mar|Barcelona|16513|0.99|0.99|0.0|0.0597|10
+Castellví de la Marca|castellvi-de-la-marca|Barcelona|1714|0.99|0.99|0.0|0.5788|2
+Palafolls|palafolls|Barcelona|9933|0.98|0.98|0.0|0.0987|6
+Calldetenes|calldetenes|Barcelona|2690|0.97|0.97|0.0|0.3616|6
+Calella|calella|Barcelona|20207|0.96|0.96|0.83|0.0476|4
+els Pallaresos|els-pallaresos|Tarragona|5018|0.96|0.96|0.0|0.1915|3
+Argençola|argencola|Barcelona|241|0.95|0.95|0.0|3.9593|3
+Llançà|llanca|Girona|5048|0.94|0.94|0.0|0.1868|3
+Tortellà|tortella|Girona|828|0.92|0.92|0.0|1.1079|2
+Vilademuls|vilademuls|Girona|865|0.89|0.89|0.0|1.0261|2
+Badia del Vallès|badia-del-valles|Barcelona|13109|0.88|0.88|0.0|0.0669|6
+la Sénia|la-senia|Tarragona|5618|0.87|0.87|0.0|0.1549|4
+Vall-llobrega|vall-llobrega|Girona|912|0.86|0.86|0.0|0.9482|3
+Vallromanes|vallromanes|Barcelona|2749|0.85|0.85|0.0|0.3104|2
+Piera|piera|Barcelona|17560|0.84|0.84|0.0|0.0481|2
+Corbins|corbins|Lleida|1483|0.83|0.83|0.0|0.5574|8
+Centelles|centelles|Barcelona|7771|0.78|0.78|0.0|0.1009|2
+l'Armentera|l-armentera|Girona|1070|0.78|0.78|0.0|0.727|1
+Orís|oris|Barcelona|349|0.78|0.78|0.0|2.228|1
+Guissona|guissona|Lleida|7586|0.77|0.77|0.0|0.1017|7
+Vacarisses|vacarisses|Barcelona|7549|0.77|0.77|0.04|0.102|12
+Borrassà|borrassa|Girona|774|0.75|0.75|0.0|0.968|1
+l'Espluga de Francolí|l-espluga-de-francoli|Tarragona|3850|0.75|0.75|0.0|0.1959|1
+Balenyà|balenya|Barcelona|3999|0.72|0.72|0.0|0.1806|3
+Tagamanent|tagamanent|Barcelona|339|0.7|0.7|0.0|2.0782|1
+Ventalló|ventallo|Girona|891|0.7|0.7|0.0|0.7811|1
+l'Arboç|l-arboc|Tarragona|5745|0.66|0.66|0.0|0.1151|3
+Rosselló|rossello|Lleida|3353|0.64|0.64|0.0|0.1897|4
+Sant Julià del Llor i Bonmatí|sant-julia-del-llor-i-bonmati|Girona|1387|0.64|0.64|0.0|0.4608|2
+Casserres|casserres|Barcelona|1675|0.62|0.62|0.0|0.3726|3
+Vilabertran|vilabertran|Girona|987|0.62|0.62|0.0|0.6236|1
+Vilamalla|vilamalla|Girona|1220|0.62|0.62|0.0|0.5064|3
+Sant Julià de Vilatorta|sant-julia-de-vilatorta|Barcelona|3300|0.6|0.6|0.0|0.1832|1
+Santa Coloma de Farners|santa-coloma-de-farners|Girona|13874|0.59|0.59|0.0|0.0422|12
+Calafell|calafell|Tarragona|31567|0.58|0.58|0.0|0.0183|6
+Caldes de Montbui|caldes-de-montbui|Barcelona|18334|0.58|0.58|0.0|0.0316|5
+Torrefeta i Florejacs|torrefeta-i-florejacs|Lleida|608|0.58|0.58|0.0|0.9522|1
+Viladamat|viladamat|Girona|492|0.58|0.58|0.0|1.1859|3
+la Granja d'Escarp|la-granja-d-escarp|Lleida|941|0.57|0.57|0.0|0.605|1
+Gualba|gualba|Barcelona|1743|0.54|0.54|0.0|0.3079|1
+Alcover|alcover|Tarragona|5334|0.53|0.53|0.0|0.1002|2
+Albons|albons|Girona|828|0.52|0.52|0.0|0.6271|3
+les Cabanyes|les-cabanyes|Barcelona|1011|0.52|0.52|0.0|0.5146|2
+la Bisbal del Penedès|la-bisbal-del-penedes|Tarragona|4183|0.51|0.51|0.0|0.1229|1
+Berga|berga|Barcelona|17195|0.5|0.5|0.0|0.0289|2
+el Masnou|el-masnou|Barcelona|24444|0.49|0.49|13.72|0.0199|127
+Les|les|Lleida|1031|0.48|0.48|0.0|0.4611|1
+Olèrdola|olerdola|Barcelona|3938|0.48|0.48|0.0|0.1218|3
+Alella|alella|Barcelona|10200|0.47|0.47|0.0|0.0465|1
+Canet de Mar|canet-de-mar|Barcelona|15135|0.46|0.46|0.0|0.0303|2
+Polinyà|polinya|Barcelona|8559|0.46|0.46|0.55|0.0539|5
+Castell de Mur|castell-de-mur|Lleida|175|0.45|0.45|0.0|2.5513|7
+Castellterçol|castelltercol|Barcelona|2766|0.44|0.44|0.0|0.1587|2
+Fontcoberta|fontcoberta|Girona|1501|0.44|0.44|0.0|0.2957|1
+Martorelles|martorelles|Barcelona|4984|0.44|0.44|0.0|0.0891|1
+Llorenç del Penedès|llorenc-del-penedes|Tarragona|2422|0.42|0.42|0.0|0.1737|3
+Sant Quirze de Besora|sant-quirze-de-besora|Barcelona|2127|0.42|0.42|0.0|0.1973|3
+Alpicat|alpicat|Lleida|6466|0.41|0.41|0.0|0.0628|2
+Camprodon|camprodon|Girona|2521|0.4|0.4|0.0|0.1575|2
+Montgat|montgat|Barcelona|12646|0.39|0.39|0.12|0.0312|3
+Sant Jaume de Llierca|sant-jaume-de-llierca|Girona|851|0.37|0.37|0.0|0.4348|1
+Sant Vicenç de Montalt|sant-vicenc-de-montalt|Barcelona|6725|0.37|0.37|0.0|0.0554|1
+Tona|tona|Barcelona|8499|0.37|0.37|0.0|0.0437|1
+Veciana|veciana|Barcelona|175|0.37|0.37|0.0|2.1096|3
+Breda|breda|Girona|3917|0.36|0.36|0.0|0.0918|1
+Sant Andreu Salou|sant-andreu-salou|Girona|173|0.35|0.35|0.0|2.0347|1
+Alins|alins|Lleida|275|0.33|0.33|0.0|1.1947|1
+Navata|navata|Girona|1466|0.32|0.32|0.0|0.2191|3
+Bell-lloc d'Urgell|bell-lloc-d-urgell|Lleida|2347|0.31|0.31|0.0|0.1317|1
+Pacs del Penedès|pacs-del-penedes|Barcelona|943|0.31|0.31|0.0|0.3242|1
+Masquefa|masquefa|Barcelona|10020|0.3|0.3|0.0|0.0297|1
+Fogars de la Selva|fogars-de-la-selva|Barcelona|1678|0.27|0.27|0.0|0.1628|2
+Gelida|gelida|Barcelona|8078|0.27|0.27|0.0|0.0336|4
+Santa Eugènia de Berga|santa-eugenia-de-berga|Barcelona|2300|0.26|0.26|0.0|0.1136|3
+Cabrils|cabrils|Barcelona|7764|0.24|0.24|0.63|0.0309|4
+Sentmenat|sentmenat|Barcelona|9523|0.24|0.24|0.0|0.025|1
+Vespella de Gaià|vespella-de-gaia|Tarragona|504|0.24|0.24|0.0|0.4839|1
+la Canonja|la-canonja|Tarragona|5936|0.23|0.23|0.0|0.0382|1
+Torelló|torello|Barcelona|15107|0.21|0.21|0.0|0.0139|2
+Massanes|massanes|Girona|843|0.19|0.19|0.0|0.2279|8
+Corçà|corca|Girona|1282|0.18|0.18|0.0|0.1425|1
+Forallac|forallac|Girona|1761|0.18|0.18|0.0|0.1009|1
+Puigcerdà|puigcerda|Girona|10041|0.18|0.18|0.0|0.0176|1
+el Papiol|el-papiol|Barcelona|4358|0.17|0.17|0.0|0.039|1
+Sant Fost de Campsentelles|sant-fost-de-campsentelles|Barcelona|9196|0.17|0.17|0.0|0.019|1
+Castellvell del Camp|castellvell-del-camp|Tarragona|2991|0.14|0.14|0.0|0.0464|1
+Seva|seva|Barcelona|3801|0.14|0.14|0.0|0.0375|2
+Alcoletge|alcoletge|Lleida|3621|0.13|0.13|0.0|0.0372|1
+Puig-reig|puig-reig|Barcelona|4482|0.13|0.13|0.0|0.0293|1
+Taradell|taradell|Barcelona|6828|0.13|0.13|0.0|0.0197|1
+Colomers|colomers|Girona|205|0.12|0.12|0.0|0.5677|1
+Montmeló|montmelo|Barcelona|8887|0.12|0.12|0.0|0.0136|1
+Ribera d'Ondara|ribera-d-ondara|Lleida|454|0.12|0.12|0.0|0.2533|1
+Santa Bàrbara|santa-barbara|Tarragona|3819|0.11|0.11|0.0|0.0286|1
+Vallirana|vallirana|Barcelona|15952|0.09|0.09|0.0|0.0055|2
+la Jonquera|la-jonquera|Girona|3361|0.07|0.07|0.0|0.0209|2
+les Masies de Voltregà|les-masies-de-voltrega|Barcelona|3292|0.07|0.07|0.0|0.0206|3
+Torrefarrera|torrefarrera|Lleida|4904|0.07|0.07|0.0|0.0147|1
+Santa Coloma de Queralt|santa-coloma-de-queralt|Tarragona|2823|0.06|0.06|0.0|0.0216|1
+Ulldecona|ulldecona|Tarragona|6598|0.06|0.06|0.0|0.009|4
+Hostalric|hostalric|Girona|4443|0.04|0.04|0.0|0.0089|3
+Torrent|torrent|Girona|174|0.04|0.04|0.0|0.2066|1
+Corbera de Llobregat|corbera-de-llobregat|Barcelona|15783|0.03|0.03|0.0|0.0018|2
+el Catllar|el-catllar|Tarragona|5215|0.02|0.02|0.0|0.0037|2
+Ivars de Noguera|ivars-de-noguera|Lleida|319|0.01|0.01|0.0|0.0283|1
+Ullà|ulla|Girona|1221|0.01|0.01|0.0|0.0103|1
+Vilanova del Camí|vilanova-del-cami|Barcelona|12853|0.01|0.01|0.0|0.0011|1
+Vilaverd|vilaverd|Tarragona|470|0.01|0.01|0.0|0.0285|1
