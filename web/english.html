@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Catalonia bike map: bike lanes and route planner (Barcelona) | Rodem</title>
+<link rel="artifact-thumbnail" href="og.png">
+<meta name="description" content="Bike lane map of Catalonia and Barcelona: lanes in all 947 municipalities, traffic-calmed streets, greenways and a route planner that takes you along the quietest streets. Free, no sign-up.">
+<meta property="og:title" content="Catalonia bike map: bike lanes and route planner (Barcelona) | Rodem"><meta name="twitter:title" content="Mapa bici Catalunya · Rodem">
+<meta property="og:description" content="Bike lane map of Catalonia and Barcelona: lanes in all 947 municipalities, traffic-calmed streets, greenways and a route planner that takes you along the quietest streets. Free, no sign-up.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://mapabicicatalunya.com/english.html"><meta property="og:locale" content="en_GB"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="en_GB"><meta property="og:site_name" content="Rodem"><link rel="canonical" href="https://mapabicicatalunya.com/english.html"><link rel="alternate" hreflang="ca" href="https://mapabicicatalunya.com/"><link rel="alternate" hreflang="es" href="https://mapabicicatalunya.com/castellano.html"><link rel="alternate" hreflang="en" href="https://mapabicicatalunya.com/english.html"><link rel="alternate" hreflang="x-default" href="https://mapabicicatalunya.com/">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#d4ecf3">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rodem"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preload" href="fonts/instrument-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/instrument-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Rodem","alternateName":["Mapa bici Catalunya","Mapa carril bici Catalunya"],"url":"https://mapabicicatalunya.com/","description":"El mapa de la bici de Catalunya","inLanguage":["ca","es","en"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Rodem","url":"https://mapabicicatalunya.com/","applicationCategory":"TravelApplication","operatingSystem":"Web, Android, iOS","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"description":"Mapa dels carrils bici de Catalunya i planificador de rutes en bici per carrils bici i zones pacificades.","inLanguage":"ca"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Rodem","alternateName":"Mapa bici Catalunya","url":"https://mapabicicatalunya.com/","logo":"https://mapabicicatalunya.com/icon-512.png"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How does the route planner work?", "acceptedAnswer": {"@type": "Answer", "text": "Choose where you start and where you’re going. Rodem finds the way with the most bike lanes and traffic-calmed streets and avoids busy roads. You can pick the safest, a balanced or the most direct route, and download it as GPX."}}, {"@type": "Question", "name": "Are there routes for riding with kids or for a loop ride?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The “With kids” profile avoids traffic even more and prefers bike lanes and calmed streets, even if the route is longer. And with “Go for a loop” you pick 5, 10, 20 or 30 km and get a circular route back to your start."}}, {"@type": "Question", "name": "What is a traffic-calmed zone?", "acceptedAnswer": {"@type": "Answer", "text": "Streets where cars go slowly or pedestrians have priority: 30 km/h zones, shared-surface streets, superblocks and pedestrian streets where cycling is allowed. They appear in turquoise on the map."}}, {"@type": "Question", "name": "Is it free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Rodem is free, with no ads and no sign-up. We do not collect data about people using the map."}}, {"@type": "Question", "name": "Where do each town’s kilometres come from?", "acceptedAnswer": {"@type": "Answer", "text": "From carrilbici.opendata.cat, which counts OpenStreetMap bike lanes in every municipality each week. Segregated lanes, cycle tracks and bike paths count; lanes shared with cars are counted separately."}}, {"@type": "Question", "name": "Why does Barcelona show fewer km than the official figure?", "acceptedAnswer": {"@type": "Answer", "text": "The City Council quotes about 270 km and OpenStreetMap adds up about 243 km, because each source measures slightly differently. On the Barcelona and metropolitan map we draw each official lane."}}, {"@type": "Question", "name": "My town has a lane that is not shown. What can I do?", "acceptedAnswer": {"@type": "Answer", "text": "Send it through the form. You can also add it to OpenStreetMap yourself: it will be counted in the next weekly update."}}, {"@type": "Question", "name": "How do I use a route on my GPS?", "acceptedAnswer": {"@type": "Answer", "text": "Open the route on the map and tap “GPX”. The file opens in Komoot, Wikiloc, Strava, Garmin, Wahoo and most apps."}}, {"@type": "Question", "name": "Are greenways suitable for children?", "acceptedAnswer": {"@type": "Answer", "text": "Most are: they follow old railway lines, with gentle gradients and no cars. Check the profile and distance before you go."}}]}</script>
+<style> .leaflet-pane, .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-tile-container, .leaflet-pane > svg, .leaflet-pane > canvas, .leaflet-zoom-box, .leaflet-image-layer, .leaflet-layer { position: absolute; left: 0; top: 0; } .leaflet-container { overflow: hidden; } .leaflet-tile, .leaflet-marker-icon, .leaflet-marker-shadow { -webkit-user-select: none; -moz-user-select: none; user-select: none; -webkit-user-drag: none; } .leaflet-tile::selection { background: transparent; } .leaflet-safari .leaflet-tile { image-rendering: -webkit-optimize-contrast; } .leaflet-safari .leaflet-tile-container { width: 1600px; height: 1600px; -webkit-transform-origin: 0 0; } .leaflet-marker-icon, .leaflet-marker-shadow { display: block; } .leaflet-container .leaflet-overlay-pane svg { max-width: none !important; max-height: none !important; } .leaflet-container .leaflet-marker-pane img, .leaflet-container .leaflet-shadow-pane img, .leaflet-container .leaflet-tile-pane img, .leaflet-container img.leaflet-image-layer, .leaflet-container .leaflet-tile { max-width: none !important; max-height: none !important; width: auto; padding: 0; } .leaflet-container img.leaflet-tile { mix-blend-mode: plus-lighter; } .leaflet-container.leaflet-touch-zoom { -ms-touch-action: pan-x pan-y; touch-action: pan-x pan-y; } .leaflet-container.leaflet-touch-drag { -ms-touch-action: pinch-zoom; touch-action: none; touch-action: pinch-zoom; } .leaflet-container.leaflet-touch-drag.leaflet-touch-zoom { -ms-touch-action: none; touch-action: none; } .leaflet-container { -webkit-tap-highlight-color: transparent; } .leaflet-container a { -webkit-tap-highlight-color: rgba(51, 181, 229, 0.4); } .leaflet-tile { filter: inherit; visibility: hidden; } .leaflet-tile-loaded { visibility: inherit; } .leaflet-zoom-box { width: 0; height: 0; -moz-box-sizing: border-box; box-sizing: border-box; z-index: 800; } .leaflet-overlay-pane svg { -moz-user-select: none; } .leaflet-pane { z-index: 400; } .leaflet-tile-pane { z-index: 200; } .leaflet-overlay-pane { z-index: 400; } .leaflet-shadow-pane { z-index: 500; } .leaflet-marker-pane { z-index: 600; } .leaflet-tooltip-pane { z-index: 650; } .leaflet-popup-pane { z-index: 700; } .leaflet-map-pane canvas { z-index: 100; } .leaflet-map-pane svg { z-index: 200; } .leaflet-vml-shape { width: 1px; height: 1px; } .lvml { behavior: url(#default#VML); display: inline-block; position: absolute; } .leaflet-control { position: relative; z-index: 800; pointer-events: visiblePainted; pointer-events: auto; } .leaflet-top, .leaflet-bottom { position: absolute; z-index: 1000; pointer-events: none; } .leaflet-top { top: 0; } .leaflet-right { right: 0; } .leaflet-bottom { bottom: 0; } .leaflet-left { left: 0; } .leaflet-control { float: left; clear: both; } .leaflet-right .leaflet-control { float: right; } .leaflet-top .leaflet-control { margin-top: 10px; } .leaflet-bottom .leaflet-control { margin-bottom: 10px; } .leaflet-left .leaflet-control { margin-left: 10px; } .leaflet-right .leaflet-control { margin-right: 10px; } .leaflet-fade-anim .leaflet-popup { opacity: 0; -webkit-transition: opacity 0.2s linear; -moz-transition: opacity 0.2s linear; transition: opacity 0.2s linear; } .leaflet-fade-anim .leaflet-map-pane .leaflet-popup { opacity: 1; } .leaflet-zoom-animated { -webkit-transform-origin: 0 0; -ms-transform-origin: 0 0; transform-origin: 0 0; } svg.leaflet-zoom-animated { will-change: transform; } .leaflet-zoom-anim .leaflet-zoom-animated { -webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1); -moz-transition: -moz-transform 0.25s cubic-bezier(0,0,0.25,1); transition: transform 0.25s cubic-bezier(0,0,0.25,1); } .leaflet-zoom-anim .leaflet-tile, .leaflet-pan-anim .leaflet-tile { -webkit-transition: none; -moz-transition: none; transition: none; } .leaflet-zoom-anim .leaflet-zoom-hide { visibility: hidden; } .leaflet-interactive { cursor: pointer; } .leaflet-grab { cursor: -webkit-grab; cursor: -moz-grab; cursor: grab; } .leaflet-crosshair, .leaflet-crosshair .leaflet-interactive { cursor: crosshair; } .leaflet-popup-pane, .leaflet-control { cursor: auto; } .leaflet-dragging .leaflet-grab, .leaflet-dragging .leaflet-grab .leaflet-interactive, .leaflet-dragging .leaflet-marker-draggable { cursor: move; cursor: -webkit-grabbing; cursor: -moz-grabbing; cursor: grabbing; } .leaflet-marker-icon, .leaflet-marker-shadow, .leaflet-image-layer, .leaflet-pane > svg path, .leaflet-tile-container { pointer-events: none; } .leaflet-marker-icon.leaflet-interactive, .leaflet-image-layer.leaflet-interactive, .leaflet-pane > svg path.leaflet-interactive, svg.leaflet-image-layer.leaflet-interactive path { pointer-events: visiblePainted; pointer-events: auto; } .leaflet-container { background: #ddd; outline-offset: 1px; } .leaflet-container a { color: #0078A8; } .leaflet-zoom-box { border: 2px dotted #38f; background: rgba(255,255,255,0.5); } .leaflet-container { font-family: "Helvetica Neue", Arial, Helvetica, sans-serif; font-size: 12px; font-size: 0.75rem; line-height: 1.5; } .leaflet-bar { box-shadow: 0 1px 5px rgba(0,0,0,0.65); border-radius: 4px; } .leaflet-bar a { background-color: #fff; border-bottom: 1px solid #ccc; width: 26px; height: 26px; line-height: 26px; display: block; text-align: center; text-decoration: none; color: black; } .leaflet-bar a, .leaflet-control-layers-toggle { background-position: 50% 50%; background-repeat: no-repeat; display: block; } .leaflet-bar a:hover, .leaflet-bar a:focus { background-color: #f4f4f4; } .leaflet-bar a:first-child { border-top-left-radius: 4px; border-top-right-radius: 4px; } .leaflet-bar a:last-child { border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; border-bottom: none; } .leaflet-bar a.leaflet-disabled { cursor: default; background-color: #f4f4f4; color: #bbb; } .leaflet-touch .leaflet-bar a { width: 30px; height: 30px; line-height: 30px; } .leaflet-touch .leaflet-bar a:first-child { border-top-left-radius: 2px; border-top-right-radius: 2px; } .leaflet-touch .leaflet-bar a:last-child { border-bottom-left-radius: 2px; border-bottom-right-radius: 2px; } .leaflet-control-zoom-in, .leaflet-control-zoom-out { font: bold 18px 'Lucida Console', Monaco, monospace; text-indent: 1px; } .leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out { font-size: 22px; } .leaflet-control-layers { box-shadow: 0 1px 5px rgba(0,0,0,0.4); background: #fff; border-radius: 5px; } .leaflet-control-layers-toggle { background-image: url(images/layers.png); width: 36px; height: 36px; } .leaflet-retina .leaflet-control-layers-toggle { background-image: url(images/layers-2x.png); background-size: 26px 26px; } .leaflet-touch .leaflet-control-layers-toggle { width: 44px; height: 44px; } .leaflet-control-layers .leaflet-control-layers-list, .leaflet-control-layers-expanded .leaflet-control-layers-toggle { display: none; } .leaflet-control-layers-expanded .leaflet-control-layers-list { display: block; position: relative; } .leaflet-control-layers-expanded { padding: 6px 10px 6px 6px; color: #333; background: #fff; } .leaflet-control-layers-scrollbar { overflow-y: scroll; overflow-x: hidden; padding-right: 5px; } .leaflet-control-layers-selector { margin-top: 2px; position: relative; top: 1px; } .leaflet-control-layers label { display: block; font-size: 13px; font-size: 1.08333em; } .leaflet-control-layers-separator { height: 0; border-top: 1px solid #ddd; margin: 5px -10px 5px -6px; } .leaflet-default-icon-path { background-image: url(images/marker-icon.png); } .leaflet-container .leaflet-control-attribution { background: #fff; background: rgba(255, 255, 255, 0.8); margin: 0; } .leaflet-control-attribution, .leaflet-control-scale-line { padding: 0 5px; color: #333; line-height: 1.4; } .leaflet-control-attribution a { text-decoration: none; } .leaflet-control-attribution a:hover, .leaflet-control-attribution a:focus { text-decoration: underline; } .leaflet-attribution-flag { display: inline !important; vertical-align: baseline !important; width: 1em; height: 0.6669em; } .leaflet-left .leaflet-control-scale { margin-left: 5px; } .leaflet-bottom .leaflet-control-scale { margin-bottom: 5px; } .leaflet-control-scale-line { border: 2px solid #777; border-top: none; line-height: 1.1; padding: 2px 5px 1px; white-space: nowrap; -moz-box-sizing: border-box; box-sizing: border-box; background: rgba(255, 255, 255, 0.8); text-shadow: 1px 1px #fff; } .leaflet-control-scale-line:not(:first-child) { border-top: 2px solid #777; border-bottom: none; margin-top: -2px; } .leaflet-control-scale-line:not(:first-child):not(:last-child) { border-bottom: 2px solid #777; } .leaflet-touch .leaflet-control-attribution, .leaflet-touch .leaflet-control-layers, .leaflet-touch .leaflet-bar { box-shadow: none; } .leaflet-touch .leaflet-control-layers, .leaflet-touch .leaflet-bar { border: 2px solid rgba(0,0,0,0.2); background-clip: padding-box; } .leaflet-popup { position: absolute; text-align: center; margin-bottom: 20px; } .leaflet-popup-content-wrapper { padding: 1px; text-align: left; border-radius: 12px; } .leaflet-popup-content { margin: 13px 24px 13px 20px; line-height: 1.3; font-size: 13px; font-size: 1.08333em; min-height: 1px; } .leaflet-popup-content p { margin: 17px 0; margin: 1.3em 0; } .leaflet-popup-tip-container { width: 40px; height: 20px; position: absolute; left: 50%; margin-top: -1px; margin-left: -20px; overflow: hidden; pointer-events: none; } .leaflet-popup-tip { width: 17px; height: 17px; padding: 1px; margin: -10px auto 0; pointer-events: auto; -webkit-transform: rotate(45deg); -moz-transform: rotate(45deg); -ms-transform: rotate(45deg); transform: rotate(45deg); } .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: white; color: #333; box-shadow: 0 3px 14px rgba(0,0,0,0.4); } .leaflet-container a.leaflet-popup-close-button { position: absolute; top: 0; right: 0; border: none; text-align: center; width: 24px; height: 24px; font: 16px/24px Tahoma, Verdana, sans-serif; color: #757575; text-decoration: none; background: transparent; } .leaflet-container a.leaflet-popup-close-button:hover, .leaflet-container a.leaflet-popup-close-button:focus { color: #585858; } .leaflet-popup-scrolled { overflow: auto; } .leaflet-oldie .leaflet-popup-content-wrapper { -ms-zoom: 1; } .leaflet-oldie .leaflet-popup-tip { width: 24px; margin: 0 auto; -ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)"; filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678); } .leaflet-oldie .leaflet-control-zoom, .leaflet-oldie .leaflet-control-layers, .leaflet-oldie .leaflet-popup-content-wrapper, .leaflet-oldie .leaflet-popup-tip { border: 1px solid #999; } .leaflet-div-icon { background: #fff; border: 1px solid #666; } .leaflet-tooltip { position: absolute; padding: 6px; background-color: #fff; border: 1px solid #fff; border-radius: 3px; color: #222; white-space: nowrap; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; user-select: none; pointer-events: none; box-shadow: 0 1px 3px rgba(0,0,0,0.4); } .leaflet-tooltip.leaflet-interactive { cursor: pointer; pointer-events: auto; } .leaflet-tooltip-top:before, .leaflet-tooltip-bottom:before, .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { position: absolute; pointer-events: none; border: 6px solid transparent; background: transparent; content: ""; } .leaflet-tooltip-bottom { margin-top: 6px; } .leaflet-tooltip-top { margin-top: -6px; } .leaflet-tooltip-bottom:before, .leaflet-tooltip-top:before { left: 50%; margin-left: -6px; } .leaflet-tooltip-top:before { bottom: 0; margin-bottom: -12px; border-top-color: #fff; } .leaflet-tooltip-bottom:before { top: 0; margin-top: -12px; margin-left: -6px; border-bottom-color: #fff; } .leaflet-tooltip-left { margin-left: -6px; } .leaflet-tooltip-right { margin-left: 6px; } .leaflet-tooltip-left:before, .leaflet-tooltip-right:before { top: 50%; margin-top: -6px; } .leaflet-tooltip-left:before { right: 0; margin-right: -12px; border-left-color: #fff; } .leaflet-tooltip-right:before { left: 0; margin-left: -12px; border-right-color: #fff; } @media print { .leaflet-control { -webkit-print-color-adjust: exact; print-color-adjust: exact; } } </style>
+<style>@font-face{font-family:"IS Fallback";src:local("Arial"),local("Helvetica"),local("Liberation Sans");size-adjust:97.5%;ascent-override:96%;descent-override:25%;line-gap-override:0%}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-sans-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/instrument-sans-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/instrument-sans-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/instrument-sans-latin-700-normal.woff2) format('woff2')}
+/* VOICE  occasion: a confident, friendly product for everyone who rides a bike in Catalonia
+   IDEA   a modern cycling map: Mediterranean sea, paper land, magenta route lines, map-legend cards
+   PICTURE the real map of the 947 municipalities and every mapped route, drawn from the data
+   COLOUR white ground, sea #d4ecf3 hero, ink #0f1d26, route magenta #e3166f, greenway green, lane blue, contour brown
+   TYPE   Instrument Sans 700 for titles, Instrument Sans for text
+   LAYOUT laptop: title, search and figures left, map full-bleed right; phone: title, search, map, figures */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b151b);--sand:light-dark(#f6f3ec,#101e26);--sea:light-dark(#d4ecf3,#0d2632);--sea2:light-dark(#bfe2ec,#103040);
+--land:light-dark(#fffdf6,#15303b);--ink:light-dark(#0f1d26,#eaf2f4);--mute:light-dark(#566770,#9db1b8);--line:light-dark(#e6e2d6,#22363f);--line2:light-dark(#d6d1c2,#2e4550);
+--pink:light-dark(#e3166f,#ff5c9f);--pinkbg:light-dark(#fde7f0,#3a1528);--green:light-dark(#0f9358,#43d48d);--greenbg:light-dark(#e1f4e9,#123327);--blue:light-dark(#2459e0,#6f9dff);--pac:light-dark(#00a0b0,#35d0dc);--pacbg:light-dark(#dff4f6,#0f3236);--orange:light-dark(#e07b00,#ffad47);--bluebg:light-dark(#e6edfd,#15284a);
+--brown:light-dark(#a8551b,#de9a62);--panel:light-dark(#ffffff,#10212a);--chip:light-dark(#f2f5f6,#182d37);--shadow:light-dark(rgba(15,29,38,.10),rgba(0,0,0,.45));
+--q0:light-dark(#f1eee4,#1a313b);--q1:light-dark(#d6e4fb,#1c3560);--q2:light-dark(#a9c4f6,#244a8a);--q3:light-dark(#6f97ee,#3466c0);--q4:light-dark(#3a68e2,#5b8bf0);--q5:light-dark(#173fae,#9dbdff);
+--r:18px;--font:"Instrument Sans","IS Fallback",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.55 var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img,svg{max-width:100%}
+h1,h2,h3,h4{font-weight:700;line-height:1.05;letter-spacing:-.025em;text-wrap:balance;margin:0}
+h1{font-size:clamp(38px,5.2vw,66px)}
+h2{font-size:clamp(30px,3.6vw,46px)}
+h3{font-size:20px;letter-spacing:-.015em;line-height:1.2}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px;border-radius:8px}
+.band{padding-block:clamp(48px,7vw,104px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font-weight:600;font-size:16px;text-decoration:none;white-space:nowrap;transition:transform .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:scale(.98)}
+.btn.pink{background:var(--pink);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line2)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn svg{width:18px;height:18px}
+.ic{width:20px;height:20px;flex:none}
+.sub2{color:var(--mute);font-size:18px;max-width:620px;margin-top:14px}
+.sub3{color:var(--mute);font-size:15px;margin:6px 0 16px}
+.nav{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);padding-top:max(12px,env(safe-area-inset-top,0px));background:color-mix(in srgb,var(--sea) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);transition:background .2s,box-shadow .2s}
+.nav.scrolled{background:color-mix(in srgb,var(--bg) 86%,transparent);box-shadow:0 1px 0 var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;letter-spacing:-.03em;text-decoration:none}
+.logo svg{width:34px;height:34px}
+.nav nav{display:flex;gap:4px;margin-left:auto}
+.nav nav a{text-decoration:none;font-weight:500;font-size:15.5px;padding:8px 12px;border-radius:999px}
+.nav nav a:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.lang{display:flex;background:color-mix(in srgb,var(--ink) 7%,transparent);border-radius:999px;padding:3px}
+.lang button{border:0;background:transparent;padding:0 10px;min-height:34px;border-radius:999px;font-weight:600;font-size:13px}
+.lang button[aria-pressed=true]{background:var(--panel);box-shadow:0 1px 3px var(--shadow)}
+.nav .btn{min-height:42px;padding:0 18px;font-size:15px}
+.menu{display:none;border:0;background:transparent;width:44px;height:44px;border-radius:12px;place-items:center}
+.menu svg{width:24px;height:24px}
+.drawer{position:fixed;inset:0;z-index:90;background:color-mix(in srgb,var(--ink) 40%,transparent);display:none}
+.drawer.on{display:block}
+.drawer>div{position:absolute;top:0;right:0;width:min(86vw,340px);height:100%;background:var(--bg);padding:max(20px,env(safe-area-inset-top,0px)) 22px 22px;display:flex;flex-direction:column;gap:6px;box-shadow:-10px 0 40px var(--shadow)}
+.drawer a{display:block;font-size:22px;font-weight:600;text-decoration:none;padding:12px 0;border-bottom:1px solid var(--line)}
+.drawer .btn{margin-top:18px;border:0}
+@media(max-width:900px){.nav nav{display:none}.menu{display:grid}.nav .lang{margin-left:auto}}
+@media(max-width:480px){.nav .btn{display:none}.nav{gap:10px}}
+.hero{position:relative;background:var(--sea);overflow:hidden;padding-top:clamp(28px,4vw,56px);padding-bottom:clamp(28px,4vw,56px)}
+.hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}
+.hero .copy{position:relative;z-index:3}
+.hero h1 span{display:block}
+.hero .lead{font-size:clamp(17px,1.5vw,19px);color:var(--mute);margin:18px 0 26px;max-width:500px}
+.hero .fig{position:relative;height:min(76svh,680px);min-height:520px;margin-left:clamp(20px,3vw,48px)}
+.hero .fig svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.hsearch{position:relative;max-width:520px}
+.hsearch .box{display:flex;align-items:center;gap:10px;background:var(--panel);border-radius:999px;padding:6px 6px 6px 20px;box-shadow:0 12px 30px var(--shadow),0 0 0 1px var(--line)}
+.hsearch input{flex:1;border:0;background:transparent;font-size:17px;min-height:48px;outline:0}
+.hsearch .results{top:68px}
+.quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.quick button{border:0;background:color-mix(in srgb,var(--panel) 70%,transparent);border-radius:999px;padding:0 14px;min-height:38px;font-weight:500;font-size:14.5px;display:inline-flex;align-items:center;gap:8px}
+.quick button:hover{background:var(--panel)}
+.quick i{width:10px;height:10px;border-radius:50%}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:30px;max-width:560px}
+.figs div{border-top:2px solid color-mix(in srgb,var(--ink) 18%,transparent);padding-top:10px}
+.figs b{display:block;font-size:clamp(24px,2.5vw,33px);font-weight:700;letter-spacing:-.03em;line-height:1;white-space:nowrap}
+.figs span{display:block;font-size:13.5px;color:var(--mute);margin-top:6px;line-height:1.3}
+@media(max-width:900px){.hero .in{grid-template-columns:minmax(0,1fr);min-height:0}.hero .fig{min-height:0;height:min(64svh,560px);margin:8px 0 0}.hero .copy{padding-bottom:0}.figs{max-width:none}}
+@media(max-width:520px){.figs{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px}.hsearch .btn span{display:none}.hsearch .btn{width:48px;padding:0}.hero h1{font-size:40px}}
+.head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:30px}
+.seg{display:inline-flex;background:var(--chip);border-radius:999px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:999px;padding:0 16px;min-height:40px;font-weight:600;font-size:14.5px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 4px var(--shadow)}
+.seg.sm button{min-height:34px;padding:0 12px;font-size:13.5px}
+.seg.full{display:flex;width:100%}
+.seg.full button{flex:1}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+@media(max-width:1100px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:820px){.cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 calc(-1 * max(5vw,16px));padding:4px max(5vw,16px) 18px;scrollbar-width:none}.cards::-webkit-scrollbar{display:none}.card{flex:0 0 min(78vw,320px);scroll-snap-align:start}}
+.card{position:relative;display:flex;flex-direction:column;background:var(--panel);border-radius:var(--r);overflow:hidden;text-align:left;padding:0;border:0;box-shadow:0 0 0 1px var(--line);transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 0 0 1px var(--line2),0 18px 40px var(--shadow)}
+.card .mini{position:relative;aspect-ratio:16/11;background:var(--sea)}
+.card .mini svg{position:absolute;inset:0;width:100%;height:100%}
+.card .pill{position:absolute;left:12px;top:12px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--panel)}
+.card .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card .ft{font-size:14px;color:var(--mute)}
+.spark{height:34px;margin-top:6px}
+.spark svg{width:100%;height:100%;display:block}
+.facts{display:flex;gap:14px;flex-wrap:wrap;margin-top:auto;padding-top:12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute)}
+.facts b{display:block;color:var(--ink);font-size:17px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.dots{display:none;justify-content:center;gap:6px;margin-top:4px}
+@media(max-width:820px){.dots{display:flex}}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--line2);transition:width .2s}
+.dots i.on{background:var(--ink);width:20px;border-radius:4px}
+/* data section */
+.data{background:var(--sand)}
+.dgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px;align-items:stretch}
+.choro{position:relative;min-height:560px;background:var(--sea);border-radius:24px;overflow:hidden}
+.choro svg{position:absolute;inset:0;width:100%;height:100%}
+.choro path.m{cursor:pointer}
+.choro path.m:hover{stroke:var(--ink);stroke-width:1.6}
+.choroctl{position:absolute;left:14px;top:14px;z-index:2}
+.choroctl .seg{background:color-mix(in srgb,var(--panel) 85%,transparent);box-shadow:0 4px 14px var(--shadow)}
+.tipbox{position:absolute;z-index:3;pointer-events:none;background:var(--panel);border-radius:14px;padding:10px 14px;font-size:14px;box-shadow:0 10px 26px var(--shadow);display:none;min-width:180px}
+.tipbox b{display:block;font-size:15.5px}
+.tipbox span{color:var(--mute);font-size:13px}
+.tipbox .big{font-size:22px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+.scale{position:absolute;left:14px;bottom:14px;z-index:2;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mute);background:color-mix(in srgb,var(--panel) 85%,transparent);padding:8px 12px;border-radius:12px;flex-wrap:wrap;max-width:calc(100% - 28px)}
+.scale i{display:inline-block;width:22px;height:12px;border-radius:3px}
+.provs{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.prov{background:var(--panel);border-radius:20px;padding:18px 20px;box-shadow:0 0 0 1px var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;border:0;text-align:left;width:100%}
+.prov:hover{box-shadow:0 0 0 1.5px var(--ink)}
+.prov h3{font-size:19px}
+.prov .k{font-size:28px;font-weight:700;letter-spacing:-.03em;white-space:nowrap;text-align:right}
+.prov .k small{font-size:14px;font-weight:500;color:var(--mute)}
+.prov .meta{grid-column:1/-1;display:flex;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--mute)}
+.prov .meta b{color:var(--ink)}
+.prov .pbar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--chip);overflow:hidden;margin-top:6px}
+.prov .pbar i{display:block;height:100%;background:var(--blue);border-radius:4px}
+@media(max-width:900px){.dgrid{grid-template-columns:minmax(0,1fr)}.choro{min-height:0;aspect-ratio:1/1.02}.provs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.provs{grid-template-columns:minmax(0,1fr)}.prov .k{font-size:24px}}
+.insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.ins{background:var(--panel);border-radius:20px;padding:20px;box-shadow:0 0 0 1px var(--line)}
+.ins b{display:block;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.05}
+.ins p{color:var(--mute);margin-top:8px;font-size:15px}
+.ins p strong{color:var(--ink);font-weight:600}
+@media(max-width:900px){.insights{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.insights{grid-template-columns:minmax(0,1fr)}}
+.bands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.bands>div{background:var(--panel);border-radius:20px;padding:22px;box-shadow:0 0 0 1px var(--line)}
+.hbars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 12px;align-items:center;font-size:14.5px}
+.hbars .l{white-space:nowrap;color:var(--mute)}
+.hbars .b{height:22px;border-radius:6px;background:var(--chip);overflow:hidden}
+.hbars .b i{display:block;height:100%;border-radius:6px;background:var(--blue)}
+.hbars .v{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+@media(max-width:820px){.bands{grid-template-columns:minmax(0,1fr)}}
+.explorer{margin-top:18px;background:var(--panel);border-radius:24px;padding:22px;box-shadow:0 0 0 1px var(--line)}
+.exhead{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.exctl{display:flex;gap:8px;flex-wrap:wrap}
+.srch2{position:relative}
+.srch2 svg{position:absolute;left:12px;top:14px;width:18px;height:18px;color:var(--mute)}
+.srch2 input[type=search]{padding-left:40px;min-width:260px}
+.exctl select{width:auto;min-width:150px}
+.tscroll{overflow-x:auto;margin:0 -6px}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl th.n,.tbl td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl td{padding:10px 8px;border-bottom:1px solid var(--line)}
+.tbl tbody tr{cursor:pointer}
+.tbl tbody tr:hover{background:var(--chip)}
+.tbl .nm{font-weight:600}
+.tbl .cm{color:var(--mute);font-size:14px}
+.tbl .kmbar{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.tbl .kmbar i{display:inline-block;height:8px;border-radius:4px;background:var(--blue);min-width:2px}
+.tbl .zero{color:var(--mute)}
+.exfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;color:var(--mute);font-size:14px;flex-wrap:wrap}
+@media(max-width:640px){.srch2 input[type=search]{min-width:0;width:100%}.srch2,.exctl select{flex:1 1 140px}.tbl .hide-s{display:none}.tbl{font-size:14px}}
+.srcline{color:var(--mute);font-size:13.5px;margin-top:16px}
+.srcline a{color:var(--ink)}
+.how .cols{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:center}
+.steps{display:flex;flex-direction:column;gap:12px;margin-top:30px}
+.step{display:grid;grid-template-columns:48px minmax(0,1fr);gap:16px;padding:18px;border-radius:var(--r);background:var(--panel);box-shadow:0 0 0 1px var(--line);text-align:left;border:0;transition:box-shadow .2s}
+.step[aria-current=true]{box-shadow:0 0 0 2px var(--ink)}
+.step .n{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:700;font-size:20px;background:var(--chip)}
+.step[aria-current=true] .n{background:var(--pink);color:#fff}
+.step p{color:var(--mute);margin-top:4px;font-size:15.5px}
+.phone{position:relative;width:min(100%,340px);aspect-ratio:9/18.5;margin:0 auto;border-radius:44px;background:#0f1d26;padding:12px;box-shadow:0 30px 60px var(--shadow)}
+.phone .scr{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:var(--sea)}
+.phone .scr svg.pm{position:absolute;inset:0;width:100%;height:100%}
+.phone .notch{position:absolute;top:22px;left:50%;width:90px;height:24px;margin-left:-45px;border-radius:14px;background:#0f1d26;z-index:3}
+.phone .sheet{position:absolute;left:0;right:0;bottom:0;background:var(--panel);border-radius:22px 22px 0 0;padding:10px 16px 18px;box-shadow:0 -6px 20px var(--shadow)}
+.phone .sheet::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line2);margin:0 auto 10px}
+.phone .sbar{position:absolute;left:12px;right:12px;top:56px;background:var(--panel);border-radius:999px;padding:10px 14px;font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center;box-shadow:0 6px 16px var(--shadow)}
+.phone .sbar svg{width:16px;height:16px}
+.phone .sheet b{font-size:16px;display:block}
+.phone .sheet small{color:var(--mute);font-size:12px}
+.phone .kv3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+.phone .kv3 div{background:var(--chip);border-radius:10px;padding:6px 8px;font-size:11px;color:var(--mute)}
+.phone .kv3 strong{display:block;font-size:15px;color:var(--ink)}
+@media(max-width:860px){.how .cols{grid-template-columns:minmax(0,1fr)}.phone{width:min(78vw,300px)}}
+.ways{background:var(--ink);color:var(--bg)}
+.ways .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:36px}
+.way{border-radius:var(--r);padding:26px;background:color-mix(in srgb,var(--bg) 7%,transparent);display:flex;flex-direction:column;gap:10px}
+.way svg{width:46px;height:46px}
+.way p{opacity:.8}
+.way a{margin-top:auto;padding-top:10px;font-weight:600;text-decoration:none}
+.way a:hover{text-decoration:underline}
+@media(max-width:820px){.ways .grid{grid-template-columns:minmax(0,1fr)}}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px}
+.feat div{padding:20px;border-radius:var(--r);background:var(--panel);box-shadow:0 0 0 1px var(--line)}
+.feat svg{width:28px;height:28px;margin-bottom:12px;color:var(--pink)}
+.feat p{color:var(--mute);margin-top:6px;font-size:15px}
+@media(max-width:520px){.feat{grid-template-columns:minmax(0,1fr)}}
+.cover .cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,56px);align-items:start}
+form.notify{background:var(--panel);border-radius:24px;padding:26px;box-shadow:0 0 0 1px var(--line),0 20px 40px var(--shadow);position:sticky;top:96px}
+form.notify p.sub{color:var(--mute);margin:8px 0 6px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input[type=email],input[type=search],input[type=text],select,textarea{width:100%;min-height:48px;border:1.5px solid var(--line2);border-radius:14px;padding:10px 14px;background:var(--bg);font-size:16px}
+input:focus,select:focus,textarea:focus{border-color:var(--ink);outline:0}
+textarea{min-height:84px;resize:vertical}
+.msg{margin-top:12px;font-weight:600;min-height:1.5em}
+.msg.ok{color:var(--green)}
+@media(max-width:900px){.cover .cols{grid-template-columns:minmax(0,1fr)}form.notify{position:static}}
+.faq .cols{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:40px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{font-weight:600;font-size:18.5px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 0}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;width:30px;height:30px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:20px;font-weight:500;color:var(--mute);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 0 20px;color:var(--mute);max-width:720px}
+@media(max-width:860px){.faq .cols{grid-template-columns:minmax(0,1fr)}}
+.closing{background:var(--pink);color:#fff}
+.closing .wrap{display:flex;justify-content:space-between;align-items:center;gap:28px;flex-wrap:wrap}
+.closing h2{max-width:700px}
+.closing .btn{background:#fff;color:#0f1d26}
+footer{background:var(--ink);color:var(--bg);font-size:14.5px}
+footer .wrap{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,3fr) minmax(0,5fr);gap:30px}
+footer p,footer li{opacity:.78}
+footer ul{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+footer a{text-decoration:none}
+footer a:hover{text-decoration:underline}
+footer .logo svg circle{fill:var(--bg)}
+footer small{display:block;margin-top:30px;opacity:.6;grid-column:1/-1}
+@media(max-width:820px){footer .wrap{grid-template-columns:minmax(0,1fr)}}
+.results{position:absolute;left:0;right:0;z-index:20;background:var(--panel);border-radius:18px;box-shadow:0 18px 40px var(--shadow),0 0 0 1px var(--line);max-height:380px;overflow:auto;display:none;padding:6px}
+.results.on{display:block}
+.results button{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;min-height:50px;border-radius:12px;font-size:15.5px}
+.results button:hover,.results button.act{background:var(--chip)}
+.results .ri{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--chip)}
+.results .ri svg{width:18px;height:18px}
+.results small{display:block;color:var(--mute);font-size:13px}
+.results .rk{color:var(--mute);white-space:nowrap;font-size:13px;font-weight:600}
+.results .empty{padding:14px;color:var(--mute)}
+/* app */
+.app{position:fixed;inset:0;z-index:100;display:none;background:var(--sea)}
+.app.embed{display:block;position:absolute;inset:0;z-index:1;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px var(--shadow),0 0 0 1px var(--line);cursor:pointer}
+.app.embed .side,.app.embed .fab,.app.embed .coach,.app.embed .mlegend,.app.embed .toast{display:none!important}
+.embedui{display:none}
+.app.embed .embedui{display:flex;position:absolute;z-index:600;left:16px;right:16px;bottom:16px;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;pointer-events:none}
+.embedui>*{pointer-events:auto}
+.elegend{display:flex;gap:14px;flex-wrap:wrap;background:var(--panel);border-radius:14px;padding:10px 14px;font-size:13px;box-shadow:0 8px 20px var(--shadow)}
+.elegend span{display:inline-flex;align-items:center;gap:7px}.elegend i{width:20px;height:4px;border-radius:2px;display:inline-block}
+.app.embed .leaflet-control-attribution{border-radius:0 0 0 8px}
+body.in-app{overflow:hidden}
+body.in-app .app{display:block}
+#map{position:absolute;inset:0;background:var(--sea)}
+.leaflet-container{font:inherit;background:var(--sea)}
+.side{position:absolute;z-index:500;top:14px;left:14px;bottom:14px;width:410px;display:flex;flex-direction:column;background:var(--panel);border-radius:24px;box-shadow:0 20px 50px var(--shadow),0 0 0 1px var(--line);overflow:hidden}
+.side .top{padding:14px 14px 10px;display:flex;flex-direction:column;gap:10px}
+.row1{display:flex;align-items:center;gap:8px}
+.ibtn{width:46px;height:46px;flex:none;border-radius:14px;border:0;background:var(--chip);display:grid;place-items:center;position:relative}
+.ibtn:hover{background:color-mix(in srgb,var(--ink) 10%,var(--chip))}
+.ibtn svg{width:20px;height:20px}
+.ibtn[hidden]{display:none}
+.srch{position:relative;flex:1}
+.srch input[type=search]{padding-left:44px;padding-right:40px;border-radius:14px;border:0;background:var(--chip);min-height:46px}
+.srch input:focus{box-shadow:0 0 0 2px var(--ink)}
+.srch>svg{position:absolute;left:14px;top:13px;width:20px;height:20px;color:var(--mute)}
+.srch .clr{position:absolute;right:6px;top:7px;width:32px;height:32px;border:0;border-radius:10px;background:transparent;display:none;place-items:center;color:var(--mute)}
+.srch .clr.on{display:grid}
+.srch .results{top:54px}
+.side .body{flex:1;overflow:auto;padding:4px 18px 24px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pop{position:absolute;z-index:30;top:70px;left:14px;right:14px;background:var(--panel);border-radius:18px;box-shadow:0 18px 40px var(--shadow),0 0 0 1px var(--line);padding:12px;display:none;max-height:calc(100% - 90px);overflow:auto}
+.pop.on{display:block}
+.pop h4{font-size:13.5px;color:var(--mute);font-weight:600;letter-spacing:0;margin:8px 6px 4px}
+.tog{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;border:0;background:transparent;padding:8px 6px;min-height:48px;border-radius:12px;text-align:left;font-size:15.5px}
+.tog:hover{background:var(--chip)}
+.tog .sw{width:40px;height:24px;border-radius:12px;background:var(--line2);position:relative;transition:background .15s}
+.tog .sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.tog[aria-checked=true] .sw{background:var(--ink)}
+.tog[aria-checked=true] .sw::after{transform:translateX(16px)}
+.tog small{display:block;color:var(--mute);font-size:13px}
+.ln{width:26px;height:6px;border-radius:3px;display:block}
+.sq{width:22px;height:22px;border-radius:6px;display:block;background:linear-gradient(135deg,var(--q1),var(--q4))}
+.hello{font-size:26px;margin:6px 0 4px}
+.hint{color:var(--mute);font-size:15px}
+.rlist{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.ritem{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;border:0;border-radius:16px;padding:8px 12px 8px 8px;background:transparent;text-align:left;width:100%;box-shadow:0 0 0 1px var(--line)}
+.ritem:hover{box-shadow:0 0 0 1.5px var(--ink)}
+.ritem .th{width:56px;height:56px;border-radius:12px;background:var(--sea);overflow:hidden}
+.ritem .th svg{width:100%;height:100%;display:block}
+.ritem b{display:block;font-size:15.5px;line-height:1.25;font-weight:600}
+.ritem small{color:var(--mute);font-size:13px;display:block;margin-top:2px}
+.ritem .k{font-weight:700;white-space:nowrap;font-size:15px;text-align:right}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:0;background:transparent;width:100%;text-align:left;padding:10px 4px;border-bottom:1px solid var(--line);font-size:15px}
+.mrow:hover{background:var(--chip)}
+.mrow small{display:block;color:var(--mute);font-size:13px}
+.mrow .k{font-weight:700;white-space:nowrap}
+.sech{display:flex;justify-content:space-between;align-items:center;margin-top:22px}
+.sech h3{font-size:17px}
+.rhead{position:relative;margin:0 -18px;padding:14px 18px 16px;border-bottom:1px solid var(--line)}
+.rhead .bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.back{border:0;background:var(--chip);padding:0 14px 0 10px;border-radius:999px;font-weight:600;display:inline-flex;gap:4px;align-items:center;min-height:38px;font-size:14.5px}
+.back svg{width:18px;height:18px}
+.acts{display:flex;gap:6px}
+.acts .ibtn{width:40px;height:40px;border-radius:12px}
+.acts .ibtn[aria-pressed=true]{color:var(--pink)}
+.acts .ibtn[aria-pressed=true] svg{fill:currentColor}
+.tagrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--chip)}
+.tag.p{background:var(--pinkbg);color:var(--pink)}
+.tag.g{background:var(--greenbg);color:var(--green)}
+.tag.b{background:var(--bluebg);color:var(--blue)}
+.rname{font-size:27px;letter-spacing:-.03em}
+.fromto{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:15px;margin-top:6px;flex-wrap:wrap}
+.fromto i{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-style:normal;font-size:11px;font-weight:700;color:#fff}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:16px 0 8px}
+.kv div{background:var(--chip);border-radius:16px;padding:12px 14px}
+.kv b{display:block;font-size:24px;font-weight:700;line-height:1.05;letter-spacing:-.03em;white-space:nowrap}
+.kv span{font-size:13px;color:var(--mute)}
+.kv .wide{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.cmp{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px 10px;align-items:center;font-size:14px;margin-top:10px}
+.cmp .l{color:var(--mute);white-space:nowrap}
+.cmp .b{height:10px;border-radius:5px;background:var(--chip);overflow:hidden}
+.cmp .b i{display:block;height:100%;border-radius:5px;background:var(--line2)}
+.cmp .b i.me{background:var(--blue)}
+.cmp .v{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.note{background:var(--chip);border-radius:14px;padding:12px 14px;font-size:14.5px;color:var(--mute);margin-top:12px}
+.prof{position:relative;height:160px;margin:6px 0 2px;touch-action:pan-y}
+.prof svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.prof svg text{font-size:12px;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.slegend{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-bottom:6px}
+.slegend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+.cta2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:16px 0 4px}
+.cta2 .btn{min-height:46px;font-size:15px;padding:0 12px}
+.stages{display:flex;flex-direction:column;margin-top:10px}
+.stage{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;border:0;background:transparent;text-align:left;padding:10px 6px;border-bottom:1px solid var(--line);font-size:15px}
+.stage:hover,.stage[aria-current=true]{background:var(--chip)}
+.stage .no{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--chip)}
+.stage[aria-current=true] .no{background:var(--ink);color:var(--bg)}
+.stage small{display:block;color:var(--mute);font-size:13px}
+.stage .k{white-space:nowrap;font-weight:600;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button,.chips span{border:0;background:var(--chip);border-radius:999px;padding:6px 12px;font-size:14px}
+.chips button:hover{background:color-mix(in srgb,var(--ink) 10%,var(--chip))}
+.src{font-size:13px;color:var(--mute);margin-top:20px;padding-top:14px;border-top:1px solid var(--line)}
+.fab{position:absolute;z-index:500;right:14px;top:max(14px,env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:8px}
+.fab .grp{display:flex;flex-direction:column;background:var(--panel);border-radius:16px;box-shadow:0 10px 26px var(--shadow),0 0 0 1px var(--line);overflow:hidden}
+.fab .grp button{width:48px;height:48px;border:0;background:transparent;display:grid;place-items:center;border-bottom:1px solid var(--line)}
+.fab .grp button:last-child{border-bottom:0}
+.fab .grp button:hover{background:var(--chip)}
+.fab svg{width:21px;height:21px}
+.mlegend{position:absolute;z-index:450;right:14px;bottom:28px;background:var(--panel);border-radius:14px;box-shadow:0 10px 26px var(--shadow),0 0 0 1px var(--line);padding:10px 12px;font-size:12.5px;color:var(--mute);width:220px}
+.mlegend b{display:block;color:var(--ink);font-size:13px;margin-bottom:6px}
+.mlegend .row{display:flex;gap:3px;align-items:center}
+.mlegend .row i{flex:1;height:10px}
+.mlegend .row i:first-child{border-radius:3px 0 0 3px}
+.mlegend .row i:last-child{border-radius:0 3px 3px 0}
+.mlegend .ends{display:flex;justify-content:space-between;margin-top:4px}
+.toast{position:absolute;z-index:700;left:50%;bottom:28px;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.coach{position:absolute;z-index:600;left:440px;top:20px;max-width:290px;background:var(--ink);color:var(--bg);border-radius:16px;padding:14px 16px;font-size:14.5px;box-shadow:0 14px 30px var(--shadow);display:none}
+.coach.on{display:block}
+.coach button{margin-top:10px;border:0;border-radius:999px;background:var(--bg);color:var(--ink);font-weight:600;padding:6px 14px;font-size:14px}
+.clabel{background:none;border:0;box-shadow:none;font:600 12px var(--font);color:var(--ink);text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 4px var(--land);white-space:nowrap;padding:0;opacity:.8}
+.clabel.mun{font-weight:500;font-size:11.5px;opacity:.9}
+.pin{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 12px var(--font);border:3px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.leaflet-tooltip.tip{border-radius:12px;border:0;background:var(--panel);color:var(--ink);font:500 14px var(--font);box-shadow:0 8px 22px var(--shadow);padding:6px 10px}
+.leaflet-tooltip.tip::before{display:none}
+.leaflet-control-attribution{font-size:11px;background:color-mix(in srgb,var(--panel) 80%,transparent)!important;color:var(--mute);border-radius:8px 0 0 0}
+.leaflet-control-attribution a{color:var(--ink)}
+.handle{display:none}
+.skel{height:64px;border-radius:16px;background:linear-gradient(90deg,var(--chip),color-mix(in srgb,var(--ink) 6%,var(--chip)),var(--chip));background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+@media(max-width:760px){
+.side{top:auto;left:0;right:0;bottom:0;width:auto;border-radius:24px 24px 0 0;height:50svh;transition:height .28s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom,0px)}
+.side.drag{transition:none}
+.handle{display:block;width:100%;height:24px;border:0;background:none;flex:none;position:relative;touch-action:none}
+.handle::after{content:"";position:absolute;left:50%;top:9px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--line2)}
+.side .top{padding-top:0;touch-action:none}
+.pop{top:66px}
+.mlegend{display:none}
+.coach{left:16px;right:16px;top:auto;bottom:calc(50svh + 14px);max-width:none}
+.toast{bottom:auto;top:max(16px,env(safe-area-inset-top,0px))}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 2.6s cubic-bezier(.3,.6,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.fade{opacity:0;animation:fade .6s 1.4s forwards}
+@keyframes fade{to{opacity:1}}
+.hsearch input[type=search]{border:0;padding:0;background:transparent;min-height:48px;border-radius:0}
+@media(max-width:900px){.hero .copy{display:contents}.hero h1{order:1}.hero .lead{order:2}.hsearch{order:3}.quick{order:4}.hero .fig{order:5}.figs{order:6;margin-bottom:28px}}
+@media(max-width:640px){
+.seg:not(.full){flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.seg::-webkit-scrollbar{display:none}.seg button{flex:none}
+.head .seg{width:100%}
+.scale{position:static;margin:0;border-radius:0 0 24px 24px;max-width:none;background:var(--panel)}
+.choro{aspect-ratio:auto;display:flex;flex-direction:column}.choro svg{position:relative;inset:auto;height:auto;aspect-ratio:1/1;flex:none}
+.provs{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.prov{padding:14px;grid-template-columns:minmax(0,1fr)}.prov .k{text-align:left;font-size:24px}.prov .meta{flex-direction:column;gap:2px;font-size:12.5px}
+.insights{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:18px calc(-1 * max(5vw,16px)) 0;padding:0 max(5vw,16px) 6px;scrollbar-width:none}.insights::-webkit-scrollbar{display:none}.ins{flex:0 0 78%;scroll-snap-align:start}
+.hero .lead{font-size:16.5px;margin:12px 0 18px}}
+@media(max-width:640px){.tbl .kmbar i{display:none}.tbl td,.tbl th{padding:10px 5px}.tbl th{font-size:12px;white-space:normal}.srch2{flex:1 1 100%}.exctl select{flex:1 1 40%;min-width:0}.explorer{padding:16px}.tscroll{margin:0}}
+
+.inframe a[href^="municipis/"]{display:none}
+.slbl{pointer-events:none}
+.slbl span{position:absolute;left:0;top:0;white-space:nowrap;font:600 11px var(--font);color:light-dark(#5b6a72,#a9bcc2);text-shadow:0 0 2px var(--land),0 0 3px var(--land),0 0 4px var(--land);letter-spacing:.01em}
+
+.appsec{background:var(--sea)}
+.appsec .cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:center}
+.apps3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:26px}
+.apps3 div{background:var(--panel);border-radius:18px;padding:18px;box-shadow:0 0 0 1px var(--line)}
+.apps3 b{display:block;font-size:17px}.apps3 p{color:var(--mute);font-size:14.5px;margin-top:6px}
+.how2{margin-top:20px;font-size:14.5px;color:var(--mute);display:grid;gap:6px}.how2 b{color:var(--ink)}
+@media(max-width:860px){.appsec .cols{grid-template-columns:minmax(0,1fr)}.apps3{grid-template-columns:minmax(0,1fr)}}
+
+.fig img.ph{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:28px;box-shadow:0 30px 60px var(--shadow)}
+
+/* planificador */
+.plcta{display:grid;grid-template-columns:44px minmax(0,1fr) 20px;gap:12px;align-items:center;width:100%;margin-top:14px;padding:12px 14px;border:0;border-radius:18px;background:var(--pacbg);color:var(--ink);text-align:left}
+.plcta .ic{width:44px;height:44px;border-radius:14px;background:var(--pac);display:grid;place-items:center;color:#fff}.plcta .ic svg{width:22px;height:22px}
+.plcta b{display:block;font-size:16.5px}.plcta small{display:block;color:var(--mute);font-size:13.5px;line-height:1.35}.plcta .ar{width:20px;height:20px;color:var(--mute)}
+.plcta:hover{background:color-mix(in srgb,var(--pac) 18%,var(--panel))}
+.plhead{padding-bottom:12px}
+.plbox{position:relative;background:var(--chip);border-radius:18px;padding:6px}
+.plbox::before{content:"";position:absolute;left:21px;top:34px;bottom:34px;border-left:2px dotted var(--line2)}
+.plrow{display:grid;grid-template-columns:30px minmax(0,1fr) 40px;gap:6px;align-items:center}
+.plrow+.plrow{margin-top:4px}
+.plrow input{width:100%;min-height:44px;border:0;border-radius:12px;background:var(--panel);padding:0 12px;font:inherit;font-size:15.5px;color:var(--ink)}
+.plrow input:focus{outline:2px solid var(--blue);outline-offset:0}
+.plrow .srch .results{top:48px}
+.ibtn.sm{width:40px;height:40px;border-radius:12px;background:var(--panel)}.ibtn.sm svg{width:19px;height:19px}
+.dot{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;font-style:normal;font-size:12px;font-weight:700;color:#fff;justify-self:center;position:relative;z-index:1}
+.dot.a{background:var(--green)}.dot.b{background:var(--ink);color:var(--panel)}
+.plprof{margin-top:10px}
+.plintro{margin-top:16px}.plfeat{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px;font-size:15px}
+.plfeat li,.plb li{display:flex;gap:10px;align-items:center}.plfeat i,.plb i{width:22px;height:6px;border-radius:3px;flex:none}
+.hint.sm{font-size:13px}
+.plbusy{margin-top:18px}.plbusy .bar{height:6px;border-radius:3px;background:var(--chip);overflow:hidden}.plbusy .bar i{display:block;height:100%;width:5%;background:var(--pac);border-radius:3px;transition:width .3s}
+.plbusy .bar i{animation:plpulse 1.2s ease-in-out infinite alternate}@keyframes plpulse{to{opacity:.55}}
+.plres{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
+.plbig b{display:block;font-size:34px;letter-spacing:-.04em;line-height:1}.plbig span{color:var(--mute);font-size:15px}
+.plsafe{display:flex;align-items:center;gap:10px;max-width:190px;font-size:13px;color:var(--mute);line-height:1.3}
+.ring{--p:0;flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--pac) calc(var(--p)*1%),var(--chip) 0)}
+.ring b{width:44px;height:44px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:14px;color:var(--ink)}
+.plbar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:14px;gap:2px}.plbar i{display:block;height:100%}
+.pllegend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:13px;color:var(--mute)}.pllegend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}.pllegend b{color:var(--ink);font-weight:600}
+.plalt{margin-top:10px;font-size:13.5px}
+.plsteps{list-style:none;padding:0;margin:8px 0 0}
+.plsteps li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);font-size:14.5px;cursor:pointer}
+.plsteps li:hover{background:var(--chip)}.plsteps li.fin{cursor:default;font-weight:600}
+.plsteps .tn{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--chip);font-weight:700;font-size:16px}
+.plsteps .tn.g-cyc{background:var(--bluebg);color:var(--blue)}.plsteps .tn.g-pac{background:var(--pacbg);color:var(--pac)}.plsteps .tn.g-busy{color:var(--orange)}
+.plsteps .k{color:var(--mute);font-size:13px;white-space:nowrap}
+.pin.big{width:34px;height:34px;font-size:14px}
+.ctxpop .leaflet-popup-content-wrapper{border-radius:16px;padding:0}.ctxpop .leaflet-popup-content{margin:6px}
+.ctx button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;padding:8px 12px;border-radius:10px;font:600 14.5px var(--font);color:var(--ink);white-space:nowrap}.ctx button:hover{background:var(--chip)}
+.plansec .cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:center}
+.plansec .kicker{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.02em;color:light-dark(#006a75,#7fe6ee);background:var(--pacbg);padding:5px 12px;border-radius:999px;margin-bottom:14px}
+.plform{display:grid;gap:8px;margin-top:24px;max-width:520px}
+.plform label.plf{margin:0}.plf{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:6px;background:var(--panel);border-radius:16px;padding:4px 6px;box-shadow:0 0 0 1px var(--line)}
+.plf input{border:0;background:transparent;min-height:48px;font:inherit;font-size:16px;color:var(--ink);outline:none}
+.plf:focus-within{box-shadow:0 0 0 2px var(--blue)}
+.plform .btn{justify-self:start;margin-top:4px}
+.plb{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px;font-size:15px;max-width:560px}
+@media(max-width:860px){.plansec .cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.plb{grid-template-columns:minmax(0,1fr)}.plform .btn{justify-self:stretch}}
+.phone .pcard{position:absolute;left:10px;right:10px;top:52px;background:var(--panel);border-radius:18px;padding:8px;box-shadow:0 6px 16px var(--shadow);font-size:12.5px}
+.phone .pcard div{display:flex;gap:8px;align-items:center;padding:5px 6px}.phone .pcard div+div{border-top:1px solid var(--line)}.phone .pcard .dot{width:18px;height:18px;font-size:10px}
+.phone .sheet .plbar{height:8px;margin-top:8px}
+@media(max-width:760px){body.in-app .app .leaflet-bottom.leaflet-right{top:calc(env(safe-area-inset-top) + 4px);bottom:auto;left:4px;right:auto}body.in-app .leaflet-control-attribution{font-size:9.5px;max-width:62vw;border-radius:8px;opacity:.85}}
+
+.plgo{width:100%;margin-top:14px;min-height:52px;font-size:16.5px}.plgo svg{width:20px;height:20px}
+.plsave{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;font-size:13.5px;color:var(--mute)}
+.plsave .chip{border:0;background:var(--chip);border-radius:999px;padding:7px 12px;font:600 13.5px var(--font);color:var(--ink)}
+.results .ri{font-size:17px}
+.navui{position:absolute;inset:0;pointer-events:none;z-index:1200}
+.navtop{pointer-events:auto;position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:50%;transform:translateX(-50%);width:min(560px,calc(100% - 24px));display:grid;grid-template-columns:56px minmax(0,1fr) 44px;gap:12px;align-items:center;background:var(--ink);color:var(--panel);border-radius:22px;padding:12px 12px 12px 14px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.navtop .na{width:56px;height:56px;border-radius:16px;background:var(--pac);color:#fff;display:grid;place-items:center;font-size:30px;font-weight:700}
+.navtop .nt b{display:block;font-size:24px;letter-spacing:-.02em}.navtop .nt span{display:block;font-size:15px;line-height:1.3;opacity:.92}
+.navtop .nvv{width:44px;height:44px;border-radius:14px;border:0;background:rgba(255,255,255,.12);font-size:20px}
+.navbot{pointer-events:auto;position:absolute;bottom:calc(env(safe-area-inset-bottom) + 14px);left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:var(--panel);border-radius:18px;padding:8px 8px 8px 16px;box-shadow:0 10px 26px var(--shadow);white-space:nowrap}
+.navbot .nr{font-weight:700;font-size:15px;margin-right:6px}.btn.sm{min-height:40px;padding:0 14px;font-size:14.5px}
+@media(min-width:761px){.navtop{left:calc(50% + 210px);width:min(520px,calc(100% - 480px))}.navbot{left:calc(50% + 210px)}}
+body.navon .fab,body.navon .mlegend,body.navon #mlegend{display:none}
+@media(max-width:760px){body.navon .side{display:none}}
+.medot{width:22px;height:22px;border-radius:50%;background:var(--blue);border:4px solid #fff;box-shadow:0 0 0 6px color-mix(in srgb,var(--blue) 25%,transparent),0 2px 6px rgba(0,0,0,.3)}
+.plf{position:relative}.lres{top:calc(100% + 6px);left:0;right:0}
+
+.plrec{display:grid;gap:6px}
+.plrec button{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:0;background:var(--chip);border-radius:14px;padding:11px 12px;font:inherit;color:var(--ink)}
+.plrec button:hover{background:var(--pacbg)}.plrec svg{width:18px;height:18px;color:var(--pac)}
+.plrec span{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:baseline;font-size:14.5px}.plrec b{font-weight:600}.plrec i{font-style:normal;color:var(--mute)}
+.plsteps li.on{background:color-mix(in srgb,var(--pink) 10%,var(--panel))}
+.plsum b{color:var(--ink);font-weight:700}
+.dot.v{background:var(--pac)}.pladdv{border:0;background:transparent;color:var(--blue);font:600 14px var(--font);padding:8px 4px 0 44px;cursor:pointer}.pladdv:hover{text-decoration:underline}
+
+.pleco{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13.5px;color:var(--mute)}
+.plelev{margin-top:4px}.plelev svg{width:100%;height:96px;display:block;background:var(--chip);border-radius:12px}
+.gleg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--mute);margin-top:6px}.gleg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}.gleg b{color:var(--orange)}
+.plpark{margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--bluebg);font-size:13.5px;line-height:1.4}
+.poi{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;color:#fff;font:700 12px var(--font);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3)}.poi.big{width:28px;height:28px;font-size:14px;border-radius:9px}
+.inframe a.noframe{display:none}
+
+.plprof button small{display:block;font-size:11.5px;font-weight:500;color:var(--mute);margin-top:1px}
+.plprof button{line-height:1.2;padding-top:7px;padding-bottom:7px}
+.plwx{display:flex;gap:10px;align-items:center;margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--chip);font-size:13.5px;line-height:1.4}.plwx .wi{font-size:24px}.plwx.warn{background:color-mix(in srgb,var(--orange) 14%,var(--panel))}
+.src a{color:var(--blue)}
+
+.lpch{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.lpch .chip,.lpbar .chip{border:0;background:var(--pacbg);color:var(--ink);border-radius:999px;padding:9px 16px;font:600 14.5px var(--font);cursor:pointer}.lpch .chip:hover{background:color-mix(in srgb,var(--pac) 22%,var(--panel))}
+.lpbar{display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600}.lpbar span{margin-right:auto}
+.plprof button{font-size:13.5px;padding-left:4px;padding-right:4px}@media(max-width:520px){.plprof small .pc{display:none}}
+.navtop .nt small{display:block;font-size:13px;opacity:.75;margin-top:2px}
+.plres~.cta2,#plout .cta2{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px}
+@media(max-width:520px){.plprof button{font-size:12.5px;white-space:nowrap;letter-spacing:-.01em}}
+
+/* què vols veure */
+.pophd{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 8px}.pophd h3{font-size:19px;letter-spacing:-.02em}
+.presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:6px}
+.presets button{display:flex;align-items:center;gap:8px;border:0;border-radius:14px;padding:11px 12px;background:var(--chip);font:600 14px var(--font);color:var(--ink);text-align:left;cursor:pointer;transition:background .15s,box-shadow .15s}
+.presets button span{font-size:18px}.presets button:hover{background:var(--line)}
+.presets button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.ltf{display:flex;flex-wrap:wrap;gap:6px;padding:2px 6px 8px 44px}.ltf.off{opacity:.45}
+.ltc{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line2);background:var(--panel);border-radius:999px;padding:6px 11px 6px 8px;font:500 13px var(--font);color:var(--ink);cursor:pointer}
+.ltc[aria-pressed=false]{opacity:.5;text-decoration:line-through}.ltc[aria-pressed=true]{border-color:var(--ink)}
+.app.nolbl .leaflet-labels-pane,.app.nolbl .clabel,.app.nolbl .slbl{display:none!important}
+.mchips{position:absolute;z-index:480;top:16px;left:440px;right:84px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.mchips::-webkit-scrollbar{display:none}
+.mchips button{flex:none;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:9px 14px;background:var(--panel);color:var(--ink);font:600 14px var(--font);box-shadow:0 4px 14px var(--shadow),0 0 0 1px var(--line);cursor:pointer;transition:transform .12s,background .15s}
+.mchips button:active{transform:scale(.96)}
+.mchips button i{width:10px;height:10px;border-radius:50%;flex:none}
+.mchips button[aria-pressed=false]{background:color-mix(in srgb,var(--panel) 75%,transparent);color:var(--mute);backdrop-filter:blur(8px)}
+.mchips button[aria-pressed=false] i{background:var(--line2)!important}
+.mchips button.more svg{width:16px;height:16px}
+.app.embed .mchips,body.navon .mchips{display:none}
+@media(max-width:760px){.mchips{left:8px;right:76px;top:calc(env(safe-area-inset-top) + 8px)}.mchips button{padding:8px 12px;font-size:13.5px}
+ body.in-app .app .leaflet-bottom.leaflet-right{top:calc(env(safe-area-inset-top) + 54px)}}
+
+/* ===== estil 2.0 ===== */
+.hero{background:radial-gradient(1100px 520px at 12% 0%,color-mix(in srgb,var(--panel) 55%,var(--sea)) 0%,transparent 60%),radial-gradient(900px 600px at 100% 100%,color-mix(in srgb,var(--pac) 16%,var(--sea)) 0%,transparent 65%),var(--sea)}
+.hero::before{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520' viewBox='0 0 520 520'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='.035' stroke-width='1.2'%3E%3Cpath d='M-20 120c120-60 220 40 340-10s200-80 220-60'/%3E%3Cpath d='M-20 220c140-50 240 50 360 0s180-70 200-50'/%3E%3Cpath d='M-20 320c130-40 230 60 350 10s190-60 210-40'/%3E%3Cpath d='M-20 420c150-60 250 40 370-10s170-70 190-50'/%3E%3C/g%3E%3C/svg%3E");pointer-events:none}
+.hbadge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px 6px 8px;border-radius:999px;background:color-mix(in srgb,var(--panel) 80%,transparent);box-shadow:0 0 0 1px var(--line),0 6px 18px color-mix(in srgb,var(--shadow) 60%,transparent);font-size:13.5px;color:var(--ink);text-decoration:none;margin-bottom:18px;backdrop-filter:blur(8px);transition:transform .15s,box-shadow .15s}
+.hbadge:hover{transform:translateY(-1px);box-shadow:0 0 0 1px var(--line2),0 10px 24px var(--shadow)}
+.hbadge b{background:var(--pac);color:#fff;border-radius:999px;padding:2px 8px;font-size:12px}
+.hbadge svg{width:14px;height:14px;color:var(--mute)}
+.hbadge .dotp{width:8px;height:8px;border-radius:50%;background:var(--pac);box-shadow:0 0 0 0 color-mix(in srgb,var(--pac) 60%,transparent);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+em.mk{font-style:normal;position:relative;white-space:nowrap;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--pink) 30%,transparent) 62%,color-mix(in srgb,var(--pink) 30%,transparent) 92%,transparent 92%)}
+.trust{background:var(--panel);border-bottom:1px solid var(--line)}
+.trust .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 28px;padding:18px 0;font-size:13.5px;color:var(--mute)}
+.trust b{font-weight:600;color:color-mix(in srgb,var(--ink) 70%,var(--mute));letter-spacing:-.01em;font-size:14.5px}
+.hero .fig img.ph,.hero .fig .app.embed{box-shadow:0 40px 80px -20px color-mix(in srgb,#0a3a4a 35%,transparent),0 0 0 1px color-mix(in srgb,#fff 50%,transparent)}
+.nav.scrolled{box-shadow:0 1px 0 var(--line),0 10px 30px -18px var(--shadow)}
+.nav a.cur{color:var(--ink);font-weight:600}
+.btn{transition:transform .15s,box-shadow .15s,background .15s}
+.btn:hover{transform:translateY(-1px)}.btn:active{transform:translateY(0)}
+.btn.pink{box-shadow:0 8px 20px -8px color-mix(in srgb,var(--pink) 70%,transparent)}
+.card,.ins,.pv,.step,.way{transition:transform .2s ease,box-shadow .2s ease}
+.card:hover,.way:hover{transform:translateY(-3px);box-shadow:0 18px 40px -16px var(--shadow)}
+@media(prefers-reduced-motion:no-preference){
+ .rv{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
+ .rv.in{opacity:1;transform:none}
+}
+@media(max-width:760px){.trust .wrap{gap:6px 16px;padding:14px 16px;font-size:12.5px}.trust b{font-size:13px}.hbadge{font-size:12.5px;margin-bottom:12px}}
+.card{cursor:pointer;text-align:left}.card .cfx{display:inline-block;margin-top:10px;font-size:13.5px;font-weight:600;color:var(--blue);text-decoration:none}.card .cfx:hover{text-decoration:underline}.card:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.tog[aria-checked=true] .sw::after{background:var(--panel)}
+
+.clgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:22px}
+.clgrid a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:14px 16px;border-radius:16px;background:var(--panel);box-shadow:0 0 0 1px var(--line);text-decoration:none;color:var(--ink);transition:transform .15s,box-shadow .15s}
+.clgrid a:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--line2),0 12px 26px -14px var(--shadow)}
+.clgrid a span{color:var(--blue);font-weight:600;font-size:14px;white-space:nowrap}.clmore{margin-top:18px;font-size:15px}.clmore a{color:var(--blue);font-weight:600}
+.inframe .noframe-sec{display:none}
+.aboutlnk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--chip);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}.aboutlnk svg{width:16px;height:16px;color:var(--mute)}.aboutlnk:hover{background:var(--line)}
+html.boot-app body{overflow:hidden}html.boot-app body::after{content:'';position:fixed;inset:0;z-index:99;background:var(--sea)}html.boot-app #app{display:block}
+#stest{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}#stest .sti{background:var(--panel);color:var(--ink);border-radius:20px;padding:20px;max-width:760px;width:100%;max-height:90vh;overflow:auto}#stest table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}#stest td,#stest th{padding:6px;border-bottom:1px solid var(--line);text-align:left}#stest tr.ko td{color:#c0392b}
+.leaflet-layer.tdark{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}.leaflet-layer.tlight{filter:saturate(.6) brightness(1.03)}
+
+/* ===== portada amb el mapa primer ===== */
+.hero{padding-top:0;padding-bottom:clamp(24px,3vw,44px)}
+.hero .in{display:block;position:relative;max-width:none;padding:0}
+.hero .fig{position:relative;height:min(82svh,820px);min-height:540px;margin:0;border-radius:0}
+.hero .fig img.ph,.hero .fig .app.embed{border-radius:0 0 32px 32px;box-shadow:none}
+.hero .fig::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:0 0 32px 32px;background:linear-gradient(90deg,color-mix(in srgb,var(--sea) 55%,transparent) 0%,transparent 42%)}
+.hero .copy{position:absolute;z-index:5;left:max(5vw,24px);top:50%;transform:translateY(-50%);width:min(520px,44vw);background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);border-radius:28px;padding:30px 30px 24px;box-shadow:0 30px 70px -24px color-mix(in srgb,#0a3a4a 45%,transparent),0 0 0 1px var(--line)}
+.hero h1{font-size:clamp(34px,3.4vw,52px)}
+.hero .lead{margin:12px 0 18px;font-size:16.5px}
+.hctas{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.btn.big{min-height:54px;padding:0 24px;font-size:17px;border-radius:16px}.btn.big svg{width:20px;height:20px}
+.hero .hsearch .box{box-shadow:0 0 0 1px var(--line)}
+.hero .figs{position:relative;z-index:3;max-width:var(--maxw,1200px);margin:24px auto 0;padding:0 max(5vw,24px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.hero .copy .figs{display:none}
+.hero .hbadge{margin-bottom:12px}
+.app.embed .embedui{left:auto;right:20px;bottom:20px}
+.app.embed .elegend{display:none}
+@media(max-width:900px){
+ .hero .copy{display:block;position:relative;left:auto;top:auto;transform:none;width:auto;margin:-48px 14px 0;padding:22px 18px 16px;border-radius:24px}
+ .hero .fig{height:min(62svh,520px);min-height:380px}
+ .hero .fig::after{background:linear-gradient(0deg,color-mix(in srgb,var(--sea) 40%,transparent) 0%,transparent 30%)}
+ .hero h1{font-size:clamp(30px,8vw,40px)}
+ .app.embed .embedui{right:12px;bottom:60px}
+ .hctas .btn.big{flex:1 1 auto;justify-content:center}
+ .hero .figs{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}
+}
+.hero .in.wrap,.hero .wrap.in{width:100%;max-width:none;margin:0;padding:0}
+#embedGo svg{width:18px;height:18px;flex:none}
+.hero.band{padding-left:0;padding-right:0}.hero .fig .embedui svg,.hero .fig .leaflet-control-container svg{position:static;inset:auto;width:18px;height:18px}
+.logo .lw{display:flex;flex-direction:column;line-height:1}.logo .lw small{font-size:11px;font-weight:600;color:var(--mute);letter-spacing:.01em;margin-top:3px}
+.hero h1 .eyb{display:block;font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--pac);margin-bottom:8px;text-transform:none}
+.flangs{margin-top:10px;font-size:14px}.flangs a{color:inherit}
+</style>
+<script>window.RODEM_LANG="en"</script></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-loc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.5"/></symbol>
+  <symbol id="i-area" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z"/><path d="M9 4v14M15 6v14"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></symbol>
+  <symbol id="i-mtn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 20l7-12 4 6 3-4 6 10z"/></symbol>
+  <symbol id="i-town" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 21V10l5-3 5 3v11M13 21V6l4-3 4 3v15M3 21h18"/><path d="M7 13h2M7 17h2M16 9h2M16 13h2M16 17h2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <a class="logo" href="#" aria-label="Rodem"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="currentColor"/><path d="M8 22.5c4.5-1 5.5-10 10-10s4.5 6.5 9 4.5" fill="none" stroke="#ff4f9a" stroke-width="3.4" stroke-linecap="round"/><circle cx="8" cy="22.5" r="2.2" fill="#fff"/></svg><span class="lw">Rodem<small data-i="tagline">Catalonia bike map</small></span></a>
+  <nav aria-label="Seccions"><a href="#planifica" data-i="nav_plan">Plan a route</a><a href="#rutes" data-i="nav_routes">Routes</a><a href="#dades" data-i="nav_data">Towns</a><a href="#com" data-i="nav_how">How it works</a><a href="#preguntes" data-i="nav_faq">FAQ</a></nav>
+  <div class="lang" role="group" aria-label="Idioma"><button data-l="ca" aria-pressed="true">CA</button><button data-l="es" aria-pressed="false">ES</button><button data-l="en" aria-pressed="false">EN</button></div>
+  <a class="btn" href="#mapa" data-i="cta_map">Open the map</a>
+  <button class="menu" id="menuBtn" aria-label="Menú"><svg><use href="#i-menu"/></svg></button>
+</header>
+<div class="drawer" id="drawer"><div>
+  <button class="ibtn" id="drawerX" aria-label="Tanca" style="align-self:flex-end"><svg><use href="#i-x"/></svg></button>
+  <a href="#planifica" data-i="nav_plan">Plan a route</a><a href="#rutes" data-i="nav_routes">Routes</a><a href="#dades" data-i="nav_data">Towns</a><a href="#com" data-i="nav_how">How it works</a><a href="#preguntes" data-i="nav_faq">FAQ</a>
+  <a class="btn pink" href="#mapa" data-i="cta_map">Open the map</a>
+</div></div>
+
+<main>
+<section class="hero band" aria-labelledby="h1">
+  <div class="wrap in">
+    <div class="fig" id="heroFig"><picture><source media="(prefers-color-scheme: dark)" srcset="hero-dark.webp"><img class="ph" src="hero.webp" srcset="hero-s.webp 440w, hero.webp 682w" sizes="(max-width:900px) 92vw, 682px" alt="Mapa dels carrils bici de Barcelona" width="682" height="680" fetchpriority="high" decoding="async"></picture></div>
+    <div class="copy">
+      <a class="hbadge" href="#planifica"><span class="dotp"></span><b data-i="hb_new">New</b><span data-i="hb_txt">Route planner for quiet streets</span><svg><use href="#i-arrow"/></svg></a>
+      <h1 id="h1"><small class="eyb" data-i="eyb">Catalonia bike lane map</small><span data-i="h1a">All of Catalonia</span><span><span data-i="h1b1">by bike,</span> <em class="mk" data-i="h1b2">on one map</em></span></h1>
+      <p class="lead" data-i="lead">Bike lanes in all 947 municipalities, greenways and a route planner that takes you along the quietest streets. Free, no app, no sign-up.</p>
+      <div class="hctas"><a class="btn pink big" href="#mapa"><svg><use href="#i-full"/></svg><span data-i="cta_map">Open the map</span></a><a class="btn ghost big" href="#planifica"><svg><use href="#i-route"/></svg><span data-i="q_plan">How do I get there?</span></a></div>
+      <div class="hsearch">
+        <form class="box" id="hform" role="search"><svg class="ic" style="color:var(--mute)"><use href="#i-search"/></svg><input id="hq" type="search" autocomplete="off" aria-label="Cerca" placeholder="Poble, carrer, adreça o ruta"><button class="btn pink" type="submit" aria-label="Cerca"><span data-i="go">Search</span><svg><use href="#i-arrow"/></svg></button></form>
+        <div class="results" id="hres" role="listbox"></div>
+      </div>
+      <div class="quick" id="quick"><button data-q="bcn"><i style="background:var(--blue)"></i>Barcelona</button><button data-q="fam"><i style="background:var(--green)"></i>Vies verdes en família</button><button data-q="pir"><i style="background:var(--pink)"></i>Pirinexus</button><button data-q="gi"><i style="background:var(--blue)"></i>Girona</button></div>
+    </div>
+  </div>
+<div class="figs" id="figs"><div><b>2.035</b><span>km de carril bici</span></div><div><b>328</b><span>municipis amb carril</span></div><div><b>876</b><span>km de grans rutes i vies verdes</span></div><div><b>90,5 %</b><span>de la població té carril al municipi</span></div></div>
+</section>
+<div class="trust"><div class="wrap"><span data-i="tr_lbl">Built on open data from</span><b>OpenStreetMap</b><b>Ajuntament de Barcelona</b><b>AMB</b><b>ICGC</b><b>carrilbici.opendata.cat</b></div></div>
+
+<section class="band plansec" id="nou-planificador" aria-labelledby="h-plan">
+  <div class="wrap cols">
+    <div>
+      <span class="kicker" data-i="plan_k">New · Route planner</span>
+      <h2 id="h-plan" data-i="plan_t">From home to work, on the quietest streets</h2>
+      <p class="sub2" data-i="plan_p">Tell us where you start and where you’re going. Rodem finds the way with the most bike lanes and calmed streets, and shows how much of each type of road you’ll ride.</p>
+      <form class="plform" id="plform" autocomplete="off">
+        <label class="plf"><i class="dot a">A</i><input id="lpa" placeholder="Des d’on surts?" data-ip="pl_from" aria-label="Origen"></label>
+        <label class="plf"><i class="dot b">B</i><input id="lpb" placeholder="On vas?" data-ip="pl_to" aria-label="Destí"></label>
+        <button class="btn pink" type="submit"><svg><use href="#i-route"/></svg><span data-i="plan_go">Plan a route</span></button>
+      </form>
+      <ul class="plb">
+        <li><i style="background:var(--blue)"></i><span data-i="plan_b1">Bike lanes and greenways first</span></li>
+        <li><i style="background:var(--pac)"></i><span data-i="plan_b2">Then 30 km/h zones, superblocks and pedestrian streets</span></li>
+        <li><i style="background:var(--orange)"></i><span data-i="plan_b3">Avoids busy roads</span></li>
+        <li><i style="background:var(--ink)"></i><span data-i="plan_b4">GPS voice navigation, loop rides and GPX</span></li>
+      </ul>
+    </div>
+    <div class="phone" aria-hidden="true"><div class="notch"></div><div class="scr" id="phone3"></div></div>
+  </div>
+</section>
+
+<section class="band" id="rutes" aria-labelledby="h-rutes">
+  <div class="wrap">
+    <div class="head">
+      <div><h2 id="h-rutes" data-i="routes_t">Choose where to ride</h2><p class="sub2" data-i="routes_p">Every route with distance, climbing, estimated time, stages and a GPX for your phone or bike computer.</p></div>
+      <div class="seg" id="rfilter" role="group" aria-label="Filtre"></div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="dots" id="dots"></div>
+  </div>
+</section>
+
+<section class="band data" id="dades" aria-labelledby="h-data">
+  <div class="wrap">
+    <div class="head">
+      <div><h2 id="h-data" data-i="data_t">Bike lanes, town by town</h2><p class="sub2" id="dataLead"></p></div>
+      <div class="seg" id="metric" role="group" aria-label="Mètrica"></div>
+    </div>
+    <div class="dgrid">
+      <div class="choro" id="choro"><div class="tipbox" id="ctip"></div>
+        <div class="choroctl"><div class="seg sm" id="level" role="group" aria-label="Nivell"></div></div>
+        <div class="scale" id="scale"></div>
+      </div>
+      <div class="provs" id="provs"></div>
+    </div>
+    <div class="insights" id="insights"></div>
+    <div class="bands">
+      <div><h3 data-i="band_t">The smaller the town, the more lane per person</h3><p class="sub3" data-i="band_p">Km of lane per 1,000 people by town size. Greenways and paths between villages lift the small ones.</p><div class="hbars" id="bandbars"></div></div>
+      <div><h3 data-i="dist_t">How many kilometres each town has</h3><p class="sub3" data-i="dist_p">Number of municipalities by km of bike lane.</p><div class="hbars" id="distbars"></div></div>
+    </div>
+    <div class="explorer" id="explorer">
+      <div class="exhead">
+        <h3 data-i="ex_t">Explore all 947 towns</h3>
+        <div class="exctl">
+          <div class="srch2"><svg><use href="#i-search"/></svg><input type="search" id="exq" autocomplete="off" aria-label="Cerca municipi" placeholder="Cerca un municipi o una comarca"></div>
+          <select id="exprov" aria-label="Província"></select>
+          <select id="exsort" aria-label="Ordena"></select>
+        </div>
+      </div>
+      <div class="tscroll"><table class="tbl" id="extbl"><thead></thead><tbody></tbody></table></div>
+      <div class="exfoot"><span id="excount"></span><button class="btn ghost" id="exmore" data-i="ex_more">Show more</button></div>
+    </div>
+    <div class="explorer" id="comtbl">
+      <div class="exhead"><h3 data-i="ct_t">All 43 comarques</h3><div class="seg sm" id="ctsort" role="group"></div></div>
+      <div class="tscroll"><table class="tbl"><thead id="cthead"></thead><tbody id="ctbody"></tbody></table></div>
+      <div class="exfoot"><span></span><button class="btn ghost" id="ctmore" data-i="ct_more">Show all</button></div>
+    </div>
+    <p class="srcline" id="srcline"></p>
+  </div>
+</section>
+
+<section class="band how" id="com" aria-labelledby="h-com">
+  <div class="wrap cols">
+    <div>
+      <h2 id="h-com" data-i="how_t">From idea to riding in three taps</h2>
+      <p class="sub2" data-i="how_p">Nothing to install or set up. Open the site on your phone and go.</p>
+      <div class="steps" id="steps"></div>
+    </div>
+    <div class="phone" aria-hidden="true"><div class="notch"></div><div class="scr" id="phone"></div></div>
+  </div>
+</section>
+
+<section class="band ways" aria-labelledby="h-ways">
+  <div class="wrap">
+    <h2 id="h-ways" data-i="ways_t">Made for the way you ride</h2>
+    <div class="grid">
+      <div class="way"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="10" width="36" height="30" rx="5"/><path d="M6 20h36M16 10V5M32 10V5"/><path d="M13 33c5-2 7-8 12-8s6 4 10 3" stroke="#ff4f9a"/></svg><h3 data-i="w1_t">Commuting</h3><p data-i="w1_p">Which streets have bike lanes and how many km your town has, compared with its comarca and the country.</p><a href="#mapa"><span data-i="w1_a">See the lanes</span> →</a></div>
+      <div class="way"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="33" r="8"/><circle cx="36" cy="33" r="8"/><path d="M13 33l7-14h10l6 14M20 19l-3-6h-4"/><path d="M3 45h42" stroke="#43d48d"/></svg><h3 data-i="w2_t">With the family</h3><p data-i="w2_p">Flat, car-free greenways on old railway lines. Know the distance and time before you leave.</p><a href="#rutes" data-go="fam"><span data-i="w2_a">Family routes</span> →</a></div>
+      <div class="way"><svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 40l12-19 8 10 7-9 15 18z"/><path d="M5 45c9-3 14-8 21-8s12 3 19 2" stroke="#ff4f9a"/><circle cx="36" cy="10" r="4"/></svg><h3 data-i="w3_t">Touring in stages</h3><p data-i="w3_p">Cross the country from the Ebro to the Empordà on the Transcat, or ride the Pirinexus loop between Girona and the Vallespir.</p><a href="#rutes" data-go="tour"><span data-i="w3_a">Long routes</span> →</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="band cover" id="cobertura" aria-labelledby="h-cov">
+  <div class="wrap cols">
+    <div>
+      <h2 id="h-cov" data-i="cov_t">Is your town missing something?</h2>
+      <p class="sub2" data-i="cov_p">The data comes from OpenStreetMap, the open map we all build. If a lane is missing or wrong, tell us and we will check it.</p>
+      <div class="feat">
+        <div><svg><use href="#i-phone"/></svg><h3 data-i="f1_t">No app, no sign-up</h3><p data-i="f1_p">Works in your phone or laptop browser. No account, no ads.</p></div>
+        <div><svg><use href="#i-mtn"/></svg><h3 data-i="f2_t">Profile and climbing</h3><p data-i="f2_p">Slide along the profile and the map shows where it climbs and by how much.</p></div>
+        <div><svg><use href="#i-clock"/></svg><h3 data-i="f3_t">Time at your pace</h3><p data-i="f3_p">Easy, normal or sporty: we work out the hours and days for the way you ride.</p></div>
+        <div><svg><use href="#i-dl"/></svg><h3 data-i="f4_t">GPX and stages</h3><p data-i="f4_p">Download the route for Komoot, Wikiloc or Garmin and ride it stage by stage.</p></div>
+      </div>
+    </div>
+    <form class="notify" id="notify" name="avisa" method="POST" data-netlify="true" netlify-honeypot="bot">
+      <input type="hidden" name="form-name" value="avisa">
+      <p hidden><label>No omplis això <input name="bot"></label></p>
+      <h3 style="font-size:24px" data-i="n_t">Tell us about a lane or route</h3>
+      <p class="sub" data-i="n_p">Tell us the town and what you saw. If you like, we will reply once it is on the map.</p>
+      <label for="n_mun" data-i="n_mun">Town</label>
+      <input type="text" id="n_mun" name="municipi" list="munlist" autocomplete="off" placeholder="Sant Andreu de la Barca">
+      <datalist id="munlist"></datalist>
+      <label for="n_msg" data-i="n_msg">What is missing or wrong?</label>
+      <textarea id="n_msg" name="missatge"></textarea>
+      <label for="n_email" data-i="n_email">Email (optional)</label>
+      <input type="email" id="n_email" name="email" autocomplete="email" placeholder="nom@exemple.cat">
+      <button class="btn pink" type="submit" style="margin-top:18px;width:100%" data-i="n_send">Send</button>
+      <div class="msg" id="n_out" role="status"></div>
+    </form>
+  </div>
+</section>
+
+<section class="band appsec" id="app-sec" aria-labelledby="h-app">
+  <div class="wrap cols">
+    <div>
+      <h2 id="h-app" data-i="app_t">Rodem is also an app, and it works with no signal</h2>
+      <p class="sub2" data-i="app_p">Install it on your phone in one tap, no app store needed. Lanes, routes and towns are stored on your phone, and you can save the street map of your area to ride where there is no coverage.</p>
+      <div class="apps3">
+        <div><b data-i="app1_t">No app store</b><p data-i="app1_p">Installs from the browser and takes under 5 MB.</p></div>
+        <div><b data-i="app2_t">Works offline</b><p data-i="app2_p">Data for all of Catalonia travels with you. Save the street map of where you are going.</p></div>
+        <div><b data-i="app3_t">Always up to date</b><p data-i="app3_p">When online, it updates itself with each week’s new lanes.</p></div>
+      </div>
+      <div class="ctas" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:26px"><button class="btn pink" data-install><svg><use href="#i-dl"/></svg><span data-i="inst">Install the app</span></button><a class="btn ghost" href="#mapa" data-i="cta_map">Open the map</a></div>
+      <div class="how2"><p><b>Android</b> · <span data-i="inst_and">Chrome shows an “Install” button. It is also in the ⋮ menu › Install app.</span></p><p><b>iPhone</b> · <span data-i="inst_ios">In Safari, tap Share › Add to Home Screen.</span></p></div>
+    </div>
+    <div class="phone" aria-hidden="true"><div class="notch"></div><div class="scr" id="phone2"></div></div>
+  </div>
+</section>
+
+<section class="band citylinks noframe-sec" id="ciutats" aria-labelledby="h-ciut">
+  <div class="wrap">
+    <h2 id="h-ciut" data-i="cl_t">Bike lanes in every town</h2>
+    <p class="sub2" data-i="cl_p">Each town’s page: kilometres, streets with bike lanes, lane types and how it compares with its comarca.</p>
+    <div class="clgrid"><a class="noframe" href="en/municipalities/barcelona.html" data-href-ca="municipis/barcelona.html" data-href-es="es/municipios/barcelona.html" data-href-en="en/municipalities/barcelona.html"><b>Barcelona</b><span>243 km</span></a><a class="noframe" href="en/municipalities/l-hospitalet-de-llobregat.html" data-href-ca="municipis/l-hospitalet-de-llobregat.html" data-href-es="es/municipios/l-hospitalet-de-llobregat.html" data-href-en="en/municipalities/l-hospitalet-de-llobregat.html"><b>L'Hospitalet de Llobregat</b><span>45 km</span></a><a class="noframe" href="en/municipalities/terrassa.html" data-href-ca="municipis/terrassa.html" data-href-es="es/municipios/terrassa.html" data-href-en="en/municipalities/terrassa.html"><b>Terrassa</b><span>32 km</span></a><a class="noframe" href="en/municipalities/badalona.html" data-href-ca="municipis/badalona.html" data-href-es="es/municipios/badalona.html" data-href-en="en/municipalities/badalona.html"><b>Badalona</b><span>14 km</span></a><a class="noframe" href="en/municipalities/sabadell.html" data-href-ca="municipis/sabadell.html" data-href-es="es/municipios/sabadell.html" data-href-en="en/municipalities/sabadell.html"><b>Sabadell</b><span>51 km</span></a><a class="noframe" href="en/municipalities/lleida.html" data-href-ca="municipis/lleida.html" data-href-es="es/municipios/lleida.html" data-href-en="en/municipalities/lleida.html"><b>Lleida</b><span>46 km</span></a><a class="noframe" href="en/municipalities/tarragona.html" data-href-ca="municipis/tarragona.html" data-href-es="es/municipios/tarragona.html" data-href-en="en/municipalities/tarragona.html"><b>Tarragona</b><span>21 km</span></a><a class="noframe" href="en/municipalities/mataro.html" data-href-ca="municipis/mataro.html" data-href-es="es/municipios/mataro.html" data-href-en="en/municipalities/mataro.html"><b>Mataró</b><span>25 km</span></a><a class="noframe" href="en/municipalities/santa-coloma-de-gramenet.html" data-href-ca="municipis/santa-coloma-de-gramenet.html" data-href-es="es/municipios/santa-coloma-de-gramenet.html" data-href-en="en/municipalities/santa-coloma-de-gramenet.html"><b>Santa Coloma de Gramenet</b><span>10 km</span></a><a class="noframe" href="en/municipalities/reus.html" data-href-ca="municipis/reus.html" data-href-es="es/municipios/reus.html" data-href-en="en/municipalities/reus.html"><b>Reus</b><span>55 km</span></a><a class="noframe" href="en/municipalities/girona.html" data-href-ca="municipis/girona.html" data-href-es="es/municipios/girona.html" data-href-en="en/municipalities/girona.html"><b>Girona</b><span>39 km</span></a><a class="noframe" href="en/municipalities/sant-cugat-del-valles.html" data-href-ca="municipis/sant-cugat-del-valles.html" data-href-es="es/municipios/sant-cugat-del-valles.html" data-href-en="en/municipalities/sant-cugat-del-valles.html"><b>Sant Cugat del Vallès</b><span>48 km</span></a><a class="noframe" href="en/municipalities/cornella-de-llobregat.html" data-href-ca="municipis/cornella-de-llobregat.html" data-href-es="es/municipios/cornella-de-llobregat.html" data-href-en="en/municipalities/cornella-de-llobregat.html"><b>Cornellà de Llobregat</b><span>14 km</span></a><a class="noframe" href="en/municipalities/sant-boi-de-llobregat.html" data-href-ca="municipis/sant-boi-de-llobregat.html" data-href-es="es/municipios/sant-boi-de-llobregat.html" data-href-en="en/municipalities/sant-boi-de-llobregat.html"><b>Sant Boi de Llobregat</b><span>9 km</span></a><a class="noframe" href="en/municipalities/rubi.html" data-href-ca="municipis/rubi.html" data-href-es="es/municipios/rubi.html" data-href-en="en/municipalities/rubi.html"><b>Rubí</b><span>5 km</span></a><a class="noframe" href="en/municipalities/manresa.html" data-href-ca="municipis/manresa.html" data-href-es="es/municipios/manresa.html" data-href-en="en/municipalities/manresa.html"><b>Manresa</b><span>6 km</span></a><a class="noframe" href="en/municipalities/vilanova-i-la-geltru.html" data-href-ca="municipis/vilanova-i-la-geltru.html" data-href-es="es/municipios/vilanova-i-la-geltru.html" data-href-en="en/municipalities/vilanova-i-la-geltru.html"><b>Vilanova i la Geltrú</b><span>25 km</span></a><a class="noframe" href="en/municipalities/castelldefels.html" data-href-ca="municipis/castelldefels.html" data-href-es="es/municipios/castelldefels.html" data-href-en="en/municipalities/castelldefels.html"><b>Castelldefels</b><span>13 km</span></a><a class="noframe" href="en/municipalities/viladecans.html" data-href-ca="municipis/viladecans.html" data-href-es="es/municipios/viladecans.html" data-href-en="en/municipalities/viladecans.html"><b>Viladecans</b><span>23 km</span></a><a class="noframe" href="en/municipalities/el-prat-de-llobregat.html" data-href-ca="municipis/el-prat-de-llobregat.html" data-href-es="es/municipios/el-prat-de-llobregat.html" data-href-en="en/municipalities/el-prat-de-llobregat.html"><b>El Prat de Llobregat</b><span>37 km</span></a><a class="noframe" href="en/municipalities/granollers.html" data-href-ca="municipis/granollers.html" data-href-es="es/municipios/granollers.html" data-href-en="en/municipalities/granollers.html"><b>Granollers</b><span>7 km</span></a><a class="noframe" href="en/municipalities/cerdanyola-del-valles.html" data-href-ca="municipis/cerdanyola-del-valles.html" data-href-es="es/municipios/cerdanyola-del-valles.html" data-href-en="en/municipalities/cerdanyola-del-valles.html"><b>Cerdanyola del Vallès</b><span>21 km</span></a><a class="noframe" href="en/municipalities/mollet-del-valles.html" data-href-ca="municipis/mollet-del-valles.html" data-href-es="es/municipios/mollet-del-valles.html" data-href-en="en/municipalities/mollet-del-valles.html"><b>Mollet del Vallès</b><span>7 km</span></a><a class="noframe" href="en/municipalities/vic.html" data-href-ca="municipis/vic.html" data-href-es="es/municipios/vic.html" data-href-en="en/municipalities/vic.html"><b>Vic</b><span>28 km</span></a></div>
+    <p class="clmore"><a class="noframe" data-href-ca="municipis/index.html" data-href-es="es/municipios/index.html" data-href-en="en/municipalities/index.html" href="municipis/index.html" data-i="cl_all">All 947 municipalities →</a> · <a class="noframe" data-href-ca="ranquing-carril-bici.html" data-href-es="es/ranking-carril-bici.html" data-href-en="en/bike-lane-ranking.html" href="ranquing-carril-bici.html" data-i="ft_rank">Town ranking</a></p>
+  </div>
+</section>
+
+<section class="band faq" id="preguntes" aria-labelledby="h-faq">
+  <div class="wrap cols">
+    <div><h2 id="h-faq" data-i="faq_t">Questions</h2><p class="sub2" data-i="faq_p">If you cannot find the answer, write to us from the form.</p></div>
+    <div id="faqlist"></div>
+  </div>
+</section>
+
+<section class="band closing">
+  <div class="wrap"><h2 data-i="close_t">Grab your bike. The map is already in your pocket.</h2><a class="btn" href="#mapa"><span data-i="cta_map">Open the map</span><svg><use href="#i-arrow"/></svg></a></div>
+</section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <div><a class="logo" href="#"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16"/><path d="M8 22.5c4.5-1 5.5-10 10-10s4.5 6.5 9 4.5" fill="none" stroke="#ff4f9a" stroke-width="3.4" stroke-linecap="round"/></svg>Rodem</a><p style="margin-top:12px;max-width:320px" data-i="foot_p">The cycling map of Catalonia. Made in Barcelona, for the whole country.</p><p class="flangs"><a href="index.html" hreflang="ca">Català</a> · <a href="castellano.html" hreflang="es">Castellano</a> · <a href="english.html" hreflang="en">English</a></p></div>
+    <div><b data-i="foot_nav">Explore</b><ul><li><a href="#mapa" data-i="cta_map">Open the map</a></li><li><a href="#planifica" data-i="nav_plan">Plan a route</a></li><li><a class="noframe" href="planificador-rutes-bici.html" data-href-ca="planificador-rutes-bici.html" data-href-es="es/planificador-rutas-bici.html" data-href-en="en/bike-route-planner-barcelona.html" data-i="ft_plan">Route planner</a></li><li><a class="noframe" href="carril-bici-amb.html" data-href-ca="carril-bici-amb.html" data-href-es="es/carril-bici-amb.html" data-href-en="en/bike-lanes-barcelona-metropolitan-area.html" data-i="ft_amb">Bike lanes in Barcelona metro area</a></li><li><a class="noframe" href="rutes/index.html" data-href-ca="rutes/index.html" data-href-es="es/rutas/index.html" data-href-en="en/routes/index.html" data-i="ft_routes">All routes</a></li><li><a class="noframe" href="ranquing-carril-bici.html" data-href-ca="ranquing-carril-bici.html" data-href-es="es/ranking-carril-bici.html" data-href-en="en/bike-lane-ranking.html" data-i="ft_rank">Town ranking</a></li><li><a class="noframe" href="provincia/barcelona.html" data-href-ca="provincia/barcelona.html" data-href-es="es/provincia/barcelona.html" data-href-en="en/province/barcelona.html">Barcelona</a> · <a class="noframe" href="provincia/girona.html" data-href-ca="provincia/girona.html" data-href-es="es/provincia/girona.html" data-href-en="en/province/girona.html">Girona</a> · <a class="noframe" href="provincia/lleida.html" data-href-ca="provincia/lleida.html" data-href-es="es/provincia/lleida.html" data-href-en="en/province/lleida.html">Lleida</a> · <a class="noframe" href="provincia/tarragona.html" data-href-ca="provincia/tarragona.html" data-href-es="es/provincia/tarragona.html" data-href-en="en/province/tarragona.html">Tarragona</a></li><li><a href="#rutes" data-i="nav_routes">Routes</a></li><li><a href="#dades" data-i="nav_data">Towns</a></li><li><a href="municipis/index.html" data-i="foot_all">Page for every town</a></li><li><a href="#preguntes" data-i="nav_faq">FAQ</a></li></ul></div>
+    <div><b data-i="foot_src">Data sources</b><ul id="srclist"></ul></div>
+    <small>© 2026 Rodem · Dades © col·laboradors d'OpenStreetMap (ODbL)</small>
+  </div>
+</footer>
+
+<div class="app" id="app" aria-label="Mapa">
+  <div id="map"></div>
+  <div class="embedui"><button class="btn pink" id="embedGo"><svg><use href="#i-full"/></svg><span data-i="cta_map">Open the map</span></button><div class="elegend"><span><i style="background:var(--blue)"></i><b data-i="lt_head">Bike lanes</b></span><span><i style="background:var(--pink)"></i><b data-i="l_gran">Long routes</b></span><span><i style="background:var(--green)"></i><b data-i="k_verda">Greenway</b></span></div></div>
+  <div class="fab">
+    <div class="grp"><button id="b_close" aria-label="Tanca el mapa"><svg><use href="#i-x"/></svg></button></div>
+    <div class="grp"><button id="b_plan" aria-label="Planifica una ruta" title="Planifica una ruta"><svg><use href="#i-route"/></svg></button></div>
+    <div class="grp"><button id="b_zin" aria-label="Apropa"><svg><use href="#i-plus"/></svg></button><button id="b_zout" aria-label="Allunya"><svg><use href="#i-minus"/></svg></button></div>
+    <div class="grp"><button id="b_home" aria-label="Tota Catalunya"><svg><use href="#i-full"/></svg></button><button id="b_loc" aria-label="On sóc"><svg><use href="#i-loc"/></svg></button></div>
+  </div>
+  <div class="mlegend" id="mlegend"></div>
+  <div class="mchips" id="mchips" role="toolbar" aria-label="Filtres del mapa"></div>
+  <aside class="side" id="side">
+    <button class="handle" id="handle" aria-label="Mida del panell"></button>
+    <div class="top" id="stop">
+      <div class="row1">
+        <div class="srch"><svg><use href="#i-search"/></svg><input type="search" id="q" autocomplete="off" aria-label="Cerca" placeholder="Poble, comarca o ruta"><button class="clr" id="qclr" aria-label="Esborra"><svg class="ic"><use href="#i-x"/></svg></button><div class="results" id="res" role="listbox"></div></div>
+        <button class="ibtn" id="b_layers" aria-label="Capes" aria-expanded="false"><svg><use href="#i-layers"/></svg></button>
+      </div>
+    </div>
+    <div class="pop" id="pop"></div>
+    <div class="body" id="pbody"><div class="skel"></div><div class="skel" style="margin-top:8px"></div><div class="skel" style="margin-top:8px"></div></div>
+  </aside>
+  <div class="coach" id="coach"><span data-i="coach">Blue lines are bike lanes and turquoise marks traffic-calmed streets. Tap any town for details, or use the route button to get from A to B.</span><br><button id="coachOk" data-i="coach_ok">Got it</button></div>
+  <div class="toast" id="toast" role="status"></div>
+</div>
+
+<script src="app.9e2bd0f6.js" defer></script>
+</body>
+</html>

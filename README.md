@@ -1,4 +1,6 @@
-# Rodem · Catalunya en bici
+# Rodem · Mapa bici Catalunya
+
+https://mapabicicatalunya.com
 
 Mapa dels carrils bici de tot Catalunya (947 municipis), zones pacificades, grans rutes i vies verdes, i un planificador de rutes en bici que prioritza carrils bici i carrers tranquils. Català, castellà i anglès. Funciona com a app instal·lable (PWA) i sense connexió.
 
@@ -22,7 +24,7 @@ Mapa dels carrils bici de tot Catalunya (947 municipis), zones pacificades, gran
 
 ## Comprovar el planificador
 
-Un cop publicada, obre `https://LA-TEVA-WEB/#prova-planificador`: calcula 10 rutes reals (AMB, Girona, Lleida) i mostra el resultat.
+Un cop publicada, obre `https://mapabicicatalunya.com/#prova-planificador`: calcula 10 rutes reals (AMB, Girona, Lleida) i mostra el resultat.
 
 ## Dades
 

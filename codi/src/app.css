@@ -577,3 +577,37 @@ em.mk{font-style:normal;position:relative;white-space:nowrap;background:linear-g
 .aboutlnk{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding:10px 14px;border-radius:14px;background:var(--chip);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none}.aboutlnk svg{width:16px;height:16px;color:var(--mute)}.aboutlnk:hover{background:var(--line)}
 html.boot-app body{overflow:hidden}html.boot-app body::after{content:'';position:fixed;inset:0;z-index:99;background:var(--sea)}html.boot-app #app{display:block}
 #stest{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}#stest .sti{background:var(--panel);color:var(--ink);border-radius:20px;padding:20px;max-width:760px;width:100%;max-height:90vh;overflow:auto}#stest table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}#stest td,#stest th{padding:6px;border-bottom:1px solid var(--line);text-align:left}#stest tr.ko td{color:#c0392b}
+.leaflet-layer.tdark{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.6)}.leaflet-layer.tlight{filter:saturate(.6) brightness(1.03)}
+
+/* ===== portada amb el mapa primer ===== */
+.hero{padding-top:0;padding-bottom:clamp(24px,3vw,44px)}
+.hero .in{display:block;position:relative;max-width:none;padding:0}
+.hero .fig{position:relative;height:min(82svh,820px);min-height:540px;margin:0;border-radius:0}
+.hero .fig img.ph,.hero .fig .app.embed{border-radius:0 0 32px 32px;box-shadow:none}
+.hero .fig::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:0 0 32px 32px;background:linear-gradient(90deg,color-mix(in srgb,var(--sea) 55%,transparent) 0%,transparent 42%)}
+.hero .copy{position:absolute;z-index:5;left:max(5vw,24px);top:50%;transform:translateY(-50%);width:min(520px,44vw);background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(14px);border-radius:28px;padding:30px 30px 24px;box-shadow:0 30px 70px -24px color-mix(in srgb,#0a3a4a 45%,transparent),0 0 0 1px var(--line)}
+.hero h1{font-size:clamp(34px,3.4vw,52px)}
+.hero .lead{margin:12px 0 18px;font-size:16.5px}
+.hctas{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.btn.big{min-height:54px;padding:0 24px;font-size:17px;border-radius:16px}.btn.big svg{width:20px;height:20px}
+.hero .hsearch .box{box-shadow:0 0 0 1px var(--line)}
+.hero .figs{position:relative;z-index:3;max-width:var(--maxw,1200px);margin:24px auto 0;padding:0 max(5vw,24px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.hero .copy .figs{display:none}
+.hero .hbadge{margin-bottom:12px}
+.app.embed .embedui{left:auto;right:20px;bottom:20px}
+.app.embed .elegend{display:none}
+@media(max-width:900px){
+ .hero .copy{display:block;position:relative;left:auto;top:auto;transform:none;width:auto;margin:-48px 14px 0;padding:22px 18px 16px;border-radius:24px}
+ .hero .fig{height:min(62svh,520px);min-height:380px}
+ .hero .fig::after{background:linear-gradient(0deg,color-mix(in srgb,var(--sea) 40%,transparent) 0%,transparent 30%)}
+ .hero h1{font-size:clamp(30px,8vw,40px)}
+ .app.embed .embedui{right:12px;bottom:60px}
+ .hctas .btn.big{flex:1 1 auto;justify-content:center}
+ .hero .figs{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:18px}
+}
+.hero .in.wrap,.hero .wrap.in{width:100%;max-width:none;margin:0;padding:0}
+#embedGo svg{width:18px;height:18px;flex:none}
+.hero.band{padding-left:0;padding-right:0}.hero .fig .embedui svg,.hero .fig .leaflet-control-container svg{position:static;inset:auto;width:18px;height:18px}
+.logo .lw{display:flex;flex-direction:column;line-height:1}.logo .lw small{font-size:11px;font-weight:600;color:var(--mute);letter-spacing:.01em;margin-top:3px}
+.hero h1 .eyb{display:block;font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--pac);margin-bottom:8px;text-transform:none}
+.flangs{margin-top:10px;font-size:14px}.flangs a{color:inherit}

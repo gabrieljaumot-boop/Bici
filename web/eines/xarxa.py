@@ -126,7 +126,7 @@ def fetch(q):
     for attempt in range(6):
         url = MIRRORS[attempt % len(MIRRORS)]
         try:
-            req = urllib.request.Request(url, data=data, headers={'User-Agent': 'Rodem/1.0 (https://rodem.cat)'})
+            req = urllib.request.Request(url, data=data, headers={'User-Agent': 'Rodem/1.0 (https://mapabicicatalunya.com)'})
             with urllib.request.urlopen(req, timeout=180) as r:
                 return json.loads(r.read())
         except Exception as e:

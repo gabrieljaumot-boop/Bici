@@ -1,6 +1,6 @@
 {
 /*I18N*/
-let lang='ca';try{const qs=new URLSearchParams(location.search).get('lang');const s=T[qs]?qs:localStorage.getItem('rodem_lang');if(T[s])lang=s;else if(/^es/.test(navigator.language))lang='es';else if(/^en/.test(navigator.language))lang='en'}catch(e){}
+let lang='ca';try{const qs=new URLSearchParams(location.search).get('lang')||window.RODEM_LANG;const s=T[qs]?qs:localStorage.getItem('rodem_lang');if(T[s])lang=s;else if(/^es/.test(navigator.language))lang='es';else if(/^en/.test(navigator.language))lang='en'}catch(e){}
 const t=(k,v)=>{let s=T[lang][k]??T.ca[k]??k;if(v)for(const x in v)s=s.split('{'+x+'}').join(v[x]);return s};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LOC=()=>lang==='en'?'en-GB':lang==='es'?'es-ES':'ca-ES';
@@ -60,7 +60,7 @@ function renderFigs(){
 
 }
 function renderQuick(){
-  const Q=[['plan','var(--pac)','q_plan',()=>{location.hash='planifica'}],['bcn','var(--blue)','q_bcn',()=>openMunByName('Barcelona')],['fam','var(--green)','q_fam',()=>{rf='fam';renderFilter();renderCards();document.getElementById('rutes').scrollIntoView()}],['pir','var(--pink)','q_pir',()=>{location.hash='ruta-pirinexus'}],['gi','var(--blue)','q_gi',()=>openMunByName('Girona')]];
+  const Q=[['bcn','var(--blue)','q_bcn',()=>openMunByName('Barcelona')],['fam','var(--green)','q_fam',()=>{rf='fam';renderFilter();renderCards();document.getElementById('rutes').scrollIntoView()}],['pir','var(--pink)','q_pir',()=>{location.hash='ruta-pirinexus'}],['gi','var(--blue)','q_gi',()=>openMunByName('Girona')]];
   $('#quick').innerHTML=Q.map(q=>`<button data-q="${q[0]}"><i style="background:${q[1]}"></i>${esc(t(q[2]))}</button>`).join('');
   $('#quick').querySelectorAll('button').forEach((b,i)=>b.onclick=Q[i][3]);
 }
@@ -298,7 +298,7 @@ const canSaveOff=()=>'serviceWorker' in navigator&&!INFRAME&&navigator.serviceWo
 function tileList(b,zmax=16){const urls=[];const sub='abcd';const dk=isDark();const ly=[dk?'dark_nolabels':'voyager_nolabels',dk?'dark_only_labels':'voyager_only_labels'];
   const lon2x=(lon,z)=>Math.floor((lon+180)/360*2**z),lat2y=(lat,z)=>Math.floor((1-Math.log(Math.tan(lat*Math.PI/180)+1/Math.cos(lat*Math.PI/180))/Math.PI)/2*2**z);
   const r=devicePixelRatio>1?'@2x':'';
-  for(let z=8;z<=zmax;z++){const x0=lon2x(b[0],z),x1=lon2x(b[2],z),y0=lat2y(b[3],z),y1=lat2y(b[1],z);for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)ly.forEach((l,i)=>urls.push(`https://${sub[(x+y)%4]}.basemaps.cartocdn.com/rastertiles/${l}/${z}/${x}/${y}${r}.png`))}
+  for(let z=8;z<=zmax;z++){const x0=lon2x(b[0],z),x1=lon2x(b[2],z),y0=lat2y(b[3],z),y1=lat2y(b[1],z);for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)(CARTO_KEY?ly:[0]).forEach((l,i)=>urls.push(CARTO_KEY?`https://${sub[(x+y)%4]}.basemaps.cartocdn.com/rastertiles/${l}/${z}/${x}/${y}${r}.png?key=${CARTO_KEY}`:ICGC.replace('{z}',z).replace('{x}',x).replace('{y}',y)))}
   return urls}
 function saveOffline(b){if(!canSaveOff()){toast(t('off_unavail'));return}try{const tl=[];for(let ty=Math.floor(b[1]/PT);ty<=Math.floor(b[3]/PT);ty++)for(let tx=Math.floor(b[0]/PT);tx<=Math.floor(b[2]/PT);tx++)tl.push([ty,tx]);if(tl.length<=16)tl.forEach(([y,x])=>xTile(y,x).catch(()=>{}))}catch(e){}let zmax=16,urls=tileList(b,zmax);while(urls.length>4000&&zmax>12){zmax--;urls=tileList(b,zmax)}
   navigator.serviceWorker.controller.postMessage({type:'save-tiles',urls});toast(t('off_saving',{p:0}))}
@@ -337,7 +337,7 @@ function initMap(){
   map.on('click',()=>{if($('#app').classList.contains('embed'))location.hash='mapa'});
   $('#embedGo').onclick=()=>{location.hash='mapa'};
   map.createPane('labels').style.zIndex=460;map.getPane('labels').style.pointerEvents='none';
-  const im=new Image();im.onload=()=>{tilesOk=true;applyLayers();renderPop();renderLegend()};im.src=CARTO('voyager_nolabels').replace('{s}','a').replace('{z}/{x}/{y}{r}','7/64/47');
+  const im=new Image();im.onload=()=>{tilesOk=true;applyLayers();renderPop();renderLegend()};im.src=CARTO_KEY?CARTO('voyager_nolabels').replace('{s}','a').replace('{z}/{x}/{y}{r}','7/64/47'):ICGC.replace('{z}/{x}/{y}','7/64/47');
   $('#b_layers').onclick=e=>{e.stopPropagation();const p=$('#pop');p.classList.toggle('on');$('#b_layers').setAttribute('aria-expanded',p.classList.contains('on'))};
   document.addEventListener('click',e=>{if(!e.target.isConnected||e.target.closest('#pop')||e.target.closest('#b_layers')||e.target.closest('#mchips'))return;$('#pop').classList.remove('on');$('#b_layers').setAttribute('aria-expanded','false')});
   renderPop();renderLegend();renderChips();
@@ -348,7 +348,11 @@ let PAL=null;const pal=()=>PAL||(PAL={q:QV.map(css),land:css('--land'),ink:css('
 function densStyle(i){const m=MUN[i];const k=cls(m[metric],MET[metric].br);const on=app.layers.dens;const base=tilesOn();const P=pal();const z=map?map.getZoom():8;const fo=z>=13?.22:z>=12?.35:z>=11?.6:1;return{color:P.land,weight:z>=11?1.2:.6,opacity:base?.6:1,fillColor:on?P.q[k]:P.land,fillOpacity:base?(on?Math.min(.5,fo):0):(on?fo:1),...(base&&!on?{color:P.ink,opacity:z>=11?.18:0,weight:1}:{})}}
 function restyleDens(){if(densL)densL.setStyle(f=>densStyle(f.properties.i))}
 const tilesOn=()=>app.layers.base&&tilesOk;
-const CARTO=n=>`https://{s}.basemaps.cartocdn.com/rastertiles/${n}/{z}/{x}/{y}{r}.png`;
+/* MAPA DE FONS: per defecte, el de l'Institut Cartogràfic de Catalunya (gratuït, sense clau).
+   Si tens una clau gratuïta de CARTO (carto.com/basemaps/apikey), posa-la aquí per fer servir l'estil Voyager. */
+const CARTO_KEY='';
+const CARTO=n=>`https://{s}.basemaps.cartocdn.com/rastertiles/${n}/{z}/{x}/{y}{r}.png?key=${CARTO_KEY}`;
+const ICGC='https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/estandard-gris/MON3857NW/{z}/{x}/{y}.png';
 const isDark=()=>{const th=document.documentElement.dataset.theme;return th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 let lastZB=null;
 function zoomStuff(){
@@ -379,7 +383,7 @@ function applyLayers(){
   if(app.layers.osm)ensureOSM();
   if(osmLayer)Object.entries(osmG).forEach(([c,g])=>{lt(c)?osmLayer.addLayer(g):osmLayer.removeLayer(g)});
   $('#app')&&$('#app').classList.toggle('nolbl',!!app.layers.nolbl);
-  if(app.layers.base&&tilesOk){const dk=isDark();if(!tiles||tiles._dk!==dk){tiles&&tiles.remove();tileLabels&&tileLabels.remove();const o={maxZoom:20,subdomains:'abcd',detectRetina:true};tiles=L.tileLayer(CARTO(dk?'dark_nolabels':'voyager_nolabels'),{...o,attribution:'© OpenStreetMap · © CARTO'});tileLabels=L.tileLayer(CARTO(dk?'dark_only_labels':'voyager_only_labels'),{...o,pane:'labels'});tiles._dk=dk}tiles.addTo(map);tileLabels.addTo(map)}else{tiles&&tiles.remove();tileLabels&&tileLabels.remove()}
+  if(app.layers.base&&tilesOk){const dk=isDark();if(!tiles||tiles._dk!==dk){tiles&&tiles.remove();tileLabels&&tileLabels.remove();if(CARTO_KEY){const o={maxZoom:20,subdomains:'abcd',detectRetina:true};tiles=L.tileLayer(CARTO(dk?'dark_nolabels':'voyager_nolabels'),{...o,attribution:'© OpenStreetMap · © CARTO'});tileLabels=L.tileLayer(CARTO(dk?'dark_only_labels':'voyager_only_labels'),{...o,pane:'labels'})}else{tiles=L.tileLayer(ICGC,{maxZoom:20,maxNativeZoom:20,className:dk?'tdark':'tlight',attribution:'Mapa de fons © <a href="https://www.icgc.cat">ICGC</a> · © OpenStreetMap'});tileLabels=L.layerGroup()}tiles._dk=dk}tiles.addTo(map);tileLabels.addTo(map)}else{tiles&&tiles.remove();tileLabels&&tileLabels.remove()}
   restyleDens();if(map)zoomStuff();
   store.set('layers3',app.layers);
 }
@@ -655,11 +659,11 @@ function setMode(inApp){
   setTimeout(()=>{map.invalidateSize();if(!inApp&&embedded!==false){map.setView([41.397,2.168],innerWidth>900?14:13,{animate:false})}},40);
 }
 function route(){
-  if(!D)return;const h0=location.hash.slice(1);const h=h0===''?'mapa':h0;
+  if(!D)return;const h0=location.hash.slice(1);const h=h0;
   if(h0==='prova-planificador'){planSelfTest();return}
   if(h0==='inici'){document.body.classList.contains('in-app')&&setMode(false);if(!app.ready){}scrollTo(0,0)}
   const inApp=h==='mapa'||/^(ruta|comarca|municipi|provincia)-/.test(h)||/^planifica(\/|$)/.test(h);
-  if(inApp||app.ready){initMap();setMode(inApp)}else{const go=()=>{initMap();if(!document.body.classList.contains('in-app'))setMode(false)};let done=0;const go1=(ev)=>{if(done)return;done=1;EV.forEach(e=>removeEventListener(e,go1,true));('requestIdleCallback' in window)?requestIdleCallback(go,{timeout:600}):setTimeout(go,60)};const EV=['pointerdown','pointermove','touchstart','keydown','wheel'];EV.forEach(e=>addEventListener(e,go1,{capture:true,passive:true}));const sc=()=>{if(scrollY>60){removeEventListener('scroll',sc);go1()}};addEventListener('scroll',sc,{passive:true});const hf=$('#heroFig');hf&&hf.addEventListener('mouseenter',go1);const ph=$('#heroFig img.ph');ph&&(ph.style.cursor='pointer',ph.onclick=()=>{location.hash='mapa'});setTimeout(go1,9000)}
+  if(inApp||app.ready){initMap();setMode(inApp)}else{const go=()=>{initMap();if(!document.body.classList.contains('in-app'))setMode(false)};let done=0;const go1=(ev)=>{if(done)return;done=1;EV.forEach(e=>removeEventListener(e,go1,true));('requestIdleCallback' in window)?requestIdleCallback(go,{timeout:600}):setTimeout(go,60)};const EV=['pointerdown','pointermove','touchstart','keydown','wheel'];EV.forEach(e=>addEventListener(e,go1,{capture:true,passive:true}));const sc=()=>{if(scrollY>60){removeEventListener('scroll',sc);go1()}};addEventListener('scroll',sc,{passive:true});const hf=$('#heroFig');hf&&hf.addEventListener('mouseenter',go1);const ph=$('#heroFig img.ph');ph&&(ph.style.cursor='pointer',ph.onclick=()=>{location.hash='mapa'});setTimeout(go1,350)}
   if(!inApp){embedded=true;if(h&&document.getElementById(h))document.getElementById(h).scrollIntoView();return}
   embedded=false;
   if(h.startsWith('planifica')){const m=h.split('/');const pp=s=>{const v=(s||'').split(',').map(Number);return v.length===2&&v.every(isFinite)?{ll:v,label:null}:null};if(m.length>1){plan.a=pp(m[1]);plan.b=pp(m[2]);if(PROF[m[3]])plan.prof=m[3];const lm=/^l(\d+)-(\d+)$/.exec(m[4]||'');plan.loop=lm?{km:+lm[1],seed:+lm[2]}:null;plan.v=lm?null:pp(m[4])}const was=app.view.v==='plan';showPlan();if(!was||m.length>1){plan.res=null;runPlan()}return}
@@ -668,5 +672,5 @@ function route(){
 }
 addEventListener('hashchange',route);
 applyLang();
-{const go=()=>load().catch(e=>{console.error(e)});const lh=location.hash.slice(1);if(!lh||!document.getElementById(lh)&&lh!=='inici')go();else if(document.readyState==='complete')setTimeout(go,30);else addEventListener('load',()=>setTimeout(go,30),{once:true})}
+{const go=()=>load().catch(e=>{console.error(e)});if(location.hash.length>1)go();else if(document.readyState==='complete')setTimeout(go,30);else addEventListener('load',()=>setTimeout(go,30),{once:true})}
 }

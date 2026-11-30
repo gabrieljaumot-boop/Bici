@@ -35,3 +35,32 @@ sw=sw.replace("const CORE=['./','index.html',",f"const CORE=['./','index.html','
 sw=_re.sub(r"const V='rodem-v[^']*';",f"const V='rodem-{h}';",sw)
 if "'plan_demo.json'" not in sw: sw=sw.replace("'stats.json',","'stats.json','plan_demo.json','xarxa/index.json',")
 open('/home/claude/site/dist/sw.js','w').write(sw)
+
+# ---------- portades estàtiques en castellà i anglès (per al SEO) ----------
+_T=_j.loads(subprocess.run(['node','-e',open(f'{S}/i18n.js').read().replace('const T=','global.T=',1)+';process.stdout.write(JSON.stringify(T))'],capture_output=True,text=True,check=True).stdout)
+SITE='https://mapabicicatalunya.com'
+META={'es':dict(f='castellano.html',loc='es_ES',title='Mapa bici Cataluña: carriles bici y planificador de rutas | Rodem',
+  desc='Mapa de carril bici de Cataluña: carriles bici de los 947 municipios, zonas pacificadas, vías verdes y un planificador de rutas por las calles más tranquilas. Gratis y sin registro.'),
+ 'en':dict(f='english.html',loc='en_GB',title='Catalonia bike map: bike lanes and route planner (Barcelona) | Rodem',
+  desc='Bike lane map of Catalonia and Barcelona: lanes in all 947 municipalities, traffic-calmed streets, greenways and a route planner that takes you along the quietest streets. Free, no sign-up.')}
+for lg,M in META.items():
+    T=_T[lg];x=s
+    def rep(m):
+        k=m.group(3);v=T.get(k)
+        return m.group(1)+_html.escape(v,quote=False)+m.group(4) if isinstance(v,str) else m.group(0)
+    import html as _html
+    x=_re.sub(r'(<(\w+)\b[^>]*\sdata-i="([\w-]+)"[^>]*>)([^<]*)(?=</\2>)',lambda m:(m.group(1)+_html.escape(T[m.group(3)],quote=False)) if isinstance(T.get(m.group(3)),str) else m.group(0),x)
+    x=_re.sub(r'(<input\b[^>]*\sdata-ip="([\w-]+)"[^>]*\splaceholder=")[^"]*"',lambda m:m.group(1)+_html.escape(T.get(m.group(2),''))+'"',x)
+    x=x.replace('<html lang="ca"',f'<html lang="{lg}"',1)
+    x=_re.sub(r'<title>[^<]*</title>',f'<title>{M["title"]}</title>',x,1)
+    x=_re.sub(r'<meta name="description" content="[^"]*">',f'<meta name="description" content="{_html.escape(M["desc"])}">',x,1)
+    x=_re.sub(r'<meta property="og:title" content="[^"]*">',f'<meta property="og:title" content="{_html.escape(M["title"])}">',x,1)
+    x=_re.sub(r'<meta property="og:description" content="[^"]*">',f'<meta property="og:description" content="{_html.escape(M["desc"])}">',x,1)
+    x=x.replace(f'<link rel="canonical" href="{SITE}/">',f'<link rel="canonical" href="{SITE}/{M["f"]}">',1)
+    x=x.replace(f'<meta property="og:url" content="{SITE}/">',f'<meta property="og:url" content="{SITE}/{M["f"]}">',1)
+    x=x.replace('<meta property="og:locale" content="ca_ES">',f'<meta property="og:locale" content="{M["loc"]}">',1)
+    for a_,b_ in [('municipis/','es/municipios/' if lg=='es' else 'en/municipalities/')]:
+        x=_re.sub(r'href="municipis/([^"]+)" data-href-ca',lambda m:f'href="{b_}{m.group(1)}" data-href-ca',x)
+    x=x.replace('</head>',f'<script>window.RODEM_LANG="{lg}"</script></head>',1)
+    _faqL=T['faq'];x=_re.sub(r'<script type="application/ld\+json">\{"@context": "https://schema.org", "@type": "FAQPage".*?</script>','<script type="application/ld+json">'+_j.dumps({'@context':'https://schema.org','@type':'FAQPage','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in _faqL]},ensure_ascii=False).replace('<','\\u003c')+'</script>',x,1,flags=_re.S)
+    open(f'/home/claude/site/dist/{M["f"]}','w').write(x)

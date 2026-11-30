@@ -3,7 +3,7 @@
 import json, os, re, unicodedata, html, collections
 D = '/home/claude/site/dist'
 S = json.load(open(f'{D}/stats.json')); DATA = json.load(open(f'{D}/data.json')); OSM = json.load(open(f'{D}/osm.json'))
-SITE = 'https://rodem.cat'
+SITE = 'https://mapabicicatalunya.com'
 PROVN = {'B': 'Barcelona', 'G': 'Girona', 'L': 'Lleida', 'T': 'Tarragona'}
 def slug(s):
     s = unicodedata.normalize('NFD', s.lower().replace('’', "'")).encode('ascii', 'ignore').decode()
@@ -46,7 +46,7 @@ h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.03em;margin:
 table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--mute)}td.n,th.n{text-align:right;white-space:nowrap}
 .cta{margin:36px 0;padding:26px;border-radius:22px;background:var(--sea);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.cta p{margin:0;font-size:18px;font-weight:600}
 .grid{columns:3 220px;column-gap:24px}.grid a{display:block;padding:4px 0;break-inside:avoid}.muted{color:var(--mute)}footer{padding:30px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1px solid var(--line)}"""
-CSS = CSS.replace("header .btn{margin-left:auto}", "header .lsw{margin-left:auto;display:flex;gap:12px}header .lng{font-size:14px;font-weight:600;color:var(--mute)}@media(max-width:560px){header .lsw{gap:8px}header .lng{font-size:12.5px}}")
+CSS = CSS.replace("header .btn{margin-left:auto}", "header .lw{display:flex;flex-direction:column;line-height:1}header .lw small{font-size:11px;font-weight:600;color:var(--mute);letter-spacing:.01em;margin-top:2px}header .lsw{margin-left:auto;display:flex;gap:12px}header .lng{font-size:14px;font-weight:600;color:var(--mute)}@media(max-width:560px){header .lsw{gap:8px}header .lng{font-size:12.5px}}")
 _EX = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'gen_extra.py')).read().split('#---PART2---')
 exec(_EX[0])
 LOGO = '<svg width="30" height="30" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="currentColor"/><path d="M8 22.5c4.5-1 5.5-10 10-10s4.5 6.5 9 4.5" fill="none" stroke="#ff4f9a" stroke-width="3.4" stroke-linecap="round"/></svg>'
@@ -138,9 +138,9 @@ def F(s, **k):
     return s
 
 
-PATHALT = {}
 def page(lg, path, alt, title, desc, body, depth, faq=None, crumbs=None, extra=None, og=None):
     up = '../' * depth; T = L[lg]
+    title = title.replace(' · Rodem', ' | Mapa bici Catalunya')
     ld = [extra] if extra else []
     if faq: ld.append({'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': [{'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}} for q, a in faq]})
     if crumbs: ld.append({'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': nm, 'item': f'{SITE}/{u}'} for i, (nm, u) in enumerate(crumbs)]})
@@ -153,18 +153,21 @@ def page(lg, path, alt, title, desc, body, depth, faq=None, crumbs=None, extra=N
     alld = up + pre(lg) + T['mdir'] + '/index.html'
     h = (f'<!DOCTYPE html><html lang="{lg}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{E(title)}</title>'
          f'<meta name="description" content="{E(desc)}"><link rel="canonical" href="{SITE}/{path}">{hl}<meta property="og:type" content="website"><meta property="og:locale" content="{T["locale"]}">'
-         f'<meta property="og:site_name" content="Rodem"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{SITE}/{path}">'
+         f'<meta property="og:site_name" content="Rodem · Mapa bici Catalunya"><meta property="og:title" content="{E(title)}"><meta property="og:description" content="{E(desc)}"><meta property="og:url" content="{SITE}/{path}">'
          f'<meta property="og:image" content="{SITE}/{og or 'og.png'}"><meta name="robots" content="index,follow,max-image-preview:large"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#d4ecf3"><link rel="icon" href="{up}icon.svg">'
          f'<link rel="apple-touch-icon" href="{up}apple-touch-icon.png"><link rel="preload" href="{up}fonts/instrument-sans-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>'
          f'<style>{(CSS + CSS2).replace("../fonts/", up + "fonts/")}</style>{lds}</head>\n'
-         f'<body><header><a class="logo" href="{up}index.html{hq}">{LOGO}Rodem</a><span class="lsw">{lsw}</span>'
+         f'<body><header><a class="logo" href="{up}index.html{hq}">{LOGO}<span class="lw">Rodem<small>Mapa bici Catalunya</small></span></a><span class="lsw">{lsw}</span>'
          f'<a class="btn" href="{up}index.html{hq}#mapa">{T["open"]}</a></header><main>{body}</main>\n'
          + footer_html(lg, up, hq, T["foot"]) + '</body></html>')
+    h = h.replace(f'{up}index.html?lang=es', f'{up}castellano.html').replace(f'{up}index.html?lang=en', f'{up}english.html')
     os.makedirs(os.path.dirname(f'{D}/{path}'), exist_ok=True)
     open(f'{D}/{path}', 'w').write(h)
 
 
-urls = [f'{SITE}/']
+urls = [f'{SITE}/', f'{SITE}/castellano.html', f'{SITE}/english.html']
+PATHALT = {}
+for _p in ('', 'castellano.html', 'english.html'): PATHALT[_p] = {'ca': '', 'es': 'castellano.html', 'en': 'english.html'}
 nl = S['tot']['nl']; TH = n(S['tot']['h'], 2)
 def pre(lg): return '' if lg == 'ca' else lg + '/'
 def mpath(lg, m): return f"{pre(lg)}{L[lg]['mdir']}/{m['s']}.html"
@@ -304,4 +307,4 @@ open(f'{D}/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<ur
 open(f'{D}/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
 print(len(urls), 'urls')
 
-open(f'{D}/404.html', 'w').write(f"""<!DOCTYPE html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pàgina no trobada · Rodem</title><meta name="robots" content="noindex"><link rel="icon" href="/icon.svg"><style>{CSS.replace('../fonts/', '/fonts/')}</style></head><body><header><a class="logo" href="/">{LOGO}Rodem</a><a class="btn" href="/#mapa" style="margin-left:auto">Obre el mapa</a></header><main><h1>Aquí no hi ha carril 🚲</h1><p class="lead">No hem trobat aquesta pàgina. · No hemos encontrado esta página. · We couldn’t find this page.</p><div class="cta"><p>Planifica una ruta o busca el teu poble.</p><a class="btn pink" href="/#planifica">Planifica una ruta</a></div><p><a href="/municipis/index.html">Tots els municipis</a> · <a href="/es/municipios/index.html">Todos los municipios</a> · <a href="/en/municipalities/index.html">All municipalities</a></p></main></body></html>""")
+open(f'{D}/404.html', 'w').write(f"""<!DOCTYPE html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pàgina no trobada · Rodem</title><meta name="robots" content="noindex"><link rel="icon" href="/icon.svg"><style>{CSS.replace('../fonts/', '/fonts/')}</style></head><body><header><a class="logo" href="/">{LOGO}<span class="lw">Rodem<small>Mapa bici Catalunya</small></span></a><a class="btn" href="/#mapa" style="margin-left:auto">Obre el mapa</a></header><main><h1>Aquí no hi ha carril 🚲</h1><p class="lead">No hem trobat aquesta pàgina. · No hemos encontrado esta página. · We couldn’t find this page.</p><div class="cta"><p>Planifica una ruta o busca el teu poble.</p><a class="btn pink" href="/#planifica">Planifica una ruta</a></div><p><a href="/municipis/index.html">Tots els municipis</a> · <a href="/es/municipios/index.html">Todos los municipios</a> · <a href="/en/municipalities/index.html">All municipalities</a></p></main></body></html>""")
