@@ -22,6 +22,8 @@ def _slug(x):
 _top=sorted(_S['mun'],key=lambda m:-m[3])[:24]
 _cl=''.join(f'<a class="noframe" href="municipis/{_slug(m[0])}.html" data-href-ca="municipis/{_slug(m[0])}.html" data-href-es="es/municipios/{_slug(m[0])}.html" data-href-en="en/municipalities/{_slug(m[0])}.html"><b>{m[0]}</b><span>{m[5]:.0f} km</span></a>' for m in _top)
 s=s.replace('<!--CITYLINKS-->',_cl)
+_cms=sorted(_S['com'].values(),key=lambda c:c['nm'])
+s=s.replace('<!--COMLINKS-->',' · '.join(f'<a class="noframe" href="comarques/{_slug(c["nm"])}.html" data-href-ca="comarques/{_slug(c["nm"])}.html" data-href-es="es/comarcas/{_slug(c["nm"])}.html" data-href-en="en/comarques/{_slug(c["nm"])}.html">{c["nm"]}</a>' for c in _cms))
 s=s.replace('/*LEAFLET_CSS*/',css).replace('/*APP_CSS*/',open(f'{S}/app.css').read())
 s=s.replace('<script>/*LEAFLET_JS*/</script>\n<script>/*TOPO_JS*/</script>\n<script>/*APP_JS*/</script>',f'<script src="app.{h}.js" defer></script>')
 open('/home/claude/site/dist/index.html','w').write(s)
@@ -40,9 +42,9 @@ open('/home/claude/site/dist/sw.js','w').write(sw)
 _T=_j.loads(subprocess.run(['node','-e',open(f'{S}/i18n.js').read().replace('const T=','global.T=',1)+';process.stdout.write(JSON.stringify(T))'],capture_output=True,text=True,check=True).stdout)
 SITE='https://mapabicicatalunya.com'
 META={'es':dict(f='castellano.html',loc='es_ES',title='Mapa bici Cataluña: carriles bici y planificador de rutas | Rodem',
-  desc='Mapa de carril bici de Cataluña: carriles bici de los 947 municipios, zonas pacificadas, vías verdes y un planificador de rutas por las calles más tranquilas. Gratis y sin registro.'),
+  desc='Mapa de carril bici de Barcelona y toda Cataluña, zonas 30 y vías verdes, con un planificador de rutas por las calles más tranquilas. Gratis, también como app.'),
  'en':dict(f='english.html',loc='en_GB',title='Catalonia bike map: bike lanes and route planner (Barcelona) | Rodem',
-  desc='Bike lane map of Catalonia and Barcelona: lanes in all 947 municipalities, traffic-calmed streets, greenways and a route planner that takes you along the quietest streets. Free, no sign-up.')}
+  desc='Bike lane map of Barcelona and all of Catalonia, 30 km/h zones and greenways, with a route planner along the quietest streets. Free, also as an app.')}
 for lg,M in META.items():
     T=_T[lg];x=s
     def rep(m):
@@ -61,6 +63,10 @@ for lg,M in META.items():
     x=x.replace('<meta property="og:locale" content="ca_ES">',f'<meta property="og:locale" content="{M["loc"]}">',1)
     for a_,b_ in [('municipis/','es/municipios/' if lg=='es' else 'en/municipalities/')]:
         x=_re.sub(r'href="municipis/([^"]+)" data-href-ca',lambda m:f'href="{b_}{m.group(1)}" data-href-ca',x)
+    def _rh(m_):
+        tag=m_.group(0); alt=_re.search(r'data-href-'+lg+r'="([^"]*)"',tag)
+        return _re.sub(r'\bhref="[^"]*"','href="'+alt.group(1)+'"',tag,1) if alt else tag
+    x=_re.sub(r'<a [^>]*data-href-'+lg+r'="[^"]*"[^>]*>',_rh,x)
     x=x.replace('</head>',f'<script>window.RODEM_LANG="{lg}"</script></head>',1)
     _faqL=T['faq'];x=_re.sub(r'<script type="application/ld\+json">\{"@context": "https://schema.org", "@type": "FAQPage".*?</script>','<script type="application/ld+json">'+_j.dumps({'@context':'https://schema.org','@type':'FAQPage','mainEntity':[{'@type':'Question','name':q,'acceptedAnswer':{'@type':'Answer','text':a}} for q,a in _faqL]},ensure_ascii=False).replace('<','\\u003c')+'</script>',x,1,flags=_re.S)
     open(f'/home/claude/site/dist/{M["f"]}','w').write(x)

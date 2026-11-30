@@ -1,9 +1,48 @@
 [build]
   publish = "web"
+
+# Seguretat bàsica per a totes les pàgines
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "geolocation=(self), camera=(), microphone=()"
+
+# Fitxers amb hash al nom: no canvien mai
+[[headers]]
+  for = "/app.*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Imatges: una setmana
+[[headers]]
+  for = "/og/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/*.webp"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/*.png"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
+# Dades: un dia
 [[headers]]
   for = "/*.json"
   [headers.values]
     Cache-Control = "public, max-age=86400"
+[[headers]]
+  for = "/xarxa/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+
 [[headers]]
   for = "/index.html"
   [headers.values]
@@ -12,3 +51,8 @@
   for = "/sw.js"
   [headers.values]
     Cache-Control = "no-cache"
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"
+    Cache-Control = "public, max-age=86400"

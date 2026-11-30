@@ -2,14 +2,15 @@ name: Carrers per al planificador
 
 # Descarrega els carrers d'OpenStreetMap (Overpass) i els desa a web/xarxa/
 # perquè el planificador calculi les rutes a l'instant i sense connexió.
+# Desa el progrés cada 20 zones (així no es perd res si s'atura) i publica la web només al final.
 # S'executa sol cada mes i també es pot llançar a mà: Actions → "Carrers per al planificador" → Run workflow.
 
 on:
   workflow_dispatch:
     inputs:
       zones:
-        description: "Zones (amb, maresme, girona, tarragona, lleida, reus, sabadell-terrassa, mataro, o 'totes')"
-        default: "totes"
+        description: "Zones en ordre (amb, maresme, girona, tarragona, lleida, reus, sabadell-terrassa, mataro)"
+        default: "amb,sabadell-terrassa,mataro,maresme,girona,tarragona,reus,lleida"
       refresh:
         description: "Tornar a descarregar també les que ja hi són (true/false)"
         default: "false"
@@ -26,23 +27,51 @@ concurrency:
 jobs:
   xarxa:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Descarrega els carrers
+      - name: Descarrega els carrers (desant el progrés)
         run: |
-          ZONES="${{ github.event.inputs.zones || 'totes' }}"
-          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event.inputs.refresh }}" = "true" ]; then R="--refresh"; else R=""; fi
-          python3 web/eines/xarxa.py --zona "$ZONES" $R
-      - name: Desa els canvis
-        run: |
+          set +e
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/xarxa
-          if git diff --cached --quiet; then echo "Sense canvis"; exit 0; fi
-          git commit -m "Actualitza els carrers del planificador ($(date +%Y-%m-%d))"
-          git pull --rebase origin main
-          git push origin main
+          ZONES="${{ github.event.inputs.zones || 'amb,sabadell-terrassa,mataro,maresme,girona,tarragona,reus,lleida' }}"
+          R=""; if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event.inputs.refresh }}" = "true" ]; then R="--refresh"; fi
+          IDX=web/xarxa/index.json
+          # nova execució: oblida les fallades anteriors (i, si es refresca, què ja s'ha refrescat)
+          python3 - "$IDX" "$R" <<'PY'
+          import json, sys, os
+          p, r = sys.argv[1], sys.argv[2]
+          i = json.load(open(p)) if os.path.exists(p) else {'v': 1, 'tile': 0.04, 'tiles': []}
+          i.pop('failed', None)
+          if r: i.pop('fresh', None)
+          json.dump(i, open(p, 'w'))
+          PY
+          save() {
+            git add web/xarxa
+            if ! git diff --cached --quiet; then
+              git commit -q -m "Carrers del planificador: $1 [skip netlify]"
+              git pull -q --rebase origin main && git push -q origin main
+            fi
+          }
+          for pass in 1 2; do
+            for Z in ${ZONES//,/ }; do
+              while true; do
+                python3 web/eines/xarxa.py --zona "$Z" --max 20 $R
+                rc=$?
+                save "$Z"
+                [ $rc -eq 3 ] || break
+              done
+            done
+            # segona passada: torna a provar les zones que han fallat
+            python3 -c "import json;p='$IDX';i=json.load(open(p));print('Fallades:',len(i.get('failed',[])));i.pop('failed',None);json.dump(i,open(p,'w'))"
+          done
+          save "fallades netejades"
+      - name: Publica la web
+        run: |
+          git pull -q --rebase origin main
+          git commit -q --allow-empty -m "Actualitza els carrers del planificador ($(date +%Y-%m-%d))"
+          git push -q origin main

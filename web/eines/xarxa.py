@@ -124,14 +124,14 @@ def convert(osm, bbox):
 def fetch(q):
     data = urllib.parse.urlencode({'data': q}).encode()
     last = None
-    for attempt in range(6):
+    for attempt in range(4):
         url = MIRRORS[attempt % len(MIRRORS)]
         try:
             req = urllib.request.Request(url, data=data, headers={'User-Agent': 'Rodem/1.0 (https://mapabicicatalunya.com)'})
-            with urllib.request.urlopen(req, timeout=180) as r:
+            with urllib.request.urlopen(req, timeout=120) as r:
                 return json.loads(r.read())
         except Exception as e:
-            last = e; time.sleep(8 + attempt * 6)
+            last = e; print(f'    intent {attempt + 1} ({url.split("/")[2]}): {e}', flush=True); time.sleep(5 + attempt * 5)
     raise last
 
 
@@ -140,18 +140,23 @@ def main():
     ap.add_argument('--zona', default='amb', help="una o més zones separades per comes, o 'totes'")
     ap.add_argument('--bbox'); ap.add_argument('--out', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'xarxa'))
     ap.add_argument('--refresh', action='store_true', help='torna a descarregar també les teules que ja existeixen')
+    ap.add_argument('--max', type=int, default=0, help="màxim de teules en aquesta execució (surt amb codi 3 si en queden)")
     a = ap.parse_args()
     boxes = [tuple(map(float, a.bbox.split(',')))] if a.bbox else [ZONES[z] for z in (ZONES if a.zona == 'totes' else a.zona.split(','))]
     os.makedirs(a.out, exist_ok=True)
     ip = os.path.join(a.out, 'index.json')
     idx = json.load(open(ip)) if os.path.exists(ip) else {'v': 1, 'tile': TILE, 'tiles': []}
     have = set(idx['tiles'])
+    done_now = set(idx.get('fresh', [])) if a.refresh else set()
+    skip = set(idx.get('empty', [])) | set(idx.get('failed', []))
     todo = []
     for s, w, n, e in boxes:
         for ty in range(math.floor(s / TILE), math.floor(n / TILE) + 1):
             for tx in range(math.floor(w / TILE), math.floor(e / TILE) + 1):
-                if (ty, tx) not in todo and (a.refresh or f'{ty}_{tx}' not in have): todo.append((ty, tx))
+                if (ty, tx) not in todo and f'{ty}_{tx}' not in skip and (a.refresh and f'{ty}_{tx}' not in done_now or f'{ty}_{tx}' not in have): todo.append((ty, tx))
     print(f'{len(todo)} teules a descarregar', flush=True)
+    more = bool(a.max and len(todo) > a.max)
+    if a.max: todo = todo[:a.max]
     fails = 0
     for k, (ty, tx) in enumerate(todo, 1):
         b = [round(ty * TILE, 5), round(tx * TILE, 5), round((ty + 1) * TILE, 5), round((tx + 1) * TILE, 5)]
@@ -160,17 +165,21 @@ def main():
             osm = fetch(query(*b))
             if osm.get('remark') and 'error' in osm['remark'].lower(): raise RuntimeError(osm['remark'])
         except Exception as ex:
-            fails += 1; print(f'  {key}: error ({ex}), la saltem', flush=True); continue
+            fails += 1; print(f'  {key}: error ({ex}), la saltem', flush=True)
+            idx['failed'] = sorted(set(idx.get('failed', [])) | {key}); json.dump(idx, open(ip, 'w')); continue
         out = convert(osm, b)
         if not out['w']:
-            print(f'  [{k}/{len(todo)}] {key}: buida', flush=True); continue
+            print(f'  [{k}/{len(todo)}] {key}: buida', flush=True)
+            idx['empty'] = sorted(set(idx.get('empty', [])) | {key}); json.dump(idx, open(ip, 'w')); continue
         json.dump(out, open(os.path.join(a.out, key + '.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
         have.add(key)
+        if a.refresh: done_now.add(key); idx['fresh'] = sorted(done_now)
         print(f'  [{k}/{len(todo)}] {key}: {len(out["w"])} vies', flush=True)
         idx['tiles'] = sorted(have); idx['date'] = time.strftime('%Y-%m-%d')
         json.dump(idx, open(ip, 'w'))
         time.sleep(3)
     print(f'Fet ({fails} errors). Puja la carpeta xarxa/ juntament amb la web.')
+    if more: sys.exit(3)
 
 
 if __name__ == '__main__':

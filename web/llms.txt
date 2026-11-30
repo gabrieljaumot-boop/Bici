@@ -1,0 +1,51 @@
+# Rodem · Mapa bici Catalunya
+
+> Mapa gratuït dels carrils bici de tot Catalunya (947 municipis, 2.035 km), amb zones pacificades, vies verdes i un planificador de rutes en bici que prioritza carrils bici i carrers tranquils. Funciona com a web i com a app (PWA) sense connexió. Dades obertes d'OpenStreetMap (ODbL) i carrilbici.opendata.cat. Disponible en català, castellà i anglès.
+
+## Principal
+- [Mapa i planificador](https://mapabicicatalunya.com/): mapa interactiu de carrils bici i planificador de rutes (català)
+- [Mapa y planificador](https://mapabicicatalunya.com/castellano.html): versión en castellano
+- [Map and route planner](https://mapabicicatalunya.com/english.html): English version
+- [Planificador de rutes en bici](https://mapabicicatalunya.com/planificador-rutes-bici.html): com funciona el planificador
+- [Carril bici a l'AMB](https://mapabicicatalunya.com/carril-bici-amb.html): els 36 municipis de l'Àrea Metropolitana de Barcelona
+- [Rànquing de municipis](https://mapabicicatalunya.com/ranquing-carril-bici.html): municipis amb més carril bici
+- [Rutes en bici i vies verdes](https://mapabicicatalunya.com/rutes/index.html)
+- [Normes per anar en bici a Catalunya i Barcelona](https://mapabicicatalunya.com/normes-bici-catalunya.html): casc, vorera, avançaments (reforma DGT d'octubre de 2026)
+- [Tots els municipis](https://mapabicicatalunya.com/municipis/index.html): fitxa de carril bici de cada municipi
+- [Anar a la feina en bici](https://mapabicicatalunya.com/anar-a-la-feina-en-bici.html): guia pràctica per anar a treballar en bici
+- [Carrers amb carril bici](https://mapabicicatalunya.com/carrers/index.html): Diagonal, Gran Via, Meridiana i més de 200 carrers i vies amb mapa
+
+## Municipis amb més carril bici
+- [Carril bici a Barcelona](https://mapabicicatalunya.com/municipis/barcelona.html): 243 km
+- [Carril bici a Reus](https://mapabicicatalunya.com/municipis/reus.html): 55 km
+- [Carril bici a Sabadell](https://mapabicicatalunya.com/municipis/sabadell.html): 51 km
+- [Carril bici a Sant Cugat del Vallès](https://mapabicicatalunya.com/municipis/sant-cugat-del-valles.html): 48 km
+- [Carril bici a Lleida](https://mapabicicatalunya.com/municipis/lleida.html): 46 km
+- [Carril bici a L'Hospitalet de Llobregat](https://mapabicicatalunya.com/municipis/l-hospitalet-de-llobregat.html): 45 km
+- [Carril bici a Girona](https://mapabicicatalunya.com/municipis/girona.html): 39 km
+- [Carril bici a El Prat de Llobregat](https://mapabicicatalunya.com/municipis/el-prat-de-llobregat.html): 37 km
+- [Carril bici a Terrassa](https://mapabicicatalunya.com/municipis/terrassa.html): 32 km
+- [Carril bici a Amposta](https://mapabicicatalunya.com/municipis/amposta.html): 30 km
+- [Carril bici a Cambrils](https://mapabicicatalunya.com/municipis/cambrils.html): 30 km
+- [Carril bici a Vic](https://mapabicicatalunya.com/municipis/vic.html): 28 km
+- [Carril bici a Salou](https://mapabicicatalunya.com/municipis/salou.html): 27 km
+- [Carril bici a Vilanova i la Geltrú](https://mapabicicatalunya.com/municipis/vilanova-i-la-geltru.html): 25 km
+- [Carril bici a Mataró](https://mapabicicatalunya.com/municipis/mataro.html): 25 km
+- [Carril bici a Deltebre](https://mapabicicatalunya.com/municipis/deltebre.html): 23 km
+- [Carril bici a Viladecans](https://mapabicicatalunya.com/municipis/viladecans.html): 23 km
+- [Carril bici a Banyoles](https://mapabicicatalunya.com/municipis/banyoles.html): 22 km
+- [Carril bici a Cerdanyola del Vallès](https://mapabicicatalunya.com/municipis/cerdanyola-del-valles.html): 21 km
+- [Carril bici a Tortosa](https://mapabicicatalunya.com/municipis/tortosa.html): 21 km
+- [Carril bici a Tarragona](https://mapabicicatalunya.com/municipis/tarragona.html): 21 km
+- [Carril bici a Igualada](https://mapabicicatalunya.com/municipis/igualada.html): 20 km
+- [Carril bici a Montcada i Reixac](https://mapabicicatalunya.com/municipis/montcada-i-reixac.html): 18 km
+- [Carril bici a Castelló d'Empúries](https://mapabicicatalunya.com/municipis/castello-d-empuries.html): 18 km
+- [Carril bici a Sant Joan Despí](https://mapabicicatalunya.com/municipis/sant-joan-despi.html): 18 km
+- [Carril bici a Sant Adrià de Besòs](https://mapabicicatalunya.com/municipis/sant-adria-de-besos.html): 16 km
+- [Carril bici a Mont-roig del Camp](https://mapabicicatalunya.com/municipis/mont-roig-del-camp.html): 15 km
+- [Carril bici a Gavà](https://mapabicicatalunya.com/municipis/gava.html): 15 km
+- [Carril bici a Vilafranca del Penedès](https://mapabicicatalunya.com/municipis/vilafranca-del-penedes.html): 15 km
+- [Carril bici a Cornellà de Llobregat](https://mapabicicatalunya.com/municipis/cornella-de-llobregat.html): 14 km
+
+## Optional
+- [Sitemap](https://mapabicicatalunya.com/sitemap.xml)
