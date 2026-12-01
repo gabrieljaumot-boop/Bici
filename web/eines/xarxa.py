@@ -16,6 +16,11 @@ Només fa servir la biblioteca estàndard de Python 3. Respecta els límits
 d'Overpass: una petició cada pocs segons. L'AMB tarda uns 10-20 minuts.
 """
 import json, math, os, sys, time, urllib.request, urllib.parse, argparse
+import socket
+
+# Els runners de GitHub no tenen IPv6: força IPv4 (si no, overpass-api.de dona "Network is unreachable")
+_gai = socket.getaddrinfo
+socket.getaddrinfo = lambda host, port, family=0, *a, **k: _gai(host, port, socket.AF_INET, *a, **k)
 
 TILE = 0.04
 MIRRORS = ['https://overpass-api.de/api/interpreter',
