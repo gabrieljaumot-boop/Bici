@@ -45,6 +45,8 @@ python3 codi/build/build_html.py   # app, portades i sw.js
 python3 codi/build/gen_pages.py    # pàgines de municipis, comarques, rutes i sitemap
 ```
 
+Sortides des de Barcelona (en bici i tren + bici): es defineixen a `codi/build/rutes_bcn.py`; després d'editar-les, executa'l i regenera. El desnivell el calcula `web/eines/elevacio.py`.
+
 Proves del planificador: `python3 codi/proves/mock_overpass.py && node codi/proves/plan_stress.js`.
 
 Nota: `analysis.py`, `process_osm.py` i `build_data.py` són els scripts de la primera càrrega i encara tenen rutes absolutes; el dia a dia el fa `web/eines/actualitza.py`.

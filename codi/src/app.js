@@ -37,7 +37,7 @@ function applyLang(){
   $('#hq').placeholder=t('ph_hero');document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=t(e.dataset.ip));document.querySelectorAll('[data-href-'+lang+']').forEach(e=>e.setAttribute('href',e.getAttribute('data-href-'+lang)));$('#q').placeholder=t('ph_app');$('#exq').placeholder=t('ex_ph');
   $('#faqlist').innerHTML=t('faq').map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
   renderSteps();
-  if(D){renderFigs();renderQuick();renderFilter();renderCards();{const dd=$('#dades');if(dd&&!dd._rd){nearVis(dd,()=>{dd._rd=1;renderData()})}else renderData()}renderPhone();renderPhone2();renderPhone3();initLandingPlan();renderSources();if(app.ready){renderPop();refreshPanel();renderLegend();renderChips()}}
+  if(D){renderFigs();renderQuick();renderSort();renderFilter();renderCards();{const dd=$('#dades');if(dd&&!dd._rd){nearVis(dd,()=>{dd._rd=1;renderData()})}else renderData()}renderPhone();renderPhone2();renderPhone3();initLandingPlan();renderSources();if(app.ready){renderPop();refreshPanel();renderLegend();renderChips()}}
 }
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.l;store.set('lang',lang);try{localStorage.setItem('rodem_lang',lang)}catch(e){}applyLang()}));
 
@@ -51,7 +51,7 @@ async function load(){
   const [d,g,s]=await Promise.all(['data.json','geo.topo.json','stats.json'].map(u=>fetch(u).then(r=>r.json())));
   D=d;G=g;S=s;COMF=topojson.feature(g,g.objects.com).features;MUNF=topojson.feature(g,g.objects.mun).features;
   MUN=S.mun.map((m,i)=>({i,n:m[0],c:m[1],p:m[2],pob:m[3],a:m[4],km:m[5],kmt:m[6],comp:m[7],trams:m[8],h:m[9],d:m[10],rk:m[11],rh:m[12],rh5:m[13],seg:m[14],car:m[15],cam:m[16],lit:m[17],pav:m[18],x:D.muns[i][2],y:D.muns[i][3],b:D.muns[i][4],nn:norm(m[0])}));
-  D.routes.forEach(r=>{r.lines=r.segs.map(s=>dec(s.p))});
+  D.routes.forEach(r=>{r.lines=r.segs.map(s=>dec(s.p));if(r.nm)Object.defineProperty(r,'name',{get:()=>r.nm[lang]})});
   applyLang();route();setTimeout(initReveal,50);
 }
 
@@ -86,7 +86,7 @@ function drawHero(){
     MUNF.forEach((f,i)=>groups[cls(MUN[i].km,br)].push(polyPath(f,P)));
     const muns=groups.map((g,k)=>`<path d="${g.join('')}" fill="var(${QV[k]})" stroke="var(--land)" stroke-width=".5"/>`).join('');
     const coms=`<path d="${COMF.map(f=>polyPath(f,P)).join('')}" fill="none" stroke="var(--line2)" stroke-width="1"/>`;
-    const rts=D.routes.filter(r=>r.id!=='transcat-costa').map((r,i)=>`<path class="draw" style="--len:3000;animation-delay:${.2*i}s" d="${pathOf(r.lines,P)}" stroke="${r.kind==='gran'?'var(--pink)':'var(--green)'}" stroke-width="${r.kind==='gran'?3:3.4}"/>`).join('');
+    const rts=BASE().filter(r=>r.id!=='transcat-costa').map((r,i)=>`<path class="draw" style="--len:3000;animation-delay:${.2*i}s" d="${pathOf(r.lines,P)}" stroke="${r.kind!=='verda'?'var(--pink)':'var(--green)'}" stroke-width="${r.kind==='gran'?3:3.4}"/>`).join('');
     const call=[['Barcelona',2.17,41.39],['Girona',2.82,41.98],['Lleida',0.62,41.62],['Tarragona',1.25,41.12]].map(([n,x,y])=>{const p=P(x,y);const m=MUN.find(z=>z.n===n);return`<g class="fade" transform="translate(${p[0].toFixed(0)},${p[1].toFixed(0)})"><circle r="5" fill="var(--ink)" stroke="var(--land)" stroke-width="2"/><g transform="translate(10,-14)"><rect width="${(n.length*7.6+64).toFixed(0)}" height="28" rx="14" fill="var(--panel)" stroke="var(--line)"/><text x="12" y="19" font-size="13" font-weight="600" fill="var(--ink)">${esc(n)} <tspan fill="var(--blue)" font-weight="700">${fmt(m?m.km:0)} km</tspan></text></g></g>`}).join('');
     box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img"><defs><filter id="sh" x="-5%" y="-5%" width="115%" height="115%"><feDropShadow dx="7" dy="8" stdDeviation="0" flood-color="#0f1d26" flood-opacity=".14"/></filter></defs><g filter="url(#sh)">${muns}</g>${coms}<g fill="none" stroke-linecap="round" stroke-linejoin="round">${rts}</g>${W>420?call:''}</svg>`;
   };
@@ -121,8 +121,25 @@ function bindSearch(inp,res,onpick){
 const pickGo=h=>{if(h.k==='st'||h.k==='ad'){plan.b={ll:h.ll,label:h.n};plan.res=null;location.hash=planHash();return}if(h.k==='pl'){geoFirst(h.q).then(x=>{plan.b=x?{ll:x.ll,label:x.lbl}:null;plan.res=null;location.hash=planHash()});return}location.hash=(h.k==='r'?'ruta-':h.k==='c'?'comarca-':'municipi-')+h.id};
 const heroGo=bindSearch($('#hq'),$('#hres'),pickGo);
 $('#hform').onsubmit=e=>{e.preventDefault();heroGo()};
-/* rutes */
-let rf='all';
+/* rutes: les grans i vies verdes (BASE) i les sortides des de Barcelona (kind bcn i tren) */
+const BASE=()=>D.routes.filter(r=>r.kind==='gran'||r.kind==='verda');
+let rf='all',so=store.get('sortides','bcn');
+const RDIRS={ca:'rutes/',es:'es/rutas/',en:'en/routes/'};
+function cardHtml(r){const x=r.kind==='tren'?`<p class="tl"><b>${esc(r.ln)}</b>${esc(t('so_from',{s:r.st}))}</p>`:'';
+  return`<div class="card" data-r="${esc(r.id)}"><div class="mini">${r.kind==='bcn'||r.kind==='tren'?zoomMap(r):miniMap(r)}<span class="pill">${esc(r.nm?t('lv_'+r.level):t('k_'+r.kind)+' · '+t('lv_'+r.level))}</span></div><div class="body">
+  <h3><a href="#ruta-${esc(r.id)}">${esc(r.name)}</a></h3>${r.nm?`<p class="ft">${esc(r.sub[lang])}</p>${x}${r.av?`<p class="av">${esc(t('so_av'))}</p>`:''}`:`<p class="ft">${esc(r.from)} → ${esc(r.to)}</p>`}<div class="spark">${spark(r)}</div>
+  <div class="facts"><span><b>${fmt(r.kmcat)} km</b>${esc(t(r.nm?'so_km':'p_kmcat'))}</span>${r.gain!=null?`<span><b>${fmt(r.gain)} m</b>${esc(t('gain'))}</span>`:''}<span><b>${fmtH(hoursFor(r.kmcat,r.gain))}</b>${esc(t('time'))}</span>${r.safe?`<span><b>${r.safe} %</b>${esc(t('so_safe'))}</span>`:''}</div><a class="cfx noframe" href="${RDIRS[lang]}${esc(r.id)}.html">${esc(t('c_more'))} →</a></div></div>`}
+function bindCards(box){box.querySelectorAll('.card').forEach(c=>{c.onclick=e=>{if(e.target.closest('a'))return;location.hash='ruta-'+c.dataset.r}})}
+/* mapa de la targeta enquadrat a la ruta, amb els municipis i els carrils principals de fons */
+function zoomMap(r,W=320,H=220){let b=[180,90,-180,-90];r.lines.flat().forEach(p=>{b=[Math.min(b[0],p[1]),Math.min(b[1],p[0]),Math.max(b[2],p[1]),Math.max(b[3],p[0])]});
+  const m=Math.max((b[2]-b[0])*.12,(b[3]-b[1])*.12,.012);b=[b[0]-m,b[1]-m,b[2]+m,b[3]+m];const P=proj(b,W,H,22),q=[b[0]-.25,b[1]-.2,b[2]+.25,b[3]+.2];
+  const mu=MUNF.filter((f,i)=>{const z=MUN[i].b;return z[0]<q[2]&&z[2]>q[0]&&z[1]<q[3]&&z[3]>q[1]}).map(f=>polyPath(f,P)).join('');const L0=r.lines[0],Z=r.lines[r.lines.length-1],a=P(L0[0][1],L0[0][0]),z=P(Z[Z.length-1][1],Z[Z.length-1][0]);const d=pathOf(r.lines,P);
+  return`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${mu}" fill="var(--land)" stroke="var(--line2)" stroke-width=".7"/><path d="${d}" fill="none" stroke="var(--land)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="var(--pink)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${a[0]}" cy="${a[1]}" r="6" fill="var(--green)" stroke="var(--land)" stroke-width="2.5"/><circle cx="${z[0]}" cy="${z[1]}" r="6" fill="var(--ink)" stroke="var(--land)" stroke-width="2.5"/></svg>`}
+function renderSort(){const box=$('#sorts');if(!box)return;
+  $('#sofilter').innerHTML=['bcn','tren'].map(k=>`<button data-s="${k}" aria-pressed="${so===k}">${k==='bcn'?'🚲':'🚆'} ${esc(t('so_'+k))}</button>`).join('');
+  $('#sofilter').querySelectorAll('button').forEach(b=>b.onclick=()=>{so=b.dataset.s;store.set('sortides',so);renderSort();box.scrollLeft=0});
+  box.innerHTML=D.routes.filter(r=>r.kind===so).map(cardHtml).join('');bindCards(box);
+  $('#sonote').innerHTML=so==='tren'?`<b>${esc(t('so_rules'))}</b> ${esc(t('so_rules_p'))} <a href="https://rodalies.gencat.cat/${lang==='en'?'en':lang}/alteracions_del_servei/" target="_blank" rel="noopener">${esc(t('so_status'))}</a> · <a class="noframe" href="${({ca:'sortides-bici-barcelona.html',es:'es/excursiones-bici-barcelona.html',en:'en/bike-rides-from-barcelona.html'})[lang]}">${esc(t('so_all'))}</a>`:`${esc(t('so_calc'))} <a class="noframe" href="${({ca:'sortides-bici-barcelona.html',es:'es/excursiones-bici-barcelona.html',en:'en/bike-rides-from-barcelona.html'})[lang]}">${esc(t('so_all'))}</a>`}
 const FILT={all:()=>true,fam:r=>r.kind==='verda'||r.level==='familia',tour:r=>r.kind==='gran',verda:r=>r.kind==='verda'};
 function renderFilter(){
   $('#rfilter').innerHTML=[['all','f_all'],['fam','f_fam'],['tour','f_tour'],['verda','f_verda']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${rf===k}">${esc(t(l))}</button>`).join('');
@@ -131,21 +148,18 @@ function renderFilter(){
 let CATPATH=null;
 function catPath(P){return COMF.map(f=>polyPath(f,P)).join('')}
 function miniMap(r,W=320,H=220){
-  const P=proj(CATB,W,H,14);const c=r.kind==='gran'?'var(--pink)':'var(--green)';
+  const P=proj(CATB,W,H,14);const c=r.kind!=='verda'?'var(--pink)':'var(--green)';
   let b=[180,90,-180,-90];r.lines.flat().forEach(p=>{b=[Math.min(b[0],p[1]),Math.min(b[1],p[0]),Math.max(b[2],p[1]),Math.max(b[3],p[0])]});
   return`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${catPath(P)}" fill="var(--land)" stroke="var(--line)" stroke-width=".6"/><path d="${pathOf(r.lines,P)}" fill="none" stroke="var(--land)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="${pathOf(r.lines,P)}" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
-function thumb(r){const W=56,H=56;let b=[180,90,-180,-90];r.lines.flat().forEach(p=>{b=[Math.min(b[0],p[1]),Math.min(b[1],p[0]),Math.max(b[2],p[1]),Math.max(b[3],p[0])]});const P=proj(b,W,H,7);return`<svg viewBox="0 0 ${W} ${H}"><path d="${pathOf(r.lines,P)}" fill="none" stroke="${r.kind==='gran'?'var(--pink)':'var(--green)'}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+function thumb(r){const W=56,H=56;let b=[180,90,-180,-90];r.lines.flat().forEach(p=>{b=[Math.min(b[0],p[1]),Math.min(b[1],p[0]),Math.max(b[2],p[1]),Math.max(b[3],p[0])]});const P=proj(b,W,H,7);return`<svg viewBox="0 0 ${W} ${H}"><path d="${pathOf(r.lines,P)}" fill="none" stroke="${r.kind!=='verda'?'var(--pink)':'var(--green)'}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
 function spark(r,W=280,H=34){if(r.prof.length<3)return'';const xs=r.prof.map(p=>p[0]),ys=r.prof.map(p=>p[1]);const x1=xs[xs.length-1],y0=Math.min(...ys),y1=Math.max(...ys)||1;const X=v=>v/x1*W,Y=v=>H-2-(v-y0)/(y1-y0||1)*(H-4);const d=r.prof.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}L${W},${H}L0,${H}Z" fill="color-mix(in srgb,var(--brown) 18%,transparent)"/><path d="${d}" fill="none" stroke="var(--brown)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`}
 const comName=c=>D.coms[c]?.n||c;
 const INFRAME=(()=>{try{return window.self!==window.top}catch(e){return true}})();if(INFRAME)document.documentElement.classList.add('inframe');
 const slugOf=s=>String(s).replace(/’/g,"'").toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function renderCards(){
-  const rs=D.routes.filter(FILT[rf]);
-  $('#cards').innerHTML=rs.map(r=>`<div class="card" role="button" tabindex="0" data-r="${esc(r.id)}"><div class="mini">${miniMap(r)}<span class="pill">${esc(t(r.kind==='gran'?'k_gran':'k_verda'))} · ${esc(t('lv_'+r.level))}</span></div><div class="body">
-  <h3>${esc(r.name)}</h3><p class="ft">${esc(r.from)} → ${esc(r.to)}</p><div class="spark">${spark(r)}</div>
-  <div class="facts"><span><b>${fmt(r.kmcat)} km</b>${esc(t('p_kmcat'))}</span>${r.gain!=null?`<span><b>${fmt(r.gain)} m</b>${esc(t('gain'))}</span>`:''}<span><b>${fmtH(hoursFor(r.kmcat,r.gain))}</b>${esc(t('time'))}</span></div><a class="cfx noframe" href="${({ca:'rutes/',es:'es/rutas/',en:'en/routes/'})[lang]}${esc(r.id)}.html">${esc(t('c_more'))} →</a></div></div>`).join('');
-  $('#cards').querySelectorAll('.card').forEach(c=>{c.onclick=e=>{if(e.target.closest('a'))return;location.hash='ruta-'+c.dataset.r};c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();location.hash='ruta-'+c.dataset.r}}});
+  const rs=BASE().filter(FILT[rf]);
+  $('#cards').innerHTML=rs.map(cardHtml).join('');bindCards($('#cards'));
   const dots=$('#dots');dots.innerHTML=rs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
   $('#cards').onscroll=()=>{const el=$('#cards');const i=Math.round(el.scrollLeft/(el.firstElementChild?.offsetWidth+14||1));dots.querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===i))};
 }
@@ -266,7 +280,7 @@ function renderPhone(){
   const box=$('#phone');if(!box)return;if(!LANES)nearVis(box,()=>lanesP().then(renderPhone).catch(()=>{}));
   const W=300,H=470,top=70;const r=D.routes.find(x=>x.id==='carrilet'),px=D.routes.find(x=>x.id==='pirinexus');const m=MUN.find(x=>x.n==='Girona');
   const b=step===0?[2.775,41.955,2.86,42.0]:step===1?[2.4,41.92,2.9,42.2]:[2.55,41.85,3.1,42.2];const P=proj(b,W,H,0);
-  const rt=step>0?[r,px].map(x=>`<path d="${pathOf(x.lines,P)}" fill="none" stroke="var(--land)" stroke-width="7" stroke-linecap="round"/><path d="${pathOf(x.lines,P)}" fill="none" stroke="${x.kind==='gran'?'var(--pink)':'var(--green)'}" stroke-width="${(step===1&&x.id==='carrilet')||(step===2&&x.id==='pirinexus')?4.5:2.5}" stroke-linecap="round" opacity="${(step===1&&x.id==='carrilet')||(step===2&&x.id==='pirinexus')?1:.45}"/>`).join(''):'';
+  const rt=step>0?[r,px].map(x=>`<path d="${pathOf(x.lines,P)}" fill="none" stroke="var(--land)" stroke-width="7" stroke-linecap="round"/><path d="${pathOf(x.lines,P)}" fill="none" stroke="${x.kind!=='verda'?'var(--pink)':'var(--green)'}" stroke-width="${(step===1&&x.id==='carrilet')||(step===2&&x.id==='pirinexus')?4.5:2.5}" stroke-linecap="round" opacity="${(step===1&&x.id==='carrilet')||(step===2&&x.id==='pirinexus')?1:.45}"/>`).join(''):'';
   const sheet=step===0?`<b>Girona</b><small>${esc(comName(m.c))} · ${fmt(m.pob)} ${esc(t('p_pob'))}</small><div class="kv3"><div><strong>${fmt1(m.km)}</strong>km</div><div><strong>${fmt(m.trams)}</strong>${esc(t('m_trams'))}</div><div><strong>${m.rk}º</strong>Cat.</div></div>`
    :step===1?`<b>${esc(r.name)}</b><small>${esc(r.from)} → ${esc(r.to)}</small><div class="kv3"><div><strong>${fmt(r.kmcat)}</strong>km</div><div><strong>${fmtH(hoursFor(r.kmcat,0))}</strong>${esc(t('time'))}</div><div><strong>${esc(t('lv_facil'))}</strong>&nbsp;</div></div>`
    :`<b>Pirinexus</b><small>${fmt(px.segs.length)} ${esc(t('p_stages').toLowerCase())} · GPX</small><div class="kv3"><div><strong>${fmt(px.kmcat)}</strong>km</div><div><strong>${fmt(px.gain)}</strong>m +</div><div><strong>${fmtH(hoursFor(px.kmcat,px.gain)).split(' · ')[1]||''}</strong>&nbsp;</div></div>`;
@@ -340,7 +354,7 @@ function initMap(){
   urbL.obres=mk(U.obres,{color:'#e98a00',weight:3,dashArray:'6 6'});urbL.ronda=mk(U.ronda,{color:green,weight:3,dashArray:'2 6'});
   // rutes
   D.routes.forEach(r=>{
-    const col=r.kind==='gran'?css('--pink'):css('--green');
+    const col=r.kind!=='verda'?css('--pink'):css('--green');
     const casing=r.lines.map(l=>L.polyline(l,{pane:'lines',color:land,weight:8,opacity:.95,interactive:false}));
     const main=r.lines.map((l,si)=>{const p=L.polyline(l,{pane:'lines',color:col,weight:4.2,lineCap:'round'});p.on('click',e=>{if(app.view.v==='plan')return;e.originalEvent._hit=true;L.DomEvent.stop(e);location.hash='ruta-'+r.id});p.bindTooltip(()=>`<b>${esc(r.name)}</b> · ${esc(r.segs[si].l)}`,{sticky:true,className:'tip'});return p});
     routeL[r.id]={g:L.layerGroup([...casing,...main]),main,casing,kind:r.kind};
@@ -391,7 +405,7 @@ function ensureOSM(){
 }
 let lastOW=null;function restyleOSM(){if(!osmLayer)return;const z=map.getZoom();const w=z<9?1.1:z<11?1.8:z<13?2.4:z<14?2.8:z<15?3.2:4.4;if(w===lastOW)return;lastOW=w;osmG.seg&&osmG.seg.setStyle({weight:w});osmG.carril&&osmG.carril.setStyle({weight:w*.9});osmG.cami&&osmG.cami.setStyle({weight:w*.9});osmG.comp&&osmG.comp.setStyle({weight:Math.max(1,w*.7)})}
 function applyLayers(){
-  D.routes.forEach(r=>{app.layers[r.kind]?routeL[r.id].g.addTo(map):routeL[r.id].g.remove()});
+  showRoutes();
   ['urba','obres','ronda'].forEach(k=>app.layers[k]?urbL[k].addTo(map):urbL[k].remove());
   if(app.layers.osm)ensureOSM();
   if(osmLayer)Object.entries(osmG).forEach(([c,g])=>{lt(c)?osmLayer.addLayer(g):osmLayer.removeLayer(g)});
@@ -438,8 +452,10 @@ function renderLegend(){
   $('#mlegend').innerHTML=!app.layers.dens?(lrows.length?`<b>${esc(t('lg_head'))}</b>${lrows.join('')}`:''):app.layers.dens?`<b>${esc(t(MET[metric].u))}</b><div class="row"><i style="background:var(--q0)"></i>${br.map((_,k)=>`<i style="background:var(${QV[k+1]})"></i>`).join('')}</div><div class="ends"><span>0</span><span>${fmt(br[0],2)}</span><span>${fmt(br[2],2)}</span><span>≥${fmt(br[4],2)}</span></div>`:'';
   $('#mlegend').hidden=!$('#mlegend').innerHTML;
 }
+/* les sortides des de Barcelona només es pinten quan n'obres una: totes alhora taparien el mapa */
+function showRoutes(){D.routes.forEach(r=>{const on=r.nm?app.view.v==='route'&&app.view.id===r.id:app.layers[r.kind];on?routeL[r.id].g.addTo(map):routeL[r.id].g.remove()})}
 function restyle(){
-  if(!map)return;const z=map.getZoom(),sel=app.view.v==='route'?app.view.id:null;
+  if(!map)return;showRoutes();const z=map.getZoom(),sel=app.view.v==='route'?app.view.id:null;
   Object.entries(routeL).forEach(([id,o])=>{const s=sel&&id!==sel;const w=(z>=12?6:z>=10?5:4.2)+(id===sel?2:0);
     o.main.forEach((p,si)=>{const st=id===sel&&stageSel!=null;p.setStyle({weight:st&&si===stageSel?w+2:w,opacity:s?.3:st&&si!==stageSel?.45:1})});
     o.casing.forEach(p=>p.setStyle({weight:w+4,opacity:s?.25:.95}));if(id===sel)o.main.forEach(p=>p.bringToFront())});
@@ -486,16 +502,18 @@ function showHome(){
   const sv=D.routes.filter(r=>saved.includes(r.id));const top=MUN.filter(m=>m.km>0).sort((a,b)=>b.km-a.km).slice(0,8);
   bindItems(panel(`<h2 class="hello">${esc(t('hello'))}</h2><p class="hint">${esc(t('p_intro'))}</p><button class="plcta" id="plcta"><span class="ic"><svg><use href="#i-route"/></svg></span><span><b>${esc(t('pl_cta'))}</b><small>${esc(t('pl_cta_s'))}</small></span><svg class="ar"><use href="#i-arrow"/></svg></button><a class="aboutlnk" href="#inici">${esc(t('about_lnk'))}<svg><use href="#i-arrow"/></svg></a>
   ${sv.length?`<div class="sech"><h3>${esc(t('p_saved'))}</h3></div><div class="rlist">${sv.map(itemHtml).join('')}</div>`:''}
-  <div class="sech"><h3>${esc(t('p_routes'))}</h3></div><div class="rlist">${D.routes.map(itemHtml).join('')}</div>
+  <div class="sech"><h3>${esc(t('so_t'))}</h3></div><div class="seg full sm" id="hso">${['bcn','tren'].map(k=>`<button data-s="${k}" aria-pressed="${so===k}">${k==='bcn'?'🚲':'🚆'} ${esc(t('so_'+k))}</button>`).join('')}</div><div class="rlist" id="hsol" style="margin-top:8px">${D.routes.filter(r=>r.kind===so).map(itemHtml).join('')}</div>
+  <div class="sech"><h3>${esc(t('p_routes'))}</h3></div><div class="rlist">${BASE().map(itemHtml).join('')}</div>
   <div class="sech"><h3>${esc(t('ct_prov'))}</h3></div><div class="chips">${['Barcelona','Girona','Tarragona','Lleida'].map(p=>`<button data-pv="${p}">${p} · ${fmt(S.prov[p].km)} km</button>`).join('')}</div>
   <div class="sech"><h3>${esc(t('p_top'))}</h3></div><div>${top.map(munRow).join('')}</div>`));
   $('#pbody').querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{location.hash='provincia-'+slugOf(b.dataset.pv)});
   $('#plcta').onclick=()=>{location.hash='planifica'};
+  $('#hso').querySelectorAll('button').forEach(b=>b.onclick=()=>{so=b.dataset.s;store.set('sortides',so);$('#hso').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const l=$('#hsol');l.innerHTML=D.routes.filter(r=>r.kind===so).map(itemHtml).join('');bindItems(l)});
 }
 function showRoute(id,move=true){
   const r=D.routes.find(x=>x.id===id);if(!r){showHome();return}
   if(app.view.id!==id)stageSel=null;app.view={v:'route',id};clearMun();
-  if(!app.layers[r.kind]){app.layers[r.kind]=true;applyLayers()}
+  if(!r.nm&&!app.layers[r.kind]){app.layers[r.kind]=true;applyLayers()}
   restyle();
   if(move){fit(L.latLngBounds(r.lines.flat()));sheet('mid')}
   if(startEnd)startEnd.remove();const f=r.lines[0][0],l=r.lines[r.lines.length-1].slice(-1)[0];
@@ -503,12 +521,13 @@ function showRoute(id,move=true){
   startEnd=L.layerGroup([pin(f,'A',css('--green')),pin(l,'B',css('--ink'))]).addTo(map);
   const isSaved=saved.includes(r.id);const h=hoursFor(r.kmcat,r.gain);
   const b=panel(`<div class="rhead"><div class="bar"><button class="back" id="pback"><svg><use href="#i-back"/></svg>${esc(t('back'))}</button><div class="acts"><button class="ibtn" id="psave" aria-pressed="${isSaved}" aria-label="${esc(t('p_save'))}"><svg><use href="#i-heart"/></svg></button><button class="ibtn" id="pshare" aria-label="${esc(t('p_share'))}"><svg><use href="#i-share"/></svg></button></div></div>
-  <div class="tagrow"><span class="tag ${r.kind==='gran'?'p':'g'}">${esc(t(r.kind==='gran'?'k_gran':'k_verda'))}</span><span class="tag">${esc(t('lv_'+r.level))}</span><span class="tag">${esc(t('sf_'+r.surface))}</span></div>
+  <div class="tagrow"><span class="tag ${r.kind!=='verda'?'p':'g'}">${esc(t('k_'+r.kind))}</span><span class="tag">${esc(t('lv_'+r.level))}</span><span class="tag">${esc(t('sf_'+r.surface))}</span></div>
   <h2 class="rname">${esc(r.name)}</h2><div class="fromto"><i style="background:var(--green)">A</i>${esc(r.from)}<span>→</span><i style="background:var(--ink)">B</i>${esc(r.to)}</div></div>
-  <div class="kv"><div><b>${fmt(r.kmcat)} km</b><span>${esc(t('p_kmcat'))}</span></div><div><b>${r.gain!=null?fmt(r.gain)+' m':'–'}</b><span>${esc(t('gain'))}</span></div>
+  ${r.nm?`${r.av?`<p class="av">${esc(r.av[lang])}</p>`:''}<p class="rtx">${esc(r.tx[lang])}</p>${r.ln?`<div class="trow"><span>🚆</span><span>${esc(t('so_go',{l:r.ln,s:r.st}))}</span></div>`:''}<div class="trow"><span>↩️</span><span>${esc(r.ret[lang])}</span></div>${r.safe?`<div class="trow"><span>🛡️</span><span>${esc(t('so_safe_l',{p:r.safe}))}</span></div>`:''}${r.ln?`<a class="tst" href="https://rodalies.gencat.cat/${lang==='en'?'en':lang}/alteracions_del_servei/" target="_blank" rel="noopener">${esc(t('so_status'))} ↗</a>`:''}`:''}
+  <div class="kv"><div><b>${fmt(r.kmcat)} km</b><span>${esc(t(r.nm?'so_km':'p_kmcat'))}</span></div><div><b id="rgain">${r.gain!=null?fmt(r.gain)+' m':'–'}</b><span>${esc(t('gain'))}</span></div>
   <div class="wide"><span><b id="ptime">${fmtH(h)}</b><span>${esc(t('time'))}</span></span><div class="seg sm" id="pace">${['pace_easy','pace_norm','pace_fast'].map((k,i)=>`<button data-p="${i}" aria-pressed="${pace===i}">${esc(t(k))}</button>`).join('')}</div></div></div>
-  ${r.prof.length>2?`<div class="sech" style="margin-top:14px"><h3>${esc(t('p_profile'))}</h3><span class="hint">${r.emax!=null?esc(t('alt'))+' '+fmt(r.emax)+' m':''}</span></div><div class="prof" id="prof"><svg></svg></div><div class="slegend"><span><i style="background:#7cc79a"></i>${esc(t('sl_0'))}</span><span><i style="background:#f2c14e"></i>${esc(t('sl_1'))}</span><span><i style="background:#ef8a3c"></i>${esc(t('sl_2'))}</span><span><i style="background:#d6453d"></i>${esc(t('sl_3'))}</span></div>`:`<p class="note">${esc(t('p_noprof'))}</p>`}
-  <div class="cta2"><button class="btn" id="dl"><svg><use href="#i-dl"/></svg>${esc(t('p_dl'))}</button><button class="btn ghost" id="pshare2"><svg><use href="#i-share"/></svg>${esc(t('p_share'))}</button></div>
+  ${r.prof.length>2?`<div class="sech" style="margin-top:14px"><h3>${esc(t('p_profile'))}</h3><span class="hint">${r.emax!=null?esc(t('alt'))+' '+fmt(r.emax)+' m':''}</span></div><div class="prof" id="prof"><svg></svg></div><div class="slegend"><span><i style="background:#7cc79a"></i>${esc(t('sl_0'))}</span><span><i style="background:#f2c14e"></i>${esc(t('sl_1'))}</span><span><i style="background:#ef8a3c"></i>${esc(t('sl_2'))}</span><span><i style="background:#d6453d"></i>${esc(t('sl_3'))}</span></div>`:`<p class="note" id="noprof">${esc(t('p_noprof'))}</p>`}
+  <button class="btn pink" id="rgo" style="width:100%;margin-top:14px"><svg><use href="#i-route"/></svg>${esc(t('rt_go'))}</button><div class="cta2"><button class="btn" id="dl"><svg><use href="#i-dl"/></svg>${esc(t('p_dl'))}</button><button class="btn ghost" id="pshare2"><svg><use href="#i-share"/></svg>${esc(t('p_share'))}</button></div>
   ${r.segs.length>1?`<div class="sech"><h3>${esc(t('p_stages'))}</h3><span class="hint">${r.segs.length}</span></div><div class="stages">${r.segs.map((s,i)=>`<button class="stage" data-st="${i}" aria-current="${stageSel===i}"><span class="no">${i+1}</span><span>${esc(s.l)}<small>${s.g!=null?'+'+fmt(s.g)+' m · ':''}${fmtH(hoursFor(s.km,s.g))}</small></span><span class="k">${fmt1(s.km)} km</span></button>`).join('')}</div>`:''}
   <div class="sech"><h3>${esc(t('p_coms'))}</h3></div><div class="chips">${r.coms.map(([c,k])=>`<button data-c="${esc(c)}">${esc(comName(c))} · ${fmt(k)} km</button>`).join('')}</div>
   <div class="sech"><h3>${esc(t('p_muns'))}</h3><span class="hint">${r.muns.length}</span></div><p class="hint">${esc(r.muns.join(', '))}</p>
@@ -517,12 +536,17 @@ function showRoute(id,move=true){
   $('#pback').onclick=()=>{location.hash='mapa'};bindItems(b);
   $('#pace').querySelectorAll('button').forEach(x=>x.onclick=()=>{pace=+x.dataset.p;store.set('pace',pace);showRoute(id,false);renderCards()});
   b.querySelectorAll('.stage').forEach(x=>x.onclick=()=>{const i=+x.dataset.st;stageSel=stageSel===i?null:i;restyle();b.querySelectorAll('.stage').forEach(y=>y.setAttribute('aria-current',+y.dataset.st===stageSel));if(stageSel!=null){fit(L.latLngBounds(r.lines[i]));drawProfile(r)}else drawProfile(r)});
-  $('#dl').onclick=()=>gpx(r);
+  $('#dl').onclick=()=>gpx(r);$('#rgo').onclick=()=>followRoute(r);
   const share=async()=>{const u=location.href.split('#')[0]+'#ruta-'+r.id;try{if(navigator.share&&window.self===window.top){await navigator.share({title:r.name,url:u});return}await navigator.clipboard.writeText(u);toast(t('p_copied'))}catch(e){toast(u)}};
   $('#pshare').onclick=share;$('#pshare2').onclick=share;
   $('#psave').onclick=()=>{saved=saved.includes(r.id)?saved.filter(x=>x!==r.id):[...saved,r.id];store.set('saved',saved);$('#psave').setAttribute('aria-pressed',saved.includes(r.id));toast(t(saved.includes(r.id)?'p_saved_t':'p_unsaved'))};
-  if(r.prof.length>2)drawProfile(r);
+  if(r.prof.length>2)drawProfile(r);else profFor(r).then(ok=>{if(ok&&app.view.v==='route'&&app.view.id===id)showRoute(id,false)}).catch(()=>{});
 }
+/* perfil d'altitud per a les rutes que no en porten: es calcula un cop i es desa al mòbil */
+async function profFor(r){if(r._pf||INFRAME)return false;r._pf=1;const k='prof_'+r.id,set=p=>{r.prof=p.prof;r.gain=p.gain;r.emax=p.emax;return true};
+  const c=store.get(k,null);if(c&&c.km===r.km)return set(c);
+  const pts=r.lines.flat(),cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+map.distance(pts[i-1],pts[i]));
+  const e=await elevFor({pts,cum,dist:cum[cum.length-1]});const p={km:r.km,gain:Math.round(e.up/10)*10,emax:Math.round(Math.max(...e.e)),prof:e.d.map((d,i)=>[+(d/1000).toFixed(2),Math.round(e.e[i])])};store.set(k,p);return set(p)}
 function drawProfile(r){
   const box=$('#prof');if(!box)return;const s=box.querySelector('svg');
   const pts=[];let acc=0;r.lines.forEach(l=>l.forEach((p,i)=>{if(i)acc+=map.distance(l[i-1],p)/1000;pts.push([acc,p])}));

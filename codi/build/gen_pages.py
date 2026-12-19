@@ -3,7 +3,11 @@
 import json, os, re, unicodedata, html, collections
 from urllib.parse import quote as _q
 D = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'web')
-S = json.load(open(f'{D}/stats.json')); DATA = json.load(open(f'{D}/data.json')); OSM = json.load(open(f'{D}/osm.json'))
+CUR = ['ca']
+class Ruta(dict):
+    """Ruta amb el nom en l'idioma de la pàgina que s'està generant (si en té)."""
+    def __getitem__(self, k): return self['nm'][CUR[0]] if k == 'name' and 'nm' in self else dict.__getitem__(self, k)
+S = json.load(open(f'{D}/stats.json')); DATA = json.load(open(f'{D}/data.json')); DATA['routes'] = [Ruta(r) for r in DATA['routes']]; OSM = json.load(open(f'{D}/osm.json'))
 # la data de les dades surt de stats.json; el sitemap només posa data nova a les pàgines que canvien
 AVUI = __import__('time').strftime('%Y-%m-%d'); CANVIADES = set(); ABANS = {}
 _y, _m, _d = S['date'].split('-'); DATA_TXT = f'{_d}/{_m}/{_y}'
@@ -17,7 +21,6 @@ PROVN = {'B': 'Barcelona', 'G': 'Girona', 'L': 'Lleida', 'T': 'Tarragona'}
 def slug(s):
     s = unicodedata.normalize('NFD', s.lower().replace('’', "'")).encode('ascii', 'ignore').decode()
     return re.sub(r'[^a-z0-9]+', '-', s).strip('-')
-CUR = ['ca']
 def n(x, d=0):
     s = f'{x:,.{d}f}'
     if CUR[0] == 'en':
@@ -47,7 +50,7 @@ CSS = """@font-face{font-family:'Instrument Sans';font-weight:400;font-display:s
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b151b);--sand:light-dark(#f6f3ec,#101e26);--sea:light-dark(#d4ecf3,#0d2632);--ink:light-dark(#0f1d26,#eaf2f4);--mute:light-dark(#566770,#9db1b8);--line:light-dark(#e6e2d6,#22363f);--pink:light-dark(#e3166f,#ff5c9f);--green:light-dark(#0f9358,#3ccf8e);--blue:light-dark(#2459e0,#6f9dff);--blue:light-dark(#2459e0,#6f9dff);--chip:light-dark(#f2f5f6,#182d37);--panel:light-dark(#fff,#10212a)}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Instrument Sans","IS Fallback",system-ui,sans-serif}a{color:inherit}
 header{display:flex;align-items:center;gap:16px;padding:14px max(5vw,16px);background:var(--sea)}header a.logo{font-weight:700;font-size:21px;text-decoration:none;display:flex;gap:9px;align-items:center}header .btn{margin-left:auto}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}.btn.pink{background:var(--pink);color:#fff}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}.btn.pink{background:var(--pink);color:light-dark(#fff,#0b151b)}
 main{max-width:980px;margin:0 auto;padding:36px max(5vw,16px) 60px}nav.bc{font-size:14px;color:var(--mute);margin-bottom:12px}nav.bc a{color:var(--mute)}
 h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}h2{font-size:24px;letter-spacing:-.02em;margin:38px 0 12px}
 .lead{font-size:19px;color:var(--mute);max-width:720px}.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:24px 0}.kv div{background:var(--chip);border-radius:16px;padding:14px}.kv b{display:block;font-size:28px;letter-spacing:-.03em;line-height:1.1}.kv span{font-size:13.5px;color:var(--mute)}
@@ -548,6 +551,7 @@ open(f'{D}/llms.txt', 'w').write(f"""# Rodem · Mapa bici Catalunya
 - [Carril bici a l'AMB]({SITE}/carril-bici-amb.html): els 36 municipis de l'Àrea Metropolitana de Barcelona
 - [Rànquing de municipis]({SITE}/ranquing-carril-bici.html): municipis amb més carril bici
 - [Rutes en bici i vies verdes]({SITE}/rutes/index.html)
+- [Sortides en bici des de Barcelona]({SITE}/sortides-bici-barcelona.html): rutes des de la ciutat i combinades amb tren, i normes per portar la bici al tren
 - [Normes per anar en bici a Catalunya i Barcelona]({SITE}/normes-bici-catalunya.html): casc, vorera, avançaments (reforma DGT d'octubre de 2026)
 - [Tots els municipis]({SITE}/municipis/index.html): fitxa de carril bici de cada municipi
 - [Anar a la feina en bici]({SITE}/anar-a-la-feina-en-bici.html): guia pràctica per anar a treballar en bici

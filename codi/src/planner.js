@@ -291,7 +291,7 @@ function renderPlan(){
    <ol class="plsteps">${R.steps.map((s,i)=>`<li data-i="${i}"><span class="tn g-${GRP[s.c]}">${TURN[i===0?'start':s.turn]}</span><span>${esc(stepText(s,i))}</span><span class="k">${fmtD(s.d)}</span></li>`).join('')}<li class="fin"><span class="tn">●</span><span>${esc(t('pl_arrive',{v:plan.b&&plan.b.label?' · '+plan.b.label:''}))}</span><span></span></li></ol>
    ${plan.b&&!plan.b.me?`<div class="plsave"><span>${esc(t('pl_saveas'))}</span>${['casa','feina'].map(k=>`<button class="chip" data-sv="${k}">${PLI[k]} ${esc(t('pl_'+k))}</button>`).join('')}</div>`:''}
    <p class="src">${esc(t('pl_src'))} <a href="https://www.openstreetmap.org/note/new#map=17/${R.pts[Math.floor(R.pts.length/2)][0].toFixed(5)}/${R.pts[Math.floor(R.pts.length/2)][1].toFixed(5)}" target="_blank" rel="noopener">${esc(t('pl_fix'))}</a></p>`;
-  $('#plgo')&&($('#plgo').onclick=startNav);
+  $('#plgo')&&($('#plgo').onclick=()=>startNav());
   $('#plback')&&($('#plback').onclick=()=>{$('#plsw')&&$('#plsw').click()});
   $('#lpnew')&&($('#lpnew').onclick=()=>{plan.loop.seed=(plan.loop.seed+1)%12;history.replaceState(null,'','#'+planHash());runPlan()});$('#lpx')&&($('#lpx').onclick=()=>{plan.loop=null;plan.res=null;clearPlan();drawPins();history.replaceState(null,'','#'+planHash());showPlan()});
   elevFor(R).then(()=>drawElev(R)).catch(()=>{});parkNear(R);wxFor(R);
@@ -407,9 +407,13 @@ function snapPair(G,a,b){const c=comps(G);const near=ll=>{const cs=Math.cos(ll[0
 const PLI={casa:'🏠',feina:'💼'};
 /* ===== Mode navegació: segueix la ruta amb el GPS ===== */
 const nav={on:false,wid:null,idx:0,off:0,follow:true,voice:store.get('voice',true),said:-1,me:null,acc:null,lock:null,ui:null};
-function startNav(){
-  const R=plan.res;if(!R||!navigator.geolocation)return;
-  nav.on=true;nav.idx=0;nav.off=0;nav.follow=true;nav.said=-1;nav.arr=false;
+/* seguir una ruta del catàleg: no té indicacions de carrer, però diu quant falta i avisa si te'n desvies */
+function followRoute(r){if(!navigator.geolocation){toast(t('loc_err'));return}
+  const pts=[],cum=[];r.lines.forEach(l=>l.forEach(p=>{const q=pts[pts.length-1];cum.push(q?cum[cum.length-1]+map.distance(q,p):0);pts.push(p)}));
+  startNav({pts,cum,dist:cum[cum.length-1],steps:[],name:r.name,to:r.to})}
+function startNav(rt){
+  nav.R=rt&&rt.pts?rt:null;nav.lockd=false;const R=nav.R||plan.res;if(!R||!navigator.geolocation)return;
+  nav.on=true;nav.idx=0;nav.off=0;nav.follow=true;nav.said=-1;nav.arr=false;nav.was=false;
   document.body.classList.add('navon');sheet('peek');
   if(!nav.ui){nav.ui=document.createElement('div');nav.ui.className='navui';nav.ui.innerHTML=`<div class="navtop" role="status" aria-live="polite"><span class="na" id="nva">↑</span><span class="nt"><b id="nvd"></b><span id="nvt"></span><small id="nvn" style="display:none"></small></span><button class="nvv" id="nvv" aria-label="Veu"></button></div>
     <div class="navbot"><span class="nr" id="nvr"></span><button class="btn ghost sm" id="nvc">${esc(t('nav_center'))}</button><button class="btn sm" id="nvs">${esc(t('nav_stop'))}</button></div>`;$('#app').appendChild(nav.ui);
@@ -422,22 +426,27 @@ function startNav(){
   nav.wid=navigator.geolocation.watchPosition(onNavPos,e=>{if(e&&e.code===1){toast(t('loc_err'));stopNav()}},{enableHighAccuracy:true,maximumAge:3000});
   map.setView(R.pts[0],17);
 }
-function stopNav(){nav.on=false;if(nav.wid!=null)navigator.geolocation.clearWatch(nav.wid);nav.wid=null;try{nav.lock&&nav.lock.release()}catch(e){}nav.lock=null;
+function stopNav(){nav.on=false;nav.R=null;if(nav.wid!=null)navigator.geolocation.clearWatch(nav.wid);nav.wid=null;try{nav.lock&&nav.lock.release()}catch(e){}nav.lock=null;
   nav.ui&&(nav.ui.style.display='none');document.body.classList.remove('navon');nav.me&&nav.me.remove();nav.acc&&nav.acc.remove();nav.me=nav.acc=null;try{speechSynthesis.cancel()}catch(e){}sheet('mid')}
 function voiceBtn(){const b=$('#nvv');if(!b)return;b.textContent=nav.voice?'🔊':'🔇';b.setAttribute('aria-pressed',nav.voice)}
 function navText(d,txt,arrow){$('#nvd').textContent=d;$('#nvt').textContent=txt;$('#nva').textContent=arrow}
 function say(s){if(!nav.voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang=lang==='ca'?'ca-ES':lang==='es'?'es-ES':'en-GB';speechSynthesis.speak(u)}catch(e){}}
 function onNavPos(pos){
-  if(!nav.on)return;const R=plan.res;if(!R)return;const ll=[pos.coords.latitude,pos.coords.longitude],acc=pos.coords.accuracy||20;
+  if(!nav.on)return;const R=nav.R||plan.res;if(!R)return;const ll=[pos.coords.latitude,pos.coords.longitude],acc=pos.coords.accuracy||20;
   if(!nav.me){nav.acc=L.circle(ll,{radius:acc,pane:'top',color:css('--blue'),weight:0,fillOpacity:.15,interactive:false}).addTo(map);nav.me=L.marker(ll,{pane:'top',interactive:false,icon:L.divIcon({className:'',html:'<div class="medot"></div>',iconSize:[22,22],iconAnchor:[11,11]})}).addTo(map)}
   else{nav.me.setLatLng(ll);nav.acc.setLatLng(ll).setRadius(acc)}
   if(nav.follow)map.panTo(ll,{animate:true});
   /* projecció sobre la ruta */
   const P=R.pts,cs=Math.cos(ll[0]*Math.PI/180),M=111320;let best=[Infinity,0,0];
-  const i0=Math.max(0,nav.idx-40),i1=Math.min(P.length-1,nav.idx+400);
+  const all=nav.R&&!nav.lockd;const i0=all?0:Math.max(0,nav.idx-40),i1=all?P.length-1:Math.min(P.length-1,nav.idx+400);
   for(let i=i0;i<i1;i++){const ax=(P[i][1]-ll[1])*cs*M,ay=(P[i][0]-ll[0])*M,bx=(P[i+1][1]-ll[1])*cs*M,by=(P[i+1][0]-ll[0])*M;
     const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1e-9;let k=-(ax*dx+ay*dy)/l2;k=Math.max(0,Math.min(1,k));const px=ax+k*dx,py=ay+k*dy;const d=Math.hypot(px,py);if(d<best[0])best=[d,i,k]}
   const off=best[0]>Math.max(45,acc*1.2);
+  if(nav.R){
+    if(off){nav.off++;if(nav.off>3)nav.lockd=false;navText(fmtD(best[0]),t(nav.was?'nav_off':'nav_tostart'),'↔');$('#nvr').textContent='';if(nav.was&&nav.off===3)say(t('nav_off'));return}
+    nav.off=0;nav.lockd=nav.was=true;nav.idx=best[1];const al=R.cum[best[1]]+best[2]*(R.cum[best[1]+1]-R.cum[best[1]]),lf=R.dist-al;$('#nvr').textContent=fmtMin(lf/1000/15)+' · '+fmtD(lf);
+    if(lf<40&&al>R.dist*.5){if(!nav.arr){nav.arr=true;navText(t('nav_arrived'),R.to,'●');say(t('nav_arrived'))}return}
+    navText(fmtD(lf),t('nav_line',{v:R.to}),'↑');return}
   if(off){if(++nav.off>=3&&!plan.busy){nav.off=0;toast(t('nav_reroute'));say(t('nav_reroute'));plan.a={ll,label:t('pl_mypos')};nav.idx=0;runPlan().then(()=>{if(nav.on&&plan.res)nav.said=-1})}return}
   nav.off=0;nav.idx=best[1];const along=R.cum[best[1]]+best[2]*(R.cum[best[1]+1]-R.cum[best[1]]);
   const left=R.dist-along;

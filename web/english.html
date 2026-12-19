@@ -660,6 +660,17 @@ html.boot-app body{overflow:hidden}html.boot-app body::after{content:'';position
 
 .comlinks{margin:18px 0 0;font-size:14.5px;line-height:1.9;color:var(--mute)}.comlinks a{color:var(--mute);text-decoration:none;white-space:nowrap}.comlinks a:hover{color:var(--ink);text-decoration:underline}
 .guides{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:22px}.guides a{display:block;padding:16px 18px;border-radius:18px;background:var(--chip,#f2f5f6);text-decoration:none;color:inherit;transition:transform .15s}.guides a:hover{transform:translateY(-2px)}.guides b{display:block;font-size:16.5px}.guides span{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+
+/* ===== sortides des de Barcelona ===== */
+.card .tl{display:flex;align-items:center;gap:8px;font-size:14px;margin:2px 0 0}.card .tl b{background:var(--ink);color:var(--bg);border-radius:7px;padding:2px 8px;font-size:12.5px;white-space:nowrap}
+.av{margin:8px 0 0;padding:9px 12px;border-radius:12px;background:light-dark(#fff1d6,#3a2c10);color:var(--ink);font-size:14px;line-height:1.4}.card .av{padding:5px 10px;font-size:13px;font-weight:600}
+.sonote{margin:18px 0 0;font-size:14.5px;color:var(--mute);max-width:820px}.sonote b{color:var(--ink)}.sonote a,.tst{color:var(--blue);font-weight:600}
+.rtx{margin:12px 0 10px;font-size:15.5px;line-height:1.5}.trow{display:grid;grid-template-columns:24px minmax(0,1fr);gap:8px;font-size:14.5px;padding:4px 0}.tst{display:inline-block;font-size:14px;margin:6px 0 12px}
+#sortides+#rutes{padding-top:0}
+.card .spark:empty{display:none}
+.nav nav a{white-space:nowrap}@media(max-width:1380px){.nav nav a[href='#com']{display:none}}
+body.navon #coach{display:none}
+.card h3 a{color:inherit;text-decoration:none}.btn.pink{color:light-dark(#fff,#0b151b)}
 </style>
 <script>window.RODEM_LANG="en"</script></head>
 <body>
@@ -689,7 +700,7 @@ html.boot-app body{overflow:hidden}html.boot-app body::after{content:'';position
 
 <header class="nav" id="nav">
   <a class="logo" href="#" aria-label="Rodem"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="currentColor"/><path d="M8 22.5c4.5-1 5.5-10 10-10s4.5 6.5 9 4.5" fill="none" stroke="#ff4f9a" stroke-width="3.4" stroke-linecap="round"/><circle cx="8" cy="22.5" r="2.2" fill="#fff"/></svg><span class="lw">Rodem<small data-i="tagline">Catalonia bike map</small></span></a>
-  <nav aria-label="Sections"><a href="#planifica" data-i="nav_plan">Plan a route</a><a href="#rutes" data-i="nav_routes">Routes</a><a href="#dades" data-i="nav_data">Towns</a><a href="#com" data-i="nav_how">How it works</a><a href="#preguntes" data-i="nav_faq">FAQ</a></nav>
+  <nav aria-label="Sections"><a href="#planifica" data-i="nav_plan">Plan a route</a><a href="#sortides" data-i="nav_so">Rides</a><a href="#rutes" data-i="nav_routes">Routes</a><a href="#dades" data-i="nav_data">Towns</a><a href="#com" data-i="nav_how">How it works</a><a href="#preguntes" data-i="nav_faq">FAQ</a></nav>
   <div class="lang" role="group" aria-label="Language"><button data-l="ca" aria-pressed="true">CA</button><button data-l="es" aria-pressed="false">ES</button><button data-l="en" aria-pressed="false">EN</button></div>
   <button class="btn ghost navinst" data-install aria-label="Install the app"><svg><use href="#i-dl"/></svg><span data-i="inst_short">Install app</span></button>
   <a class="btn" href="#mapa" data-i="cta_map">Open the map</a>
@@ -697,7 +708,7 @@ html.boot-app body{overflow:hidden}html.boot-app body::after{content:'';position
 </header>
 <div class="drawer" id="drawer"><div>
   <button class="ibtn" id="drawerX" aria-label="Close" style="align-self:flex-end"><svg><use href="#i-x"/></svg></button>
-  <a href="#planifica" data-i="nav_plan">Plan a route</a><a href="#rutes" data-i="nav_routes">Routes</a><a href="#dades" data-i="nav_data">Towns</a><a href="#com" data-i="nav_how">How it works</a><a href="#preguntes" data-i="nav_faq">FAQ</a>
+  <a href="#planifica" data-i="nav_plan">Plan a route</a><a href="#sortides" data-i="nav_so">Rides</a><a href="#rutes" data-i="nav_routes">Routes</a><a href="#dades" data-i="nav_data">Towns</a><a href="#com" data-i="nav_how">How it works</a><a href="#preguntes" data-i="nav_faq">FAQ</a>
   <a class="btn pink" href="#mapa" data-i="cta_map">Open the map</a>
 </div></div>
 
@@ -741,6 +752,17 @@ html.boot-app body{overflow:hidden}html.boot-app body::after{content:'';position
       </ul>
     </div>
     <div class="phone" aria-hidden="true"><div class="notch"></div><div class="scr" id="phone3"></div></div>
+  </div>
+</section>
+
+<section class="band" id="sortides" aria-labelledby="h-sort">
+  <div class="wrap">
+    <div class="head">
+      <div><h2 id="h-sort" data-i="so_t">Rides from Barcelona</h2><p class="sub2" data-i="so_p">Ride straight from home, or let the train do the hard part and cycle back.</p></div>
+      <div class="seg" id="sofilter" role="group" aria-label="Filter"></div>
+    </div>
+    <div class="cards" id="sorts"></div>
+    <p class="sonote" id="sonote"></p>
   </div>
 </section>
 
@@ -894,7 +916,7 @@ html.boot-app body{overflow:hidden}html.boot-app body::after{content:'';position
 <footer class="band">
   <div class="wrap">
     <div><a class="logo" href="#"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16"/><path d="M8 22.5c4.5-1 5.5-10 10-10s4.5 6.5 9 4.5" fill="none" stroke="#ff4f9a" stroke-width="3.4" stroke-linecap="round"/></svg>Rodem</a><p style="margin-top:12px;max-width:320px" data-i="foot_p">The cycling map of Catalonia. Made in Barcelona, for the whole country.</p><p class="flangs"><a href="index.html" hreflang="ca">Català</a> · <a href="castellano.html" hreflang="es">Castellano</a> · <a href="english.html" hreflang="en">English</a></p></div>
-    <div><b data-i="foot_nav">Explore</b><ul><li><a href="#mapa" data-i="cta_map">Open the map</a></li><li><a href="#planifica" data-i="nav_plan">Plan a route</a></li><li><a class="noframe" href="en/bike-route-planner-barcelona.html" data-href-ca="planificador-rutes-bici.html" data-href-es="es/planificador-rutas-bici.html" data-href-en="en/bike-route-planner-barcelona.html" data-i="ft_plan">Route planner</a></li><li><a class="noframe" href="en/bike-lanes-barcelona-metropolitan-area.html" data-href-ca="carril-bici-amb.html" data-href-es="es/carril-bici-amb.html" data-href-en="en/bike-lanes-barcelona-metropolitan-area.html" data-i="ft_amb">Bike lanes in Barcelona metro area</a></li><li><a class="noframe" href="en/routes/index.html" data-href-ca="rutes/index.html" data-href-es="es/rutas/index.html" data-href-en="en/routes/index.html" data-i="ft_routes">All routes</a></li><li><a class="noframe" href="en/bike-lane-ranking.html" data-href-ca="ranquing-carril-bici.html" data-href-es="es/ranking-carril-bici.html" data-href-en="en/bike-lane-ranking.html" data-i="ft_rank">Town ranking</a></li><li><a class="noframe" href="en/cycling-rules-catalonia.html" data-href-ca="normes-bici-catalunya.html" data-href-es="es/normas-bici-cataluna.html" data-href-en="en/cycling-rules-catalonia.html" data-i="ft_rules">Cycling rules</a></li><li><a class="noframe" href="en/streets/index.html" data-href-ca="carrers/index.html" data-href-es="es/calles/index.html" data-href-en="en/streets/index.html" data-i="ft_streets">Streets with bike lanes</a></li><li><a class="noframe" href="en/cycling-to-work-barcelona.html" data-href-ca="anar-a-la-feina-en-bici.html" data-href-es="es/ir-al-trabajo-en-bici.html" data-href-en="en/cycling-to-work-barcelona.html" data-i="ft_work">Cycling to work</a></li><li><a class="noframe" href="en/province/barcelona.html" data-href-ca="provincia/barcelona.html" data-href-es="es/provincia/barcelona.html" data-href-en="en/province/barcelona.html">Barcelona</a> · <a class="noframe" href="en/province/girona.html" data-href-ca="provincia/girona.html" data-href-es="es/provincia/girona.html" data-href-en="en/province/girona.html">Girona</a> · <a class="noframe" href="en/province/lleida.html" data-href-ca="provincia/lleida.html" data-href-es="es/provincia/lleida.html" data-href-en="en/province/lleida.html">Lleida</a> · <a class="noframe" href="en/province/tarragona.html" data-href-ca="provincia/tarragona.html" data-href-es="es/provincia/tarragona.html" data-href-en="en/province/tarragona.html">Tarragona</a></li><li><a href="#rutes" data-i="nav_routes">Routes</a></li><li><a href="#dades" data-i="nav_data">Towns</a></li><li><a href="municipis/index.html" data-i="foot_all">Page for every town</a></li><li><a href="#preguntes" data-i="nav_faq">FAQ</a></li></ul></div>
+    <div><b data-i="foot_nav">Explore</b><ul><li><a href="#mapa" data-i="cta_map">Open the map</a></li><li><a href="#planifica" data-i="nav_plan">Plan a route</a></li><li><a class="noframe" href="en/bike-route-planner-barcelona.html" data-href-ca="planificador-rutes-bici.html" data-href-es="es/planificador-rutas-bici.html" data-href-en="en/bike-route-planner-barcelona.html" data-i="ft_plan">Route planner</a></li><li><a class="noframe" href="en/bike-lanes-barcelona-metropolitan-area.html" data-href-ca="carril-bici-amb.html" data-href-es="es/carril-bici-amb.html" data-href-en="en/bike-lanes-barcelona-metropolitan-area.html" data-i="ft_amb">Bike lanes in Barcelona metro area</a></li><li><a class="noframe" href="en/routes/index.html" data-href-ca="rutes/index.html" data-href-es="es/rutas/index.html" data-href-en="en/routes/index.html" data-i="ft_routes">All routes</a></li><li><a class="noframe" href="en/bike-lane-ranking.html" data-href-ca="ranquing-carril-bici.html" data-href-es="es/ranking-carril-bici.html" data-href-en="en/bike-lane-ranking.html" data-i="ft_rank">Town ranking</a></li><li><a class="noframe" href="en/cycling-rules-catalonia.html" data-href-ca="normes-bici-catalunya.html" data-href-es="es/normas-bici-cataluna.html" data-href-en="en/cycling-rules-catalonia.html" data-i="ft_rules">Cycling rules</a></li><li><a class="noframe" href="en/streets/index.html" data-href-ca="carrers/index.html" data-href-es="es/calles/index.html" data-href-en="en/streets/index.html" data-i="ft_streets">Streets with bike lanes</a></li><li><a class="noframe" href="en/cycling-to-work-barcelona.html" data-href-ca="anar-a-la-feina-en-bici.html" data-href-es="es/ir-al-trabajo-en-bici.html" data-href-en="en/cycling-to-work-barcelona.html" data-i="ft_work">Cycling to work</a></li><li><a class="noframe" href="en/province/barcelona.html" data-href-ca="provincia/barcelona.html" data-href-es="es/provincia/barcelona.html" data-href-en="en/province/barcelona.html">Barcelona</a> · <a class="noframe" href="en/province/girona.html" data-href-ca="provincia/girona.html" data-href-es="es/provincia/girona.html" data-href-en="en/province/girona.html">Girona</a> · <a class="noframe" href="en/province/lleida.html" data-href-ca="provincia/lleida.html" data-href-es="es/provincia/lleida.html" data-href-en="en/province/lleida.html">Lleida</a> · <a class="noframe" href="en/province/tarragona.html" data-href-ca="provincia/tarragona.html" data-href-es="es/provincia/tarragona.html" data-href-en="en/province/tarragona.html">Tarragona</a></li><li><a href="#sortides" data-i="nav_so">Rides</a><a href="#rutes" data-i="nav_routes">Routes</a></li><li><a href="#dades" data-i="nav_data">Towns</a></li><li><a href="municipis/index.html" data-i="foot_all">Page for every town</a></li><li><a href="#preguntes" data-i="nav_faq">FAQ</a></li></ul></div>
     <div><b data-i="foot_src">Data sources</b><ul id="srclist"></ul></div>
     <small>© 2026 Rodem · Dades © col·laboradors d'OpenStreetMap (ODbL)</small>
   </div>
@@ -926,7 +948,7 @@ html.boot-app body{overflow:hidden}html.boot-app body::after{content:'';position
   <div class="toast" id="toast" role="status"></div>
 </div>
 
-<script src="app.8eb27b7d.js" defer></script>
+<script src="app.36ed8926.js" defer></script>
 <div class="instsheet" id="instsheet" hidden><div class="isc"><button class="ibtn sm isx" aria-label="Close"><svg><use href="#i-x"/></svg></button><div class="isi">📲</div><h3 data-i="is_t">Install Rodem on your phone</h3><div id="isbody"></div></div></div>
 <div class="instbar" id="instbar" hidden><span class="ib">📲</span><span><b data-i="ib_t">Rodem on your phone</b><small data-i="ib_s">Install the app: map and routes offline</small></span><button class="btn pink sm" data-install data-i="ib_go">Install</button><button class="ibtn sm ibx" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
 </body>

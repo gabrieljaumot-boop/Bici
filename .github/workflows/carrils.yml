@@ -33,7 +33,8 @@ jobs:
         id: dades
         run: |
           python3 web/eines/actualitza.py
-          if git diff --quiet -- web/osm.json web/stats.json; then echo "canvis=false" >> "$GITHUB_OUTPUT"; echo "Sense dades noves." >> "$GITHUB_STEP_SUMMARY"
+          python3 web/eines/elevacio.py   # només les rutes que encara no tenen perfil
+          if git diff --quiet -- web/osm.json web/stats.json web/data.json; then echo "canvis=false" >> "$GITHUB_OUTPUT"; echo "Sense dades noves." >> "$GITHUB_STEP_SUMMARY"
           else echo "canvis=true" >> "$GITHUB_OUTPUT"; echo "Hi ha dades noves: es regenera el web." >> "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/setup-node@v4
         if: steps.dades.outputs.canvis == 'true'
