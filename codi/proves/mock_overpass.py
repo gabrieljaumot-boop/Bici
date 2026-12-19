@@ -1,6 +1,6 @@
 import json,random,math
 random.seed(7)
-o=json.load(open('/home/claude/site/dist/bcn_carrers.json'));L=json.load(open('/home/claude/site/dist/osm.json'))
+o=json.load(open('web/bcn_carrers.json'));L=json.load(open('web/osm.json'))
 def dec(e):
     x=y=0;out=[]
     for i in range(0,len(e),2): x+=e[i];y+=e[i+1];out.append((y/1e5,x/1e5))

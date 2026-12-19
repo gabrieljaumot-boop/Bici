@@ -1,0 +1,14 @@
+{
+  "name": "rodem-build",
+  "private": true,
+  "description": "Eines per generar web/ (vegeu el README)",
+  "scripts": {
+    "build": "python3 build/build_html.py",
+    "pagines": "python3 build/gen_pages.py"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "leaflet": "1.9.4",
+    "topojson-client": "3.1.0"
+  }
+}

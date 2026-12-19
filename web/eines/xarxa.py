@@ -13,7 +13,8 @@ d'Overpass sobre la marxa (només cal connexió la primera vegada).
     python3 xarxa.py --bbox 41.35,2.05,41.45,2.25   # s,w,n,e
 
 Només fa servir la biblioteca estàndard de Python 3. Respecta els límits
-d'Overpass: una petició cada pocs segons. L'AMB tarda uns 10-20 minuts.
+d'Overpass: una petició cada pocs segons. L'AMB pot tardar unes 3 hores
+si el servei va carregat.
 """
 import json, math, os, sys, time, urllib.request, urllib.parse, argparse
 import socket
@@ -145,6 +146,7 @@ def main():
     ap.add_argument('--zona', default='amb', help="una o més zones separades per comes, o 'totes'")
     ap.add_argument('--bbox'); ap.add_argument('--out', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'xarxa'))
     ap.add_argument('--refresh', action='store_true', help='torna a descarregar també les teules que ja existeixen')
+    ap.add_argument('--minuts', type=float, default=0, help='atura’t ordenadament passats aquests minuts (surt amb codi 4)')
     ap.add_argument('--max', type=int, default=0, help="màxim de teules en aquesta execució (surt amb codi 3 si en queden)")
     a = ap.parse_args()
     boxes = [tuple(map(float, a.bbox.split(',')))] if a.bbox else [ZONES[z] for z in (ZONES if a.zona == 'totes' else a.zona.split(','))]
@@ -153,7 +155,9 @@ def main():
     idx = json.load(open(ip)) if os.path.exists(ip) else {'v': 1, 'tile': TILE, 'tiles': []}
     have = set(idx['tiles'])
     done_now = set(idx.get('fresh', [])) if a.refresh else set()
-    skip = set(idx.get('empty', [])) | set(idx.get('failed', []))
+    # en refrescar, les teules buides també es tornen a mirar (hi pot haver carrers nous)
+    skip = set(idx.get('failed', [])) | (set() if a.refresh else set(idx.get('empty', [])))
+    t0 = time.time()
     todo = []
     for s, w, n, e in boxes:
         for ty in range(math.floor(s / TILE), math.floor(n / TILE) + 1):
@@ -164,6 +168,8 @@ def main():
     if a.max: todo = todo[:a.max]
     fails = 0
     for k, (ty, tx) in enumerate(todo, 1):
+        if a.minuts and time.time() - t0 > a.minuts * 60:
+            print(f'Temps esgotat: en queden {len(todo) - k + 1} per a la propera vegada.'); sys.exit(4)
         b = [round(ty * TILE, 5), round(tx * TILE, 5), round((ty + 1) * TILE, 5), round((tx + 1) * TILE, 5)]
         key = f'{ty}_{tx}'
         try:
@@ -173,11 +179,18 @@ def main():
             fails += 1; print(f'  {key}: error ({ex}), la saltem', flush=True)
             idx['failed'] = sorted(set(idx.get('failed', [])) | {key}); json.dump(idx, open(ip, 'w')); continue
         out = convert(osm, b)
+        fp = os.path.join(a.out, key + '.json')
+        abans = len(json.load(open(fp))['w']) if os.path.exists(fp) else 0
+        if abans > 20 and len(out['w']) < abans * .6:   # resposta incompleta d'Overpass: val més la teula antiga
+            fails += 1; print(f'  {key}: resposta sospitosa ({abans} -> {len(out["w"])} vies), conservem l’antiga', flush=True)
+            idx['failed'] = sorted(set(idx.get('failed', [])) | {key}); json.dump(idx, open(ip, 'w')); continue
         if not out['w']:
             print(f'  [{k}/{len(todo)}] {key}: buida', flush=True)
-            idx['empty'] = sorted(set(idx.get('empty', [])) | {key}); json.dump(idx, open(ip, 'w')); continue
-        json.dump(out, open(os.path.join(a.out, key + '.json'), 'w'), separators=(',', ':'), ensure_ascii=False)
-        have.add(key)
+            idx['empty'] = sorted(set(idx.get('empty', [])) | {key})
+            if a.refresh: done_now.add(key); idx['fresh'] = sorted(done_now)
+            json.dump(idx, open(ip, 'w')); continue
+        json.dump(out, open(fp, 'w'), separators=(',', ':'), ensure_ascii=False)
+        have.add(key); idx['empty'] = sorted(set(idx.get('empty', [])) - {key})
         if a.refresh: done_now.add(key); idx['fresh'] = sorted(done_now)
         print(f'  [{k}/{len(todo)}] {key}: {len(out["w"])} vies', flush=True)
         idx['tiles'] = sorted(have); idx['date'] = time.strftime('%Y-%m-%d')

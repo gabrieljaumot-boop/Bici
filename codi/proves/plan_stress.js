@@ -1,5 +1,5 @@
 const fs=require('fs');
-global.addEventListener=()=>{};const src=fs.readFileSync('/home/claude/site/src/planner.js','utf8');
+global.addEventListener=()=>{};const src=fs.readFileSync('codi/src/planner.js','utf8');
 const P=new Function('store','lang',src+';return{xConvert,buildGraph,astar,describe,snapPair,tilesFor}')({get:(k,d)=>d},'ca');
 const osm=JSON.parse(fs.readFileSync('/tmp/mock_bcn.json'));
 // split into 0.04 tiles like the real app (each tile = ways intersecting bbox), to test tile seams

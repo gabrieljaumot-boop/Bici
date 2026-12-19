@@ -26,8 +26,12 @@ const cls=(v,br)=>{if(!v)return 0;let c=1;for(const b of br)if(v>=b)c++;return M
 const QV=['--q0','--q1','--q2','--q3','--q4','--q5'];
 
 /* ---------- textos ---------- */
+const fmtD8=s=>new Date(s+'T12:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'});
+const fmtMY=s=>new Date(s+'T12:00:00').toLocaleDateString(LOC(),{month:'long',year:'numeric'});
+const D8_TRACES='/*OSM_DATE*/';   // l'omple build_html.py amb la data d'osm.json
 function applyLang(){
   document.documentElement.lang=lang;
+  document.querySelectorAll('[aria-label]').forEach(e=>{const k=e._al||(AR_CA(e.getAttribute('aria-label')));if(!k)return;e._al=k;e.setAttribute('aria-label',lang==='ca'?k:AR[k][lang==='es'?0:1])});
   document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
   $('#hq').placeholder=t('ph_hero');document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=t(e.dataset.ip));document.querySelectorAll('[data-href-'+lang+']').forEach(e=>e.setAttribute('href',e.getAttribute('data-href-'+lang)));$('#q').placeholder=t('ph_app');$('#exq').placeholder=t('ex_ph');
@@ -155,7 +159,7 @@ function renderData(){
   $('#level').innerHTML=[['mun','lv_mun'],['com','lv_com']].map(([k,l])=>`<button data-l="${k}" aria-pressed="${level===k}">${esc(t(l))}</button>`).join('');
   $('#level').querySelectorAll('button').forEach(b=>b.onclick=()=>{level=b.dataset.l;renderData()});
   lazyChoro();renderProvs();renderInsights();renderBands();renderExplorer();renderComTbl();
-  $('#srcline').innerHTML=esc(t('src_line'))+' <a href="https://carrilbici.opendata.cat/metodologia">carrilbici.opendata.cat</a>';
+  $('#srcline').innerHTML=esc(t('src_line',{d:fmtD8(S.date),m:fmtMY(D8_TRACES)}))+' <a href="https://carrilbici.opendata.cat/metodologia">carrilbici.opendata.cat</a>';
   $('#munlist').innerHTML=MUN.map(m=>`<option value="${esc(m.n)}">`).join('');
 }
 function comMetric(c){const a=S.com[c];return metric==='km'?a.km:metric==='h'?a.h:a.d}
@@ -272,7 +276,7 @@ stepT=setInterval(()=>{if(document.hidden||!D)return;step=(step+1)%3;renderSteps
 document.querySelectorAll('.way a[data-go]').forEach(a=>a.addEventListener('click',()=>{rf=a.dataset.go;renderFilter();renderCards()}));
 function renderPhone2(){const box=$('#phone2');if(!box)return;if(!LANES)nearVis(box,()=>lanesP().then(renderPhone2).catch(()=>{}));
   const m=MUN.find(x=>x.n==='Barcelona');const b=[2.14,41.372,2.2,41.418];
-  box.innerHTML=phoneSvg(b,300,470,70)+`<div class="sbar"><svg><use href="#i-search"/></svg>Eixample</div><div class="sheet"><b>${esc(t('off_saved_b'))}</b><small>Barcelona · ${fmt(m.km)} km · ${fmt(m.trams)} ${esc(t('m_trams'))}</small><div class="kv3"><div><strong>✓</strong>offline</div><div><strong>${fmt(S.tot.nl)}</strong>${esc(t('th_mun').toLowerCase())}</div><div><strong>${fmt(S.tot.km)}</strong>km</div></div></div>`}
+  box.innerHTML=phoneSvg(b,300,470,70)+`<div class="sbar"><svg><use href="#i-search"/></svg>Eixample</div><div class="sheet"><b>${esc(t('off_saved_b'))}</b><small>Barcelona · ${fmt(m.km)} km · ${fmt(m.trams)} ${esc(t('m_trams'))}</small><div class="kv3"><div><strong>✓</strong>offline</div><div><strong>${fmt(S.tot.nl)}</strong>${esc(t('nav_data').toLowerCase())}</div><div><strong>${fmt(S.tot.km)}</strong>km</div></div></div>`}
 function renderSources(){
   $('#srclist').innerHTML=[['carrilbici.opendata.cat · OpenStreetMap (ODbL)','https://carrilbici.opendata.cat/'],['Ajuntament de Barcelona · Open Data BCN','https://opendata-ajuntament.barcelona.cat/data/ca/dataset/carril-bici'],['AMB · Bicivia','https://www.amb.cat/'],['ICGC / IGN · límits municipals','https://github.com/ArnauInes/geometries_cat_bcn_2024'],...[...new Map(D.routes.map(r=>[r.src,r.srcurl])).entries()]].map(([n,u])=>`<li><a href="${esc(u)}">${esc(n)}</a></li>`).join('');
 }
@@ -350,7 +354,7 @@ function initMap(){
   $('#b_layers').onclick=e=>{e.stopPropagation();const p=$('#pop');p.classList.toggle('on');$('#b_layers').setAttribute('aria-expanded',p.classList.contains('on'))};
   document.addEventListener('click',e=>{if(!e.target.isConnected||e.target.closest('#pop')||e.target.closest('#b_layers')||e.target.closest('#mchips'))return;$('#pop').classList.remove('on');$('#b_layers').setAttribute('aria-expanded','false')});
   renderPop();renderLegend();renderChips();
-  if(!store.get('coach',false)){$('#coach').classList.add('on');$('#coachOk').onclick=()=>{$('#coach').classList.remove('on');store.set('coach',true)}}
+  if(!store.get('coach',false)){$('#coach').classList.add('on');const ok=()=>{$('#coach').classList.remove('on');store.set('coach',true);map.off('dragstart',ok)};$('#coachOk').onclick=ok;map.on('dragstart',ok)}
   initSheet();initPlanMap();
 }
 let PAL=null;const pal=()=>PAL||(PAL={q:QV.map(css),land:css('--land'),ink:css('--ink')});
@@ -424,7 +428,7 @@ function renderPop(){
 /* xips de filtre ràpid sobre el mapa */
 const CHIPS=[['osm','--blue','ch_lanes'],['pac','--pac','ch_pac'],['poi','--blue','ch_poi'],['rts','--pink','ch_routes']];
 function renderChips(){const el=$('#mchips');if(!el)return;
-  el.innerHTML=CHIPS.map(([k,c,l])=>{const on=k==='rts'?(app.layers.gran||app.layers.verda):!!app.layers[k];return`<button data-c="${k}" aria-pressed="${on}"><i style="background:var(${c})"></i>${esc(t(l))}</button>`}).join('')+`<button class="more" data-c="more" aria-label="${esc(t('v_title'))}"><svg><use href="#i-layers"/></svg>${esc(t('ch_more'))}</button>`;
+  el.innerHTML=CHIPS.map(([k,c,l])=>{const on=k==='rts'?(app.layers.gran||app.layers.verda):!!app.layers[k];return`<button data-c="${k}" aria-pressed="${on}"><i${k==='poi'?' class="sq"':''} style="background:var(${c})">${k==='poi'?'P':''}</i>${esc(t(l))}</button>`}).join('')+`<button class="more" data-c="more" aria-label="${esc(t('v_title'))}"><svg><use href="#i-layers"/></svg>${esc(t('ch_more'))}</button>`;
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.c;if(k==='more'){const p=$('#pop');p.classList.add('on');$('#b_layers').setAttribute('aria-expanded','true');renderPop();return}if(k==='rts'){const v=!(app.layers.gran||app.layers.verda);app.layers.gran=app.layers.verda=v}else app.layers[k]=!app.layers[k];applyLayers();renderLegend();renderChips();if($('#pop').classList.contains('on'))renderPop();
     toast(t(b.getAttribute('aria-pressed')==='true'?'ch_hidden':'ch_shown',{x:t(CHIPS.find(c=>c[0]===k)[2])}))})}
 
@@ -446,11 +450,11 @@ let bcnS=null,bcnReq=null,bcnLayer=null,bcnLbl=null,lastSW=null;
 const BCNB=L.latLngBounds([41.317,2.052],[41.47,2.23]);
 const abbr=n=>n.replace(/^Carrer (de l'|de la |de les |dels |del |de |d')?/,'C. $1').replace(/^Avinguda (de l'|de la |dels |del |de |d')?/,'Av. $1').replace(/^Passeig (de l'|de la |dels |del |de |d')?/,'Pg. $1').replace(/^Plaça (de l'|de la |dels |del |de |d')?/,'Pl. $1').replace(/^Ronda (de l'|de la |dels |del |de |d')?/,'Rda. $1').replace(/^Passatge (de l'|de la |dels |del |de |d')?/,'Ptge. $1');
 function streetsStuff(){
-  if(!map)return;const z=map.getZoom();const want=!tilesOn()&&z>=13&&map.getBounds().intersects(BCNB);
+  if(!map)return;const z=map.getZoom();const tl=tilesOn();const want=(tl?z>=14&&z<16:z>=13)&&map.getBounds().intersects(BCNB);   // amb mapa de fons, només els noms (14-15), per sobre de les línies
   if(!want){bcnLayer&&bcnLayer.remove();bcnLbl&&bcnLbl.remove();return}
   if(!bcnS){if(!bcnReq)bcnReq=fetch('bcn_carrers.json').then(r=>r.json()).then(o=>{bcnS={names:o.names,segs:o.s.map(s=>{const ll=dec(s[3]);return{n:s[1],ll,a:ll[0],b:ll[ll.length-1],m:ll[Math.floor(ll.length/2)]}})};
     bcnLayer=L.polyline(bcnS.segs.map(s=>s.ll),{pane:'base',color:'#e6e1d3',weight:2,interactive:false,lineCap:'round',smoothFactor:1.5});bcnLbl=L.layerGroup();lastSW=null;streetsStuff()}).catch(()=>{});return}
-  bcnLayer.addTo(map);const w=z<14?1.4:z<15?2.6:z<16?4.5:z<17?7:11;if(w!==lastSW){lastSW=w;bcnLayer.setStyle({weight:w,color:isDark()?'#23404b':'#e6e1d3'})}
+  tl?bcnLayer.remove():bcnLayer.addTo(map);const w=z<14?1.4:z<15?2.6:z<16?4.5:z<17?7:11;if(w!==lastSW){lastSW=w;bcnLayer.setStyle({weight:w,color:isDark()?'#23404b':'#e6e1d3'})}
   bcnLbl.clearLayers();if(z<14){bcnLbl.remove();return}
   const bb=map.getBounds().pad(-.03);const byN={};
   for(const s of bcnS.segs){if(!bb.contains(s.m))continue;const n=bcnS.names[s.n];if(!n)continue;(byN[n]||(byN[n]=[])).push(s)}
@@ -633,14 +637,14 @@ $('#qclr').onclick=()=>{$('#q').value='';$('#qclr').classList.remove('on');$('#r
 $('#q').addEventListener('focus',()=>{if(innerWidth<=760)sheet('full')});
 /* full inferior (mòbil) */
 let sheetH=null;
-function sheet(s){if(innerWidth>760)return;const el=$('#side');const H=innerHeight;const h=s==='peek'?150:s==='full'?H*.9:H*.5;el.style.height=h+'px';sheetH=h}
+function sheet(s){if(innerWidth>760)return;const el=$('#side');const H=innerHeight;const h=s==='peek'?150:s==='full'?H*.9:H*.5;el.style.height=h+'px';sheetH=h;$('#app').style.setProperty('--sheet',h+'px')}
 function initSheet(){
   const el=$('#side'),hd=$('#handle'),top=$('#stop');let y0=null,h0=0,moved=false;
   const start=e=>{if(innerWidth>760)return;if(e.target.closest('input,button:not(.handle)'))return;y0=(e.touches?e.touches[0]:e).clientY;h0=el.getBoundingClientRect().height;moved=false;el.classList.add('drag')};
   const move=e=>{if(y0==null)return;const y=(e.touches?e.touches[0]:e).clientY;const h=Math.max(120,Math.min(innerHeight*.92,h0+(y0-y)));if(Math.abs(y-y0)>4)moved=true;el.style.height=h+'px';if(e.cancelable)e.preventDefault()};
   const end=()=>{if(y0==null)return;el.classList.remove('drag');const h=el.getBoundingClientRect().height,H=innerHeight;y0=null;
     if(!moved){sheet(h<H*.4?'mid':h<H*.8?'full':'peek');return}
-    const snaps=[150,H*.5,H*.9];let best=snaps[0];snaps.forEach(s=>{if(Math.abs(s-h)<Math.abs(best-h))best=s});el.style.height=best+'px'};
+    const snaps=[150,H*.5,H*.9];let best=snaps[0];snaps.forEach(s=>{if(Math.abs(s-h)<Math.abs(best-h))best=s});el.style.height=best+'px';$('#app').style.setProperty('--sheet',best+'px')};
   [hd,top].forEach(n=>{n.addEventListener('touchstart',start,{passive:true});n.addEventListener('mousedown',start)});
   addEventListener('touchmove',move,{passive:false});addEventListener('mousemove',move);addEventListener('touchend',end);addEventListener('mouseup',end);
 }

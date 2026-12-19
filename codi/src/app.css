@@ -62,7 +62,7 @@ button{cursor:pointer}
 .drawer a{display:block;font-size:22px;font-weight:600;text-decoration:none;padding:12px 0;border-bottom:1px solid var(--line)}
 .drawer .btn{margin-top:18px;border:0}
 @media(max-width:900px){.nav nav{display:none}.menu{display:grid}.nav .lang{margin-left:auto}}
-@media(max-width:480px){.nav .btn{display:none}.nav{gap:10px}}
+@media(max-width:560px){.nav .btn{display:none}.nav{gap:10px}}
 .hero{position:relative;background:var(--sea);overflow:hidden;padding-top:clamp(28px,4vw,56px);padding-bottom:clamp(28px,4vw,56px)}
 .hero .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}
 .hero .copy{position:relative;z-index:3}
@@ -366,7 +366,7 @@ body.in-app .app{display:block}
 .mlegend .ends{display:flex;justify-content:space-between;margin-top:4px}
 .toast{position:absolute;z-index:700;left:50%;bottom:28px;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:calc(100% - 32px);text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-.coach{position:absolute;z-index:600;left:440px;top:20px;max-width:290px;background:var(--ink);color:var(--bg);border-radius:16px;padding:14px 16px;font-size:14.5px;box-shadow:0 14px 30px var(--shadow);display:none}
+.coach{position:absolute;z-index:600;left:440px;top:72px;max-width:290px;background:var(--ink);color:var(--bg);border-radius:16px;padding:14px 16px;font-size:14.5px;box-shadow:0 14px 30px var(--shadow);display:none}
 .coach.on{display:block}
 .coach button{margin-top:10px;border:0;border-radius:999px;background:var(--bg);color:var(--ink);font-weight:600;padding:6px 14px;font-size:14px}
 .clabel{background:none;border:0;box-shadow:none;font:600 12px var(--font);color:var(--ink);text-shadow:0 0 3px var(--land),0 0 3px var(--land),0 0 4px var(--land);white-space:nowrap;padding:0;opacity:.8}
@@ -387,7 +387,8 @@ body.in-app .app{display:block}
 .side .top{padding-top:0;touch-action:none}
 .pop{top:66px}
 .mlegend{display:none}
-.coach{left:16px;right:16px;top:auto;bottom:calc(50svh + 14px);max-width:none}
+.coach{left:16px;right:16px;top:auto;bottom:calc(var(--sheet,50svh) + 12px);max-width:none;display:none;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px 10px 16px;font-size:14px;line-height:1.35}
+.coach.on{display:grid}.coach br{display:none}.coach button{margin-top:0;min-height:40px}
 .toast{bottom:auto;top:max(16px,env(safe-area-inset-top,0px))}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 2.6s cubic-bezier(.3,.6,.2,1) forwards}
@@ -408,7 +409,7 @@ body.in-app .app{display:block}
 
 .inframe a[href^="municipis/"]{display:none}
 .slbl{pointer-events:none}
-.slbl span{position:absolute;left:0;top:0;white-space:nowrap;font:600 11px var(--font);color:light-dark(#5b6a72,#a9bcc2);text-shadow:0 0 2px var(--land),0 0 3px var(--land),0 0 4px var(--land);letter-spacing:.01em}
+.slbl span{position:absolute;left:0;top:0;white-space:nowrap;font:600 11px var(--font);color:light-dark(#5b6a72,#a9bcc2);text-shadow:0 0 2px var(--land),0 0 3px var(--land),0 0 4px var(--land);letter-spacing:.01em}.slbl span{color:var(--ink);opacity:1;text-shadow:0 0 2px var(--panel),0 0 3px var(--panel),0 0 4px var(--panel),0 0 5px var(--panel)}
 
 .appsec{background:var(--sea)}
 .appsec .cols{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,80px);align-items:center}
@@ -532,7 +533,7 @@ body.navon .fab,body.navon .mlegend,body.navon #mlegend{display:none}
 .mchips::-webkit-scrollbar{display:none}
 .mchips button{flex:none;display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:9px 14px;background:var(--panel);color:var(--ink);font:600 14px var(--font);box-shadow:0 4px 14px var(--shadow),0 0 0 1px var(--line);cursor:pointer;transition:transform .12s,background .15s}
 .mchips button:active{transform:scale(.96)}
-.mchips button i{width:10px;height:10px;border-radius:50%;flex:none}
+.mchips button i{width:10px;height:10px;border-radius:50%;flex:none}.mchips button i.sq{width:17px;height:17px;border-radius:5px;display:grid;place-items:center;color:#fff;font:700 11px/1 var(--font)}
 .mchips button[aria-pressed=false]{background:color-mix(in srgb,var(--panel) 75%,transparent);color:var(--mute);backdrop-filter:blur(8px)}
 .mchips button[aria-pressed=false] i{background:var(--line2)!important}
 .mchips button.more svg{width:16px;height:16px}

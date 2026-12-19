@@ -2,8 +2,8 @@
 """Imatges Open Graph (1200x630, JPEG) per als municipis amb carril bici. Cal executar gen_pages.py abans (genera /tmp/og_src.json)."""
 import json, base64, os, asyncio, html, re
 from playwright.async_api import async_playwright
-D = '/home/claude/site/dist'
-SRC = json.load(open('/tmp/og_src.json'))
+D = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'web')
+SRC = json.load(open(os.path.join(__import__('tempfile').gettempdir(), 'og_src.json')))
 F7 = base64.b64encode(open(f'{D}/fonts/instrument-sans-latin-700-normal.woff2', 'rb').read()).decode()
 F6 = base64.b64encode(open(f'{D}/fonts/instrument-sans-latin-600-normal.woff2', 'rb').read()).decode()
 CSS = f"""@font-face{{font-family:I;font-weight:700;src:url(data:font/woff2;base64,{F7})}}@font-face{{font-family:I;font-weight:600;src:url(data:font/woff2;base64,{F6})}}

@@ -23,7 +23,7 @@ async def photon(route,req):
     await route.fulfill(status=200,content_type='application/json',body=json.dumps({'features':[{'geometry':{'coordinates':[2.1744,41.4036]},'properties':{'name':'Sagrada Família','city':'Barcelona'}}]}),headers={'Access-Control-Allow-Origin':'*'})
 async def m():
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox'])
+        b=await p.chromium.launch(args=['--no-sandbox'])
         mob='mob' in sys.argv
         c=await b.new_context(viewport={'width':390,'height':844} if mob else {'width':1400,'height':900},device_scale_factor=2 if mob else 1,service_workers='block',is_mobile=mob,has_touch=mob)
         await c.route('**/api/interpreter',ovp);await c.route('**/api.open-meteo.com/**',meteo);await c.route('**/photon.komoot.io/**',photon)

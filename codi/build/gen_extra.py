@@ -154,7 +154,7 @@ RT = {
    q1='Quants quilòmetres té {n}?', a1='{n} fa {km} km, de {a} a {b}.', q2='Quin desnivell té {n}?', a2='Acumula uns {g} m de desnivell positiu.', q3='És apta per anar-hi amb nens?',
    a3y='Sí: és una ruta fàcil, amb pendents suaus, ideal per a famílies.', a3n='Té trams exigents; per anar amb nens, tria una etapa curta i plana.', kind={'gran': 'Gran ruta', 'verda': 'Via verda'},
    prov='Carril bici a la província de {p}', provd='{km} km de carril bici a la província de {p}: totes les comarques i els municipis amb més carril.', provl='La província de {p} té <b>{km} km de carril bici</b> en {nl} dels {nn} municipis.',
-   rank='Els municipis amb més carril bici de Catalunya', rankd='Rànquing 2026 dels municipis de Catalunya amb més quilòmetres de carril bici, en total i per habitant.', rk1='Més quilòmetres', rk2='Més carril per habitant (més de 5.000 hab.)', rkl='Dades d’OpenStreetMap actualitzades el 21/11/2026. {nl} dels 947 municipis tenen carril bici.',
+   rank='Els municipis amb més carril bici de Catalunya', rankd='Rànquing 2026 dels municipis de Catalunya amb més quilòmetres de carril bici, en total i per habitant.', rk1='Més quilòmetres', rk2='Més carril per habitant (més de 5.000 hab.)', rkl='Dades d’OpenStreetMap actualitzades el @DATA@. {nl} dels 947 municipis tenen carril bici.',
    mapcap='Carrils bici de {n} (blau) i camins i vies verdes (verd).', prv='Províncies'),
  'es': dict(dir='es/rutas', idx='Rutas en bici por Cataluña', idxd='Grandes rutas y vías verdes de Cataluña en bici: kilómetros, desnivel, etapas y mapa de cada una.', len='Longitud', gain='Desnivel positivo', lvl='Nivel', srf='Superficie',
    stages='Etapas', st='Etapa', muns='Municipios por los que pasa', coms='Comarcas', prof='Perfil de altitud', open='Abrir la ruta en el mapa', gpx='Mapa interactivo, GPX y etapas en la app',
@@ -163,7 +163,7 @@ RT = {
    q1='¿Cuántos kilómetros tiene {n}?', a1='{n} tiene {km} km, de {a} a {b}.', q2='¿Qué desnivel tiene {n}?', a2='Acumula unos {g} m de desnivel positivo.', q3='¿Es apta para ir con niños?',
    a3y='Sí: es una ruta fácil, con pendientes suaves, ideal para familias.', a3n='Tiene tramos exigentes; para ir con niños, elige una etapa corta y llana.', kind={'gran': 'Gran ruta', 'verda': 'Vía verde'},
    prov='Carril bici en la provincia de {p}', provd='{km} km de carril bici en la provincia de {p}: todas las comarcas y los municipios con más carril.', provl='La provincia de {p} tiene <b>{km} km de carril bici</b> en {nl} de los {nn} municipios.',
-   rank='Los municipios con más carril bici de Cataluña', rankd='Ranking 2026 de los municipios de Cataluña con más kilómetros de carril bici, en total y por habitante.', rk1='Más kilómetros', rk2='Más carril por habitante (más de 5.000 hab.)', rkl='Datos de OpenStreetMap actualizados el 21/11/2026. {nl} de los 947 municipios tienen carril bici.',
+   rank='Los municipios con más carril bici de Cataluña', rankd='Ranking 2026 de los municipios de Cataluña con más kilómetros de carril bici, en total y por habitante.', rk1='Más kilómetros', rk2='Más carril por habitante (más de 5.000 hab.)', rkl='Datos de OpenStreetMap actualizados el @DATA@. {nl} de los 947 municipios tienen carril bici.',
    mapcap='Carriles bici de {n} (azul) y caminos y vías verdes (verde).', prv='Provincias'),
  'en': dict(dir='en/routes', idx='Cycling routes in Catalonia', idxd='Long-distance routes and greenways in Catalonia by bike: distance, climbing, stages and a map of each.', len='Length', gain='Climbing', lvl='Level', srf='Surface',
    stages='Stages', st='Stage', muns='Towns along the way', coms='Comarques', prof='Elevation profile', open='Open the route on the map', gpx='Interactive map, GPX and stages in the app',
@@ -172,7 +172,7 @@ RT = {
    q1='How long is {n}?', a1='{n} is {km} km long, from {a} to {b}.', q2='How much climbing is there on {n}?', a2='About {g} m of total climbing.', q3='Is it suitable for children?',
    a3y='Yes: it is an easy route with gentle gradients, ideal for families.', a3n='It has demanding sections; with children, choose a short, flat stage.', kind={'gran': 'Long-distance route', 'verda': 'Greenway'},
    prov='Bike lanes in the province of {p}', provd='{km} km of bike lanes in the province of {p}: every comarca and the towns with the most lanes.', provl='The province of {p} has <b>{km} km of bike lanes</b> in {nl} of its {nn} municipalities.',
-   rank='The towns with the most bike lanes in Catalonia', rankd='2026 ranking of Catalan municipalities with the most kilometres of bike lanes, in total and per person.', rk1='Most kilometres', rk2='Most bike lane per person (over 5,000 people)', rkl='OpenStreetMap data updated 21/11/2026. {nl} of the 947 municipalities have bike lanes.',
+   rank='The towns with the most bike lanes in Catalonia', rankd='2026 ranking of Catalan municipalities with the most kilometres of bike lanes, in total and per person.', rk1='Most kilometres', rk2='Most bike lane per person (over 5,000 people)', rkl='OpenStreetMap data updated @DATA@. {nl} of the 947 municipalities have bike lanes.',
    mapcap='Bike lanes in {n} (blue) and paths and greenways (green).', prv='Provinces'),
 }
 RKQ = {
@@ -277,7 +277,7 @@ for lg in LGS:
     body += f"<h2>{L3[lg]['faqh']}</h2>" + ''.join(f"<h3>{E(q)}</h3><p>{E(a_)}</p>" for q, a_ in rfaq) + morelinks(lg, up3, 'Barcelona')
     page(lg, RKP[lg], dict(RKP), X['rank'] + ' (2026) · Rodem', X['rankd'], body, dep3, rfaq, [('Rodem', ''), (X['rank'], RKP[lg])],
          [{'@context': 'https://schema.org', '@type': 'ItemList', 'name': X['rank'], 'itemListOrder': 'https://schema.org/ItemListOrderDescending', 'numberOfItems': len(top), 'itemListElement': [{'@type': 'ListItem', 'position': i + 1, 'name': x['n'], 'url': f"{SITE}/{mpath(lg, x)}"} for i, x in enumerate(top)]},
-          {'@context': 'https://schema.org', '@type': 'Dataset', 'name': X['rank'] + ' (2026)', 'description': X['rankd'], 'url': f"{SITE}/{RKP[lg]}", 'inLanguage': lg, 'dateModified': '2026-11-21', 'temporalCoverage': '2026', 'spatialCoverage': {'@type': 'Place', 'name': 'Catalunya', 'geo': {'@type': 'GeoShape', 'box': '40.52 0.15 42.87 3.34'}},
+          {'@context': 'https://schema.org', '@type': 'Dataset', 'name': X['rank'] + ' (2026)', 'description': X['rankd'], 'url': f"{SITE}/{RKP[lg]}", 'inLanguage': lg, 'dateModified': S['date'], 'temporalCoverage': '2026', 'spatialCoverage': {'@type': 'Place', 'name': 'Catalunya', 'geo': {'@type': 'GeoShape', 'box': '40.52 0.15 42.87 3.34'}},
            'license': 'https://opendatacommons.org/licenses/odbl/1-0/', 'isBasedOn': ['https://www.openstreetmap.org/', 'https://carrilbici.opendata.cat/'], 'creator': {'@type': 'Organization', 'name': 'Rodem', 'url': SITE + '/'},
            'variableMeasured': ['km de carril bici', 'km per 1.000 habitants'], 'distribution': [{'@type': 'DataDownload', 'encodingFormat': 'application/json', 'contentUrl': f"{SITE}/stats.json"}]}])
     urls.append(f"{SITE}/{RKP[lg]}")

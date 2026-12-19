@@ -30,4 +30,21 @@ Un cop publicada, obre `https://mapabicicatalunya.com/#prova-planificador`: calc
 
 Carrils: [carrilbici.opendata.cat](https://carrilbici.opendata.cat/) a partir d'OpenStreetMap (ODbL). Carrers del planificador: OpenStreetMap via Overpass. Límits: ICGC/IGN. Barcelona: Open Data BCN. AMB.
 
-Nota: els scripts de `codi/build/` tenen rutes absolutes de l'entorn on es van generar; cal ajustar-les per executar-los en un altre ordinador.
+## Actualitzacions automàtiques (GitHub Actions)
+
+- **Carrils bici (setmanal)**, cada dilluns: mira si la font té dades noves i, només si n'hi ha, regenera i publica el web.
+- **Carrers per al planificador**, el dia 1 de cada mes: refresca els carrers zona per zona i publica al final, encara que alguna zona falli.
+
+## Canviar l'app
+
+Edita `codi/src/` (mai `web/index.html` ni `web/app.*.js`, que es generen) i executa, des de l'arrel:
+
+```
+npm ci --prefix codi
+python3 codi/build/build_html.py   # app, portades i sw.js
+python3 codi/build/gen_pages.py    # pàgines de municipis, comarques, rutes i sitemap
+```
+
+Proves del planificador: `python3 codi/proves/mock_overpass.py && node codi/proves/plan_stress.js`.
+
+Nota: `analysis.py`, `process_osm.py` i `build_data.py` són els scripts de la primera càrrega i encara tenen rutes absolutes; el dia a dia el fa `web/eines/actualitza.py`.

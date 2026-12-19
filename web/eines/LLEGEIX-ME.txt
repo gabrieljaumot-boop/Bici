@@ -6,9 +6,9 @@ actualitza.py  ->  baixa de carrilbici.opendata.cat (OpenStreetMap, ODbL) les xi
 
   1. pip install shapely
   2. python3 actualitza.py
-  3. Torna a pujar la carpeta a Netlify.
+  3. Regenera les pàgines (vegeu el README) i puja els canvis a GitHub.
 
-Recomanat un cop per setmana (la font s'actualitza cada setmana).
+GitHub Actions ho fa sol cada dilluns, i només publica si la font té dades noves.
 
 ------------------------------------------------------------
 PLANIFICADOR DE RUTES · xarxa de carrers (xarxa.py)
