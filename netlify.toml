@@ -15,6 +15,10 @@
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
 [[headers]]
+  for = "/motor.*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
   for = "/fonts/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
@@ -40,6 +44,14 @@
     Cache-Control = "public, max-age=86400"
 [[headers]]
   for = "/xarxa/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
+[[headers]]
+  for = "/cerca/*"
+  [headers.values]
+    Cache-Control = "public, max-age=86400"
+[[headers]]
+  for = "/serveis/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
 

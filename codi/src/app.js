@@ -92,33 +92,33 @@ function drawHero(){
   };
   new ResizeObserver(draw).observe(box);
 }
-/* cercador compartit */
-const ICON={m:'i-town',c:'i-area',r:'i-route',st:'i-pin',ad:'i-pin',pl:'i-route'};
-function search(q){
-  const n=norm(q);if(n.length<2)return[];const out=[];
-  D.routes.forEach(r=>{if(norm(r.name).includes(n))out.push({k:'r',id:r.id,n:r.name,s:`${t('r_route')} · ${fmt(r.kmcat)} km`,w:0})});
-  Object.entries(D.coms).forEach(([k,c])=>{const m=norm(c.n);if(m.includes(n))out.push({k:'c',id:k,n:c.n,s:`${t('r_com')} · ${fmt(S.com[k].km)} km`,w:m.startsWith(n)?1:2})});
-  MUN.forEach(m=>{const a=m.nn;const s=a.startsWith(n)?1:a.split(' ').some(w=>w.startsWith(n))?2:a.includes(n)?3:0;if(s)out.push({k:'m',id:m.i,n:m.n,s:`${comName(m.c)} · ${m.km?fmt1(m.km)+' km':t('sc_none').toLowerCase()}`,w:s+.5-Math.min(m.pob,2e6)/4e6})});
-  return out.sort((a,b)=>a.w-b.w||a.n.length-b.n.length).slice(0,10);
-}
+/* cercador general (portada i mapa): rutes, comarques, municipis, llocs, carrers i adreces, i «de X a Y» */
+function searchFix(q){const n=cnorm(q);if(n.length<2)return[];const out=[];
+  const up=x=>x[0].toUpperCase()+x.slice(1);const tr=parseTrip(q);if(tr)return[{k:'rt',lbl:up(tr[0])+' → '+up(tr[1]),sub:t('s_trip'),ic:'i-route',a:tr[0],b:tr[1],sc:-9}];
+  D.routes.forEach(r=>{const m=cnorm(r.name);if(m.includes(n))out.push({k:'r',id:r.id,lbl:r.name,sub:`${t('r_route')} · ${fmt(r.kmcat)} km`,ic:'i-route',sc:m.startsWith(n)?-.2:.1})});
+  Object.entries(D.coms).forEach(([k,c])=>{const m=cnorm(c.n);const x=m===n?-.4:m.startsWith(n)?.05:m.split(' ').some(w=>w.startsWith(n))?.3:null;if(x!=null)out.push({k:'c',id:k,lbl:c.n,sub:`${t('r_com')} · ${fmt(S.com[k].km)} km`,ic:'i-area',sc:x})});
+  return out}
 function bindSearch(inp,res,onpick){
-  let hits=[],sel=-1;
-  const render=()=>{if(inp.value.trim().length<2){res.classList.remove('on');return}
-    res.innerHTML=hits.length?hits.map((h,i)=>`<button role="option" data-i="${i}" class="${i===sel?'act':''}"><span class="ri"><svg><use href="#${ICON[h.k]}"/></svg></span><span>${esc(h.n)}<small>${esc(h.s)}</small></span></button>`).join(''):`<div class="empty">${esc(t('r_none'))}</div>`;
-    res.classList.add('on');res.querySelectorAll('button').forEach(b=>b.onmousedown=e=>{e.preventDefault();go(hits[+b.dataset.i])})};
-  const go=h=>{res.classList.remove('on');inp.blur();onpick(h)};
-  let qn=0,tmr=null;
-  const more=q=>{const base=search(q).slice(0,6);const k=norm(q);const seen=new Set(base.map(h=>norm(h.n)));
-    const st=(typeof BST!=='undefined'&&BST?localPlaces(q).filter(x=>x.ic==='i-pin'):[]).filter(x=>!seen.has(norm(x.lbl))).slice(0,3).map(x=>({k:'st',n:x.lbl,s:t('s_goto'),ll:x.ll}));
-    const out=base.concat(st);if(q.trim().length>2)out.push({k:'pl',n:t('s_plan',{q:q.trim()}),s:t('pl_cta_s'),q:q.trim()});return out};
-  inp.addEventListener('input',()=>{const q=inp.value;hits=more(q);sel=hits.length?0:-1;render();bstP();clearTimeout(tmr);const my=++qn;
-    if(q.trim().length>3&&!search(q).length)tmr=setTimeout(async()=>{const ph=await photon(q.trim());if(my!==qn||!ph.length)return;const pl=hits.pop();hits=hits.concat(ph.slice(0,4).map(x=>({k:'ad',n:x.lbl,s:x.sub||t('s_goto'),ll:x.ll})));hits.push(pl);render()},380)});
-  inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){sel=Math.min(hits.length-1,sel+1);render();e.preventDefault()}else if(e.key==='ArrowUp'){sel=Math.max(0,sel-1);render();e.preventDefault()}else if(e.key==='Enter'){e.preventDefault();if(hits[sel])go(hits[sel])}else if(e.key==='Escape')res.classList.remove('on')});
-  inp.addEventListener('blur',()=>setTimeout(()=>res.classList.remove('on'),160));
-  inp.addEventListener('focus',()=>{if(inp.value.trim().length>1){hits=search(inp.value);render()}});
-  return()=>{if(hits[sel])go(hits[sel])};
+  const TOP=innerWidth>760?10:8;let items=[],sel=-1,q='',st='fi';
+  const view=a=>{if(parseTrip(q))a=[];const out=[...searchFix(q),...a.map(x=>x.k==='mun'?{...x,sub:x.sub+' · '+(MUN[x.mi].km?fmt1(MUN[x.mi].km)+' km '+t('s_lanes'):t('sc_none').toLowerCase())}:x)].map((x,i)=>({x,i,s:x.sc??(.5+i*.02)})).sort((a,b)=>a.s-b.s||a.i-b.i).map(o=>o.x).slice(0,TOP);
+    if(!parseTrip(q)&&q.length>2&&out[0]&&out[0].ll)out.splice(Math.min(1,out.length),0,{k:'pl',lbl:t('s_plan',{q:out[0].lbl}),ic:'i-route',h:out[0]});return out};
+  const draw=()=>{if(q.length<2){res.classList.remove('on');return}
+    res.innerHTML=items.map((h,i)=>hitHtml(h,i,sel,q)).join('')+(st==='loc'?`<div class="srx"><i></i>${esc(t('s_more'))}</div>`:!items.length?`<div class="empty">${esc(t('r_none'))} <button type="button" class="lnk" data-pick>${esc(t('s_pick'))}</button></div>`:'');
+    res.classList.add('on');res.querySelectorAll('button[data-i]').forEach(b=>b.onmousedown=e=>{e.preventDefault();go(items[+b.dataset.i])});const pk=res.querySelector('[data-pick]');pk&&(pk.onmousedown=e=>{e.preventDefault();close();inp.blur();location.hash='planifica';setTimeout(()=>{plan.pickNext='b';toast(t('pl_tapmap'));sheet('peek')},120)})};
+  const close=()=>res.classList.remove('on');const go=h=>{close();inp.blur();onpick(h)};
+  const live=cLive((a,s)=>{if(q.length<2)return;items=view(a);st=s;sel=-1;draw()});
+  inp.setAttribute('autocapitalize','off');inp.setAttribute('spellcheck','false');
+  inp.addEventListener('input',()=>{q=inp.value.trim();if(q.length<2){live('');close();return}live(q)});
+  const enter=()=>{if(items.length&&(sel>=0||st==='fi')){go(items[Math.max(0,sel)]);return}const x=q||inp.value.trim();if(x.length<2)return;const tr=parseTrip(x);if(tr){go({k:'rt',a:tr[0],b:tr[1]});return}geoFirst(x).then(h=>h?go(h):toast(t('r_none')))};
+  inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){sel=Math.min(items.length-1,sel+1);draw();e.preventDefault()}else if(e.key==='ArrowUp'){sel=Math.max(0,sel-1);draw();e.preventDefault()}else if(e.key==='Enter'){e.preventDefault();enter()}else if(e.key==='Escape')close()});
+  inp.addEventListener('blur',()=>setTimeout(close,160));
+  inp.addEventListener('focus',()=>{cIdx().catch(()=>{});if(q.length>1&&items.length)draw()});
+  return enter;
 }
-const pickGo=h=>{if(h.k==='st'||h.k==='ad'){plan.b={ll:h.ll,label:h.n};plan.res=null;location.hash=planHash();return}if(h.k==='pl'){geoFirst(h.q).then(x=>{plan.b=x?{ll:x.ll,label:x.lbl}:null;plan.res=null;location.hash=planHash()});return}location.hash=(h.k==='r'?'ruta-':h.k==='c'?'comarca-':'municipi-')+h.id};
+const llocHash=h=>'lloc/'+h.ll.map(v=>v.toFixed(5)).join(',')+','+encodeURIComponent(h.lbl)+(h.sub?'/'+encodeURIComponent(h.sub):'');
+function planTo(h){plan.b={ll:h.ll,label:h.lbl};plan.vs=[];plan.loop=null;plan.res=null;location.hash=planHash()}
+const pickGo=h=>{if(h.k==='rt'){Promise.all([geoFirst(h.a),geoFirst(h.b)]).then(([a,b])=>{if(!a||!b)toast(t('pl_notfound'));plan.a=a?{ll:a.ll,label:a.lbl}:null;plan.b=b?{ll:b.ll,label:b.lbl}:null;plan.vs=[];plan.loop=null;plan.res=null;if(a||b)location.hash=planHash()});return}
+  if(h.k==='pl'){settle(h.h).then(planTo);return}if(h.k==='r'||h.k==='c'){location.hash=(h.k==='r'?'ruta-':'comarca-')+h.id;return}if(h.k==='mun'){location.hash='municipi-'+h.mi;return}location.hash=llocHash(h)};
 const heroGo=bindSearch($('#hq'),$('#hres'),pickGo);
 $('#hform').onsubmit=e=>{e.preventDefault();heroGo()};
 /* rutes: les grans i vies verdes (BASE) i les sortides des de Barcelona (kind bcn i tren) */
@@ -292,7 +292,7 @@ function renderPhone2(){const box=$('#phone2');if(!box)return;if(!LANES)nearVis(
   const m=MUN.find(x=>x.n==='Barcelona');const b=[2.14,41.372,2.2,41.418];
   box.innerHTML=phoneSvg(b,300,470,70)+`<div class="sbar"><svg><use href="#i-search"/></svg>Eixample</div><div class="sheet"><b>${esc(t('off_saved_b'))}</b><small>Barcelona · ${fmt(m.km)} km · ${fmt(m.trams)} ${esc(t('m_trams'))}</small><div class="kv3"><div><strong>✓</strong>offline</div><div><strong>${fmt(S.tot.nl)}</strong>${esc(t('nav_data').toLowerCase())}</div><div><strong>${fmt(S.tot.km)}</strong>km</div></div></div>`}
 function renderSources(){
-  $('#srclist').innerHTML=[['carrilbici.opendata.cat · OpenStreetMap (ODbL)','https://carrilbici.opendata.cat/'],['Ajuntament de Barcelona · Open Data BCN','https://opendata-ajuntament.barcelona.cat/data/ca/dataset/carril-bici'],['AMB · Bicivia','https://www.amb.cat/'],['ICGC / IGN · límits municipals','https://github.com/ArnauInes/geometries_cat_bcn_2024'],...[...new Map(D.routes.map(r=>[r.src,r.srcurl])).entries()]].map(([n,u])=>`<li><a href="${esc(u)}">${esc(n)}</a></li>`).join('');
+  $('#srclist').innerHTML=[['carrilbici.opendata.cat · OpenStreetMap (ODbL)','https://carrilbici.opendata.cat/'],['Ajuntament de Barcelona · Open Data BCN','https://opendata-ajuntament.barcelona.cat/data/ca/dataset/carril-bici'],['AMB · Bicivia','https://www.amb.cat/'],['ICGC / IGN · límits municipals','https://github.com/ArnauInes/geometries_cat_bcn_2024'],['ICGC · geocodificador','https://www.icgc.cat/en/Tools-and-viewers/Tools/ICGC-Geocoder'],['Geofabrik · extractes d’OpenStreetMap','https://download.geofabrik.de/'],['Copernicus DEM GLO-30 © DLR e.V. 2010–2014, © Airbus Defence and Space GmbH 2014–2018 (UE, ESA)','https://dataspace.copernicus.eu/'],['GeoNames (CC BY 4.0) · centres de poble','https://www.geonames.org/'],['BRouter · rutes de reserva','https://brouter.de/'],['Photon · Komoot','https://photon.komoot.io/'],...[...new Map(D.routes.map(r=>[r.src,r.srcurl])).entries()]].map(([n,u])=>`<li><a href="${esc(u)}">${esc(n)}</a></li>`).join('');
 }
 $('#notify').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,out=$('#n_out');out.className='msg';
@@ -327,7 +327,7 @@ function tileList(b,zmax=16){const urls=[];const sub='abcd';const dk=isDark();co
   const r=devicePixelRatio>1?'@2x':'';
   for(let z=8;z<=zmax;z++){const x0=lon2x(b[0],z),x1=lon2x(b[2],z),y0=lat2y(b[3],z),y1=lat2y(b[1],z);for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)(CARTO_KEY?ly:[0]).forEach((l,i)=>urls.push(CARTO_KEY?`https://${sub[(x+y)%4]}.basemaps.cartocdn.com/rastertiles/${l}/${z}/${x}/${y}${r}.png?key=${CARTO_KEY}`:ICGC.replace('{z}',z).replace('{x}',x).replace('{y}',y)))}
   return urls}
-function saveOffline(b){if(!canSaveOff()){toast(t('off_unavail'));return}try{const tl=[];for(let ty=Math.floor(b[1]/PT);ty<=Math.floor(b[3]/PT);ty++)for(let tx=Math.floor(b[0]/PT);tx<=Math.floor(b[2]/PT);tx++)tl.push([ty,tx]);if(tl.length<=16)tl.forEach(([y,x])=>xTile(y,x).catch(()=>{}))}catch(e){}let zmax=16,urls=tileList(b,zmax);while(urls.length>4000&&zmax>12){zmax--;urls=tileList(b,zmax)}
+function saveOffline(b){if(!canSaveOff()){toast(t('off_unavail'));return}try{const tl=[];for(let ty=Math.floor(b[1]/PT);ty<=Math.floor(b[3]/PT);ty++)for(let tx=Math.floor(b[0]/PT);tx<=Math.floor(b[2]/PT);tx++)tl.push([ty,tx]);if(tl.length<=60)tl.forEach(([y,x])=>xTile(y,x).catch(()=>{}));xIndex().then(ix=>new Set(tl.map(([y,x])=>Math.floor(y/PBIG)+'_'+Math.floor(x/PBIG))).forEach(k=>ix.lset.has(k)&&xLong(...k.split('_')).catch(()=>{})))}catch(e){}let zmax=16,urls=tileList(b,zmax);while(urls.length>4000&&zmax>12){zmax--;urls=tileList(b,zmax)}
   navigator.serviceWorker.controller.postMessage({type:'save-tiles',urls});toast(t('off_saving',{p:0}))}
 /* ---------- app del mapa ---------- */
 const app={ready:false,view:{v:'home'},layers:Object.assign({pac:true,poi:true,dens:false,gran:true,verda:true,urba:false,obres:false,ronda:false,osm:true,base:true},store.get('layers3',{}))};
@@ -495,7 +495,7 @@ const panel=html=>{const b=$('#pbody');b.innerHTML=html;b.scrollTop=0;return b};
 function bindItems(el){el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{location.hash='ruta-'+b.dataset.r});el.querySelectorAll('[data-m]').forEach(b=>{if(b.closest('#pmetric'))return;b.onclick=()=>{location.hash='municipi-'+b.dataset.m}});el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{location.hash='comarca-'+b.dataset.c})}
 const itemHtml=r=>`<button class="ritem" data-r="${esc(r.id)}"><span class="th">${thumb(r)}</span><span><b>${esc(r.name)}</b><small>${esc(r.from)} → ${esc(r.to)} · ${fmtH(hoursFor(r.kmcat,r.gain))}</small></span><span class="k">${fmt(r.kmcat)} km</span></button>`;
 const munRow=m=>`<button class="mrow" data-m="${m.i}"><span>${esc(m.n)}<small>${esc(comName(m.c))} · ${fmt(m.pob)} ${esc(t('p_pob'))}</small></span><span class="k">${m.km?fmt1(m.km)+' km':'0'}</span></button>`;
-function refreshPanel(){const v=app.view;v.v==='plan'?showPlan():v.v==='route'?showRoute(v.id,false):v.v==='com'?showCom(v.id,false):v.v==='mun'?showMun(v.id,false):v.v==='prov'?showProv(v.id,false):showHome()}
+function refreshPanel(){const v=app.view;v.v==='plan'?showPlan():v.v==='lloc'?showLloc(v.ll,v.lbl,v.sub,false):v.v==='route'?showRoute(v.id,false):v.v==='com'?showCom(v.id,false):v.v==='mun'?showMun(v.id,false):v.v==='prov'?showProv(v.id,false):showHome()}
 let firstHome=true;
 function showHome(){
   app.view={v:'home'};if(firstHome){firstHome=false;if(innerWidth<=760)setTimeout(()=>sheet('peek'),40)}stageSel=null;clearMun();restyle();hideHi();startEnd&&startEnd.remove();
@@ -611,7 +611,7 @@ function showMun(i,move=true){
   <p class="src">${esc(t('p_src'))}: <a href="https://carrilbici.opendata.cat/">carrilbici.opendata.cat</a> · OpenStreetMap (ODbL)</p>`);
   $('#pback').onclick=()=>history.length>1?history.back():(location.hash='mapa');bindItems(b);
   $('#prep').onclick=()=>{$('#n_mun').value=m.n;location.hash='cobertura'};
-  $('#pgo').onclick=async()=>{let ll=[m.y,m.x];try{const ph=await Promise.race([photon(m.n+', Catalunya'),new Promise(r=>setTimeout(()=>r([]),2500))]);const h=ph.find(x=>Math.hypot(x.ll[0]-m.y,x.ll[1]-m.x)<.15);if(h)ll=h.ll}catch(e){}plan.b={ll,label:m.n};plan.res=null;location.hash=planHash()};
+  $('#pgo').onclick=async()=>planTo({ll:await townLL(m),lbl:m.n});
   $('#psaveoff').onclick=()=>saveOffline(m.b);
 }
 function hiMun(i){densL.eachLayer(l=>{if(l.feature.properties.i===i){l.setStyle({weight:3,color:pal().ink,opacity:1});l.bringToFront()}else if(l.options.weight===3)densL.resetStyle(l)})}
@@ -674,13 +674,30 @@ function initSheet(){
 }
 /* controls */
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3000)}
+/* fitxa d'un lloc trobat amb el cercador */
+let llocMk=null;const clearLloc=()=>{llocMk&&llocMk.remove();llocMk=null};
+function showLloc(ll,lbl,sub,move=true){
+  app.view={v:'lloc',ll,lbl,sub};stageSel=null;clearMun();restyle();hideHi();startEnd&&startEnd.remove();clearLloc();const m=munAt(ll),h={ll,lbl,sub};
+  llocMk=L.marker(ll,{pane:'top',interactive:false,icon:L.divIcon({className:'',html:'<div class="pin big" style="background:var(--pink)"><svg class="ic"><use href="#i-pin"/></svg></div>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(map);
+  if(move){map.setView(ll,Math.max(15,Math.min(17,map.getZoom())),{animate:false});if(innerWidth<=760)map.panBy([0,innerHeight*.2],{animate:false})}
+  const b=panel(`<div class="rhead"><div class="bar"><button class="back" id="pback"><svg><use href="#i-back"/></svg>${esc(t('back'))}</button><div class="acts"><button class="ibtn" id="llsh" aria-label="${esc(t('p_share'))}"><svg><use href="#i-share"/></svg></button></div></div>
+   <h2 class="rname">${esc(lbl)}</h2>${sub?`<p class="hint" style="margin-top:4px">${esc(sub)}</p>`:''}</div>
+   <button class="btn pink" id="llto" style="width:100%;margin-top:14px"><svg><use href="#i-route"/></svg>${esc(t('ll_to'))}</button><div class="cta2"><button class="btn ghost" id="llfr">${esc(t('pl_from_here'))}</button><button class="btn ghost" data-m="${m.i}">${esc(m.n)}</button></div><div id="llnr"></div>`);
+  bindItems(b);$('#pback').onclick=()=>{location.hash='mapa'};$('#llto').onclick=()=>planTo(h);$('#llfr').onclick=()=>{plan.a={ll,label:lbl};plan.b=null;plan.vs=[];plan.loop=null;plan.res=null;location.hash=planHash()};
+  $('#llsh').onclick=async()=>{const u=location.href;try{if(navigator.share&&window.self===window.top){await navigator.share({title:lbl,url:u});return}await navigator.clipboard.writeText(u);toast(t('p_copied'))}catch(e){if(!e||e.name!=='AbortError')toast(u)}};
+  sheet('mid');
+  poiTile(Math.floor(ll[0]/PT),Math.floor(ll[1]/PT)).then(j=>{const box=$('#llnr');if(!box||app.view.ll!==ll)return;const N={};j.p.forEach(p=>{const d=kmTo(ll,[p[1],p[2]])*1000;if(d<600&&(!N[p[0]]||d<N[p[0]][0]))N[p[0]]=[d,p]});const e=Object.entries(N).sort((a,b)=>a[1][0]-b[1][0]);if(!e.length)return;
+    box.innerHTML=`<div class="sech"><h3>${esc(t('ll_near'))}</h3></div>${e.map(([k,[d,p]],i)=>`<button class="mrow" data-n="${i}"><span>${PIC[k][0].length>1||k==='drinking_water'?PIC[k][0]:'🅿️'} ${esc(p[3]||t('poi_'+k))}${p[3]?`<small>${esc(t('poi_'+k))}</small>`:''}</span><span class="k">${fmtD(d)}</span></button>`).join('')}`;
+    box.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{const p=e[+x.dataset.n][1][1];map.setView([p[1],p[2]],18);showHi([p[1],p[2]])})}).catch(()=>{})}
 $('#b_close').onclick=()=>{location.hash='inici'};$('#b_plan').onclick=()=>{location.hash='planifica'};
 $('#b_zin').onclick=()=>map.zoomIn();$('#b_zout').onclick=()=>map.zoomOut();
 $('#b_home').onclick=()=>{location.hash='mapa';fit([[40.5,0.15],[42.9,3.35]])};
 let me;$('#b_loc').onclick=()=>{if(!navigator.geolocation){toast(t('loc_err'));return}
-  navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];me=me||L.circleMarker(ll,{pane:'top',radius:9,color:'#fff',weight:3,fillColor:css('--blue'),fillOpacity:1}).addTo(map);me.setLatLng(ll);map.setView(ll,14);
+  navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];UPOS=ll;me=me||L.circleMarker(ll,{pane:'top',radius:9,color:'#fff',weight:3,fillColor:css('--blue'),fillOpacity:1}).addTo(map);me.setLatLng(ll);map.setView(ll,14);
     const near=MUN.reduce((a,m)=>{const d=(m.y-ll[0])**2+(m.x-ll[1])**2;return d<a[0]?[d,m]:a},[9,null])[1];if(near){toast(t('near',{n:near.n}));app._nofit=true;location.hash='municipi-'+near.i}},()=>toast(t('loc_err')),{enableHighAccuracy:true,timeout:9000})};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('in-app')&&!e.target.closest('input')){$('#pop').classList.remove('on');if(app.view.v!=='home')location.hash='mapa'}});
+/*MOTOR*/
+/*CERCA*/
 /*PLANNER*/
 /* rutes per hash */
 let embedded=null;
@@ -699,12 +716,17 @@ function route(){
   if(!D)return;const h0=location.hash.slice(1);const h=h0;
   if(h0==='prova-planificador'){planSelfTest();return}
   if(h0==='inici'){document.body.classList.contains('in-app')&&setMode(false);if(!app.ready){}scrollTo(0,0)}
-  const inApp=h==='mapa'||/^(ruta|comarca|municipi|provincia)-/.test(h)||/^planifica(\/|$)/.test(h);
+  const inApp=h==='mapa'||/^(ruta|comarca|municipi|provincia)-/.test(h)||/^(planifica|lloc)(\/|$)/.test(h);
   if(inApp||app.ready){initMap();setMode(inApp)}else{const go=()=>{initMap();if(!document.body.classList.contains('in-app'))setMode(false)};let done=0;const go1=(ev)=>{if(done)return;done=1;EV.forEach(e=>removeEventListener(e,go1,true));('requestIdleCallback' in window)?requestIdleCallback(go,{timeout:600}):setTimeout(go,60)};const EV=['pointerdown','pointermove','touchstart','keydown','wheel'];EV.forEach(e=>addEventListener(e,go1,{capture:true,passive:true}));const sc=()=>{if(scrollY>60){removeEventListener('scroll',sc);go1()}};addEventListener('scroll',sc,{passive:true});const hf=$('#heroFig');hf&&hf.addEventListener('mouseenter',go1);const ph=$('#heroFig img.ph');ph&&(ph.style.cursor='pointer',ph.onclick=()=>{location.hash='mapa'});const later=()=>setTimeout(go1,2500);document.readyState==='complete'?later():addEventListener('load',later,{once:true})}
   if(!inApp){embedded=true;if(h&&document.getElementById(h))document.getElementById(h).scrollIntoView();return}
   embedded=false;
-  if(h.startsWith('planifica')){const m=h.split('/');const pp=s=>{const q=(s||'').split(',');const v=q.slice(0,2).map(Number);let nm=null;if(q.length>2){try{nm=decodeURIComponent(q.slice(2).join(','))}catch(e){}}return v.length===2&&v.every(isFinite)?{ll:v,label:nm}:null};if(m.length>1){plan.a=pp(m[1]);plan.b=pp(m[2]);if(PROF[m[3]])plan.prof=m[3];const lm=/^l(\d+)-(\d+)$/.exec(m[4]||'');plan.loop=lm?{km:+lm[1],seed:+lm[2]}:null;plan.v=lm?null:pp(m[4])}const was=app.view.v==='plan';showPlan();if(!was||m.length>1){plan.res=null;const nameAll=()=>['a','b','v'].forEach(w=>{const p=plan[w];if(p&&!p.label){const ll=p.ll;nameFor(ll).then(n=>{if(plan[w]&&plan[w].ll===ll&&!plan[w].label){plan[w].label=n;fillInputs()}})}});nameAll();Promise.resolve(runPlan()).then(()=>{['a','b','v'].forEach(w=>{const p=plan[w];if(p&&p.label&&p.label.startsWith(t('pl_point')))p.label=null});nameAll()}).catch(()=>{})}return}
+  if(!h.startsWith('lloc'))clearLloc();
+  if(h.startsWith('planifica')){const m=h.split('/');const pp=s=>{const q=(s||'').split(',');const v=q.slice(0,2).map(Number);let nm=null;if(q.length>2){try{nm=decodeURIComponent(q.slice(2).join(','))}catch(e){}}return q[0]&&v.length===2&&v.every(isFinite)?{ll:v,label:nm}:null};
+    const was=app.view.v==='plan';if(m.length>1){const old=allP().map(getP).filter(Boolean);const nm=p=>{if(p&&!p.label){const o=old.find(x=>x.label&&Math.abs(x.ll[0]-p.ll[0])<2e-5&&Math.abs(x.ll[1]-p.ll[1])<2e-5);if(o)p.label=o.label}return p};
+      const lm=/^l(\d+)-(\d+)$/.exec(m[4]||'');plan.a=nm(pp(m[1]));plan.b=nm(pp(m[2]));if(PROF[m[3]])plan.prof=m[3];plan.loop=lm?{km:+lm[1],seed:+lm[2]}:null;plan.vs=lm?[]:(m[4]||'').split(';').map(x=>nm(pp(x))).filter(Boolean).slice(0,8);if(m.length>3)plan.opt={asf:/a/.test(m[5]||''),flat:/p/.test(m[5]||'')}}
+    showPlan();if(!was||m.length>1){plan.res=null;runPlan()}return}
   if(app.view.v==='plan'||plan.layer)clearPlan();
+  if(h.startsWith('lloc/')){const m=h.split('/'),q=(m[1]||'').split(','),ll=[+q[0],+q[1]];const d=x=>{try{return decodeURIComponent(x||'')}catch(e){return''}};if(ll.every(isFinite)){showLloc(ll,d(q.slice(2).join(','))||t('pl_point'),d(m.slice(2).join('/')));return}}
   if(h.startsWith('ruta-'))showRoute(h.slice(5));else if(h.startsWith('comarca-'))showCom(h.slice(8));else if(h.startsWith('municipi-'))showMun(+h.slice(9));else if(h.startsWith('provincia-'))showProv(Object.keys(S.prov).find(p=>slugOf(p)===h.slice(10)));else showHome();
 }
 addEventListener('hashchange',route);

@@ -3,10 +3,17 @@ _B=os.path.dirname(os.path.abspath(__file__));_C=os.path.dirname(_B)   # codi/bu
 N=os.path.join(_C,'node_modules');S=os.path.join(_C,'src');W=os.path.join(os.path.dirname(_C),'web');TMP=tempfile.mkdtemp(prefix='rodem_')
 s=open(f'{S}/template.html').read()
 css=open(f'{N}/leaflet/dist/leaflet.css').read();css=re.sub(r'/\*.*?\*/','',css,flags=re.S);css=re.sub(r'\s+',' ',css)
-app=open(f'{S}/app.js').read().replace('/*I18N*/',open(f'{S}/i18n.js').read()).replace('/*PLANNER*/',open(f'{S}/planner.js').read())
+app=open(f'{S}/app.js').read().replace('/*I18N*/',open(f'{S}/i18n.js').read()).replace('/*MOTOR*/',open(f'{S}/motor.js').read()).replace('/*CERCA*/',open(f'{S}/cerca.js').read()).replace('/*PLANNER*/',open(f'{S}/planner.js').read())
 import json as _j
 app=app.replace('/*OSM_DATE*/',_j.load(open(f'{W}/osm.json'))['date'])
 import subprocess
+import hashlib,glob
+# el motor de rutes, sol, per al Web Worker
+open(f'{TMP}/motor.js','w').write(open(f'{S}/motor.js').read())
+subprocess.run([f'{N}/.bin/esbuild',f'{TMP}/motor.js','--minify','--target=es2020',f'--outfile={TMP}/motor_min.js','--log-level=error'],check=True)
+_m=open(f'{TMP}/motor_min.js').read();MJ='motor.'+hashlib.md5(_m.encode()).hexdigest()[:8]+'.js'
+for f in glob.glob(f'{W}/motor.*.js'): os.remove(f)
+open(f'{W}/{MJ}','w').write(_m);app=app.replace('/*MOTOR_JS*/',MJ)
 open(f'{TMP}/app_src.js','w').write(app)
 subprocess.run([f'{N}/.bin/esbuild',f'{TMP}/app_src.js','--minify','--target=es2020',f'--outfile={TMP}/app_min.js','--log-level=error'],check=True)
 bundle=open(f'{N}/leaflet/dist/leaflet.js').read()+'\n'+open(f'{N}/topojson-client/dist/topojson-client.min.js').read()+'\n'+open(f'{TMP}/app_min.js').read()
@@ -34,10 +41,12 @@ print(len(s))
 import re as _re
 sw=open(f'{W}/sw.js').read()
 sw=_re.sub(r"'app\.[0-9a-f]{8}\.js',",'',sw)
-sw=sw.replace("const CORE=['./','index.html',",f"const CORE=['./','index.html','app.{h}.js',")
+sw=_re.sub(r"'motor\.[0-9a-f]{8}\.js',",'',sw)
+sw=sw.replace("const CORE=['./','index.html',",f"const CORE=['./','index.html','app.{h}.js','{MJ}',")
 # la versió canvia si canvia l'app o les dades: així l'app instal·lada es posa al dia i esborra la memòria antiga
 _v=hashlib.md5(h.encode()+b''.join(open(f'{W}/{f}','rb').read() for f in ('index.html','data.json','geo.topo.json','stats.json','osm.json','bcn_carrers.json'))).hexdigest()[:8]
 sw=_re.sub(r"const V='rodem-[^']*';",f"const V='rodem-{_v}';",sw)
+if "'cerca/index.json'" not in sw: sw=sw.replace("'xarxa/index.json',","'xarxa/index.json','cerca/index.json',")
 if "'plan_demo.json'" not in sw: sw=sw.replace("'stats.json',","'stats.json','plan_demo.json','xarxa/index.json',")
 open(f'{W}/sw.js','w').write(sw)
 

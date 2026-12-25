@@ -9,7 +9,8 @@ Mapa dels carrils bici de tot Catalunya (947 municipis), zones pacificades, gran
 - `web/` — la web publicada, llesta per servir (no cal compilar res).
   - `index.html` + `app.*.js` — l'app (mapa, planificador, navegació GPS).
   - `municipis/`, `comarques/`, `rutes/`, `provincia/`, `es/`, `en/` — 3.000+ pàgines estàtiques per al SEO.
-  - `eines/xarxa.py` — precarrega els carrers de l'AMB per al planificador (vegeu `eines/LLEGEIX-ME.txt`).
+  - `xarxa/` — carrers i camins per al planificador (teules de 0,04°) i, a `xarxa/l/`, la xarxa de llarga distància (0,2°).
+  - `cerca/` — índex del cercador (llocs, carrers i centres de poble). `serveis/` — aparcaments, fonts i tallers.
   - `eines/actualitza.py` — actualitza les dades de carrils.
 - `codi/src/` — codi font de l'app (plantilla, CSS, JS, traduccions).
 - `codi/build/` — scripts que generen `web/` (dades, pàgines, sitemap).
@@ -24,16 +25,16 @@ Mapa dels carrils bici de tot Catalunya (947 municipis), zones pacificades, gran
 
 ## Comprovar el planificador
 
-Un cop publicada, obre `https://mapabicicatalunya.com/#prova-planificador`: calcula 10 rutes reals (AMB, Girona, Lleida) i mostra el resultat.
+Un cop publicada, obre `https://mapabicicatalunya.com/#prova-planificador`: calcula 11 rutes reals, curtes i de punta a punta de Catalunya, i diu amb quines dades s'ha fet cadascuna.
 
 ## Dades
 
-Carrils: [carrilbici.opendata.cat](https://carrilbici.opendata.cat/) a partir d'OpenStreetMap (ODbL). Carrers del planificador: OpenStreetMap via Overpass. Límits: ICGC/IGN. Barcelona: Open Data BCN. AMB.
+Carrils: [carrilbici.opendata.cat](https://carrilbici.opendata.cat/) a partir d'OpenStreetMap (ODbL). Carrers, llocs i serveis: extracte d'OpenStreetMap de Geofabrik. Relleu: Copernicus DEM GLO-30. Centres de poble: OpenStreetMap i GeoNames (CC BY 4.0). Adreces amb número: geocodificador de l'ICGC i Photon. Límits: ICGC/IGN. Barcelona: Open Data BCN. AMB.
 
 ## Actualitzacions automàtiques (GitHub Actions)
 
 - **Carrils bici (setmanal)**, cada dilluns: mira si la font té dades noves i, només si n'hi ha, regenera i publica el web.
-- **Carrers per al planificador**, el dia 1 de cada mes: refresca els carrers zona per zona i publica al final, encara que alguna zona falli.
+- **Carrers, desnivells i cercador (tot Catalunya)**, el dia 1 de cada mes i quan canvia `codi/dades/`: amb una sola descàrrega refà la xarxa, els desnivells, el cercador i els serveis. Abans de publicar comprova que les dades són completes i calcula 12 rutes reals; si alguna cosa no quadra, no publica res.
 
 ## Canviar l'app
 
@@ -47,6 +48,14 @@ python3 codi/build/gen_pages.py    # pàgines de municipis, comarques, rutes i s
 
 Sortides des de Barcelona (en bici i tren + bici): es defineixen a `codi/build/rutes_bcn.py`; després d'editar-les, executa'l i regenera. El desnivell el calcula `web/eines/elevacio.py`.
 
-Proves del planificador: `python3 codi/proves/mock_overpass.py && node codi/proves/plan_stress.js`.
+## Com funciona el planificador
+
+- `codi/src/motor.js` — el motor (graf, A*, voltes, BRouter de reserva). Corre en un Web Worker.
+- `codi/src/cerca.js` — el cercador: primer al mòbil (llocs i carrers), després ICGC i Photon.
+- `codi/src/planner.js` — estat i pantalla.
+- `codi/dades/catalunya.py` — genera `xarxa/`, `cerca/` i `serveis/`. En trajectes de més de 30 teules, l'app carrega tot el detall només a 5 km de cada punt, i entremig la xarxa de llarga distància: els trams que fan servir els camins òptims de tots els perfils.
+- Mentre l'índex digui `"parcial": 1`, només hi ha carrers propis d'algunes zones; per a la resta, l'app fa servir BRouter.
+
+Proves: `node codi/proves/motor_test.js`, `node codi/proves/llarga_vs_detall.js` i `node codi/proves/cerca_test.js`.
 
 Nota: `analysis.py`, `process_osm.py` i `build_data.py` són els scripts de la primera càrrega i encara tenen rutes absolutes; el dia a dia el fa `web/eines/actualitza.py`.

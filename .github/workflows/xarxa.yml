@@ -1,24 +1,20 @@
-name: Carrers per al planificador
+name: Carrers, desnivells i cercador (tot Catalunya)
 
-# Descarrega els carrers d'OpenStreetMap (Overpass) i els desa a web/xarxa/
-# perquè el planificador calculi les rutes a l'instant i sense connexió.
+# Baixa l'extracte d'OpenStreetMap de tot Catalunya (Geofabrik, uns 240 MB) i el relleu (Copernicus)
+# i en genera la xarxa del planificador, l'índex del cercador i els serveis per a la bici.
+# Una sola descàrrega: ja no depèn dels límits d'Overpass i no va zona per zona.
 #
-# Cada zona és un treball separat amb el seu propi límit de temps: si una va lenta o falla,
-# les altres continuen. Al final, el treball "publica" publica el web passi el que passi.
-# S'executa sol el dia 1 de cada mes. A mà: Actions → "Carrers per al planificador" → Run workflow.
+# Abans de publicar prova 12 rutes reals de punta a punta de Catalunya. Si alguna cosa no quadra,
+# s'atura, el web es queda com estava i GitHub n'avisa per correu.
+# S'executa sol el dia 1 de cada mes i quan canvia el generador. A mà: Actions → aquest nom → Run workflow.
 
 on:
   workflow_dispatch:
-    inputs:
-      zones:
-        description: "Zones separades per comes (amb, sabadell-terrassa, mataro, maresme, girona, tarragona, reus, lleida)"
-        default: "tarragona,reus,lleida,girona,sabadell-terrassa,mataro,maresme,amb"
-      refresh:
-        description: "Tornar a descarregar també les que ja hi són"
-        type: boolean
-        default: false
   schedule:
     - cron: "17 3 1 * *"
+  push:
+    branches: [main]
+    paths: ["codi/dades/**"]
 
 permissions:
   contents: write
@@ -27,51 +23,10 @@ concurrency:
   group: xarxa
   cancel-in-progress: false
 
-env:
-  IDX: web/xarxa/index.json
-
 jobs:
-  prepara:
+  dades:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    outputs:
-      zones: ${{ steps.z.outputs.zones }}
-      refresh: ${{ steps.z.outputs.refresh }}
-    steps:
-      - uses: actions/checkout@v4
-      - id: z
-        env:
-          ZONES: ${{ inputs.zones || 'tarragona,reus,lleida,girona,sabadell-terrassa,mataro,maresme,amb' }}
-          REFRESH: ${{ github.event_name == 'schedule' || inputs.refresh }}
-        run: |
-          python3 - <<'PY' >> "$GITHUB_OUTPUT"
-          import json, os
-          print('zones=' + json.dumps([z.strip() for z in os.environ['ZONES'].split(',') if z.strip()]))
-          print('refresh=' + os.environ['REFRESH'])
-          PY
-      - name: Oblida les fallades i els refrescos de l'execució anterior
-        run: |
-          python3 - <<'PY'
-          import json, os
-          p = os.environ['IDX']
-          i = json.load(open(p)) if os.path.exists(p) else {'v': 1, 'tile': 0.04, 'tiles': []}
-          i.pop('failed', None); i.pop('fresh', None)
-          json.dump(i, open(p, 'w'))
-          PY
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/xarxa
-          git diff --cached --quiet || { git commit -q -m "Carrers del planificador: nova execució [skip netlify]"; git pull -q --rebase origin main; git push -q origin HEAD:main; }
-
-  zona:
-    needs: prepara
-    runs-on: ubuntu-latest
-    timeout-minutes: 330
-    strategy:
-      fail-fast: false
-      max-parallel: 1   # d'una en una: respecta els límits d'Overpass i evita conflictes a index.json
-      matrix:
-        zona: ${{ fromJSON(needs.prepara.outputs.zones) }}
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
         with:
@@ -79,65 +34,42 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Descarrega els carrers (desant el progrés cada 20 teules)
-        env:
-          ZONA: ${{ matrix.zona }}
-          REFRESH: ${{ needs.prepara.outputs.refresh }}
-        run: |
-          set +e
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          R=""; [ "$REFRESH" = "true" ] && R="--refresh"
-          save() {
-            git add web/xarxa
-            git diff --cached --quiet && return 0
-            git commit -q -m "Carrers del planificador: $ZONA [skip netlify]"
-            for i in 1 2 3; do
-              git pull -q --rebase origin main && git push -q origin HEAD:main && return 0
-              sleep 10
-            done
-            return 1
-          }
-          FI=$((SECONDS + 300 * 60))   # 5 hores com a màxim; el treball en té 5 i mitja
-          for passada in 1 2; do
-            while true; do
-              QUEDEN=$(( (FI - SECONDS) / 60 ))
-              [ $QUEDEN -gt 0 ] || { echo "Temps esgotat"; rc=4; break 2; }
-              python3 web/eines/xarxa.py --zona "$ZONA" --max 20 --minuts $QUEDEN $R
-              rc=$?
-              save || { echo "::error::No s'ha pogut desar el progrés"; exit 1; }
-              [ $rc -eq 3 ] || break
-            done
-            [ $rc -eq 0 ] || break
-            [ $passada -eq 2 ] && break
-            # segona passada: torna a provar les teules que han fallat
-            python3 -c "import json,os;p=os.environ['IDX'];i=json.load(open(p));print('Fallades:',len(i.pop('failed',[])));json.dump(i,open(p,'w'))"
-          done
-          case $rc in
-            0) exit 0 ;;
-            4) echo "::warning::$ZONA: no hi ha hagut temps per a totes les teules; les que falten conserven les dades anteriors"; exit 0 ;;
-            *) echo "::error::$ZONA: xarxa.py ha acabat amb codi $rc"; exit 1 ;;
-          esac
-
-  publica:
-    needs: [prepara, zona]
-    if: always() && needs.prepara.result == 'success'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          ref: main
-      - name: Publica el web
+          node-version: "22"
+      - run: pip install -q -r codi/dades/requirements.txt
+      - name: Baixa OpenStreetMap
         run: |
-          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import json, os
-          i = json.load(open(os.environ['IDX'])); f = i.get('failed', [])
-          print(f"**{len(i['tiles'])} teules** · {len(i.get('fresh', []))} refrescades · {len(f)} fallades")
-          if f: print('\nConserven les dades anteriors: ' + ', '.join(f))
-          PY
+          mkdir -p /tmp/d && cd /tmp/d
+          U=https://download.geofabrik.de/europe/spain
+          for B in "$U" "$U/cataluna"; do
+            curl -fL --retry 4 --retry-delay 20 -o cat.osm.pbf "$B/cataluna-latest.osm.pbf" && curl -fsL --retry 4 -o cat.md5 "$B/cataluna-latest.osm.pbf.md5" && break
+          done
+          echo "$(cut -d' ' -f1 cat.md5)  cat.osm.pbf" | md5sum -c -
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/dem
+          key: relleu-copernicus-30m-v1
+      - name: Baixa el relleu (només el primer cop)
+        run: python3 codi/dades/relleu.py /tmp/dem/relleu.tif
+      - name: Genera les dades
+        run: python3 codi/dades/catalunya.py --pbf /tmp/d/cat.osm.pbf --dem /tmp/dem/relleu.tif --out /tmp/n/xarxa --cerca /tmp/n/cerca --serveis /tmp/n/serveis | tee /tmp/registre.txt
+      - name: Comprova-les
+        run: |
+          python3 codi/dades/comprova.py /tmp/n
+          node codi/proves/motor_test.js /tmp/n/xarxa --catalunya | tee -a /tmp/registre.txt
+          test ${PIPESTATUS[0]} -eq 0
+      - name: Registre
+        if: always()
+        run: |
+          { echo '```'; tail -60 /tmp/registre.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Publica
+        run: |
+          for d in xarxa cerca serveis; do mkdir -p web/$d; rsync -a --checksum --delete /tmp/n/$d/ web/$d/; done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -q --allow-empty -m "Actualitza els carrers del planificador ($(date +%Y-%m-%d))"
-          git pull -q --rebase origin main
-          git push -q origin HEAD:main
+          git add web/xarxa web/cerca web/serveis
+          git diff --cached --quiet && { echo "Cap canvi."; exit 0; }
+          git commit -q -m "Carrers, desnivells i cercador: dades de $(date +%Y-%m-%d)"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 10; done
+          exit 1

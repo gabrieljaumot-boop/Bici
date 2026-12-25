@@ -1,6 +1,6 @@
 # Rodem · Mapa bici Catalunya
 
-> Mapa gratuït dels carrils bici de tot Catalunya (947 municipis, 2.035 km), amb zones pacificades, vies verdes i un planificador de rutes en bici que prioritza carrils bici i carrers tranquils. Funciona com a web i com a app (PWA) sense connexió. Dades obertes d'OpenStreetMap (ODbL) i carrilbici.opendata.cat. Disponible en català, castellà i anglès.
+> Mapa gratuït dels carrils bici de tot Catalunya (947 municipis, 2.035 km), amb zones pacificades, vies verdes i un planificador de rutes en bici que prioritza carrils bici i carrers tranquils, per a trajectes urbans i de llarga distància per tot Catalunya (amb desnivell, etapes i fins a 8 parades). Funciona com a web i com a app (PWA) sense connexió. Dades obertes d'OpenStreetMap (ODbL) i carrilbici.opendata.cat. Disponible en català, castellà i anglès.
 
 ## Principal
 - [Mapa i planificador](https://mapabicicatalunya.com/): mapa interactiu de carrils bici i planificador de rutes (català)

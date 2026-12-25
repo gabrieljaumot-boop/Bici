@@ -72,13 +72,13 @@
   <div class="wrap in">
     <div class="fig" id="heroFig"><picture><source media="(prefers-color-scheme: dark)" srcset="hero-dark.webp"><img class="ph" src="hero.webp" srcset="hero-s.webp 440w, hero.webp 682w" sizes="(max-width:900px) 92vw, 682px" alt="Mapa dels carrils bici de Barcelona" width="682" height="680" fetchpriority="high" decoding="async"></picture></div>
     <div class="copy">
-      <a class="hbadge" href="#planifica"><span class="dotp"></span><b data-i="hb_new">Nou</b><span data-i="hb_txt">Planificador de rutes per carrers tranquils</span><svg><use href="#i-arrow"/></svg></a>
+      <a class="hbadge" href="#planifica"><span class="dotp"></span><b data-i="hb_new">Nou</b><span data-i="hb_txt">Rutes llargues per tot Catalunya, amb etapes</span><svg><use href="#i-arrow"/></svg></a>
       <h1 id="h1"><small class="eyb" data-i="eyb">Mapa bici Catalunya</small><span data-i="h1a">Tota Catalunya</span><span><span data-i="h1b1">en bici,</span> <em class="mk" data-i="h1b2">en un sol mapa</em></span></h1>
       <p class="lead" data-i="lead">Els carrils bici dels 947 municipis, les vies verdes i un planificador que et porta pels carrers més tranquils. Gratis i sense registre, també com a app.</p>
       <div class="hctas"><a class="btn pink big" href="#mapa"><svg><use href="#i-full"/></svg><span data-i="cta_map">Obre el mapa</span></a><a class="btn ghost big" href="#planifica"><svg><use href="#i-route"/></svg><span data-i="q_plan">Com hi vaig?</span></a></div>
       <button class="hinst" data-install><span class="hi">📲</span><span><b data-i="hinst_t">Instal·la l’app al mòbil</b><small data-i="hinst_s">Gratis, sense botiga i funciona sense connexió</small></span><svg><use href="#i-arrow"/></svg></button>
       <div class="hsearch">
-        <form class="box" id="hform" role="search"><svg class="ic" style="color:var(--mute)"><use href="#i-search"/></svg><input id="hq" type="search" autocomplete="off" aria-label="Cerca" placeholder="Poble, carrer, adreça o ruta"><button class="btn pink" type="submit" aria-label="Cerca"><span data-i="go">Cerca</span><svg><use href="#i-arrow"/></svg></button></form>
+        <form class="box" id="hform" role="search"><svg class="ic" style="color:var(--mute)"><use href="#i-search"/></svg><input id="hq" type="search" autocomplete="off" aria-label="Cerca" placeholder="Poble, carrer, adreça o «de Vic a Olot»"><button class="btn pink" type="submit" aria-label="Cerca"><span data-i="go">Cerca</span><svg><use href="#i-arrow"/></svg></button></form>
         <div class="results" id="hres" role="listbox"></div>
       </div>
       <div class="quick" id="quick"><button data-q="bcn"><i style="background:var(--blue)"></i>Barcelona</button><button data-q="fam"><i style="background:var(--green)"></i>Vies verdes en família</button><button data-q="pir"><i style="background:var(--pink)"></i>Pirinexus</button><button data-q="gi"><i style="background:var(--blue)"></i>Girona</button></div>
@@ -92,8 +92,8 @@
   <div class="wrap cols">
     <div>
       <span class="kicker" data-i="plan_k">Nou · Planificador</span>
-      <h2 id="h-plan" data-i="plan_t">De casa a la feina, pels carrers més tranquils</h2>
-      <p class="sub2" data-i="plan_p">Digues d’on surts i on vas. Rodem busca el camí que passa per més carrils bici i zones pacificades, i et diu quant en fas per cada tipus de via.</p>
+      <h2 id="h-plan" data-i="plan_t">De casa a la feina, o de punta a punta de Catalunya</h2>
+      <p class="sub2" data-i="plan_p">Digues d’on surts i on vas. Rodem busca el camí que passa per més carrils bici i zones pacificades, i et diu quant en fas per cada tipus de via. Si és lluny, te la parteix en etapes.</p>
       <form class="plform" id="plform" autocomplete="off">
         <label class="plf"><i class="dot a">A</i><input id="lpa" placeholder="Des d’on surts?" data-ip="pl_from" aria-label="Origen"></label>
         <label class="plf"><i class="dot b">B</i><input id="lpb" placeholder="On vas?" data-ip="pl_to" aria-label="Destí"></label>
@@ -292,7 +292,7 @@
     <button class="handle" id="handle" aria-label="Mida del panell"></button>
     <div class="top" id="stop">
       <div class="row1">
-        <div class="srch"><svg><use href="#i-search"/></svg><input type="search" id="q" autocomplete="off" aria-label="Cerca" placeholder="Poble, comarca o ruta"><button class="clr" id="qclr" aria-label="Esborra"><svg class="ic"><use href="#i-x"/></svg></button><div class="results" id="res" role="listbox"></div></div>
+        <div class="srch"><svg><use href="#i-search"/></svg><input type="search" id="q" autocomplete="off" aria-label="Cerca" placeholder="Poble, carrer, adreça o lloc"><button class="clr" id="qclr" aria-label="Esborra"><svg class="ic"><use href="#i-x"/></svg></button><div class="results" id="res" role="listbox"></div></div>
         <button class="ibtn" id="b_layers" aria-label="Capes" aria-expanded="false"><svg><use href="#i-layers"/></svg></button>
       </div>
     </div>

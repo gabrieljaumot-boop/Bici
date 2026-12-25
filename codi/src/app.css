@@ -643,3 +643,29 @@ html.boot-app body{overflow:hidden}html.boot-app body::after{content:'';position
 .nav nav a{white-space:nowrap}@media(max-width:1380px){.nav nav a[href='#com']{display:none}}
 body.navon #coach{display:none}
 .card h3 a{color:inherit;text-decoration:none}.btn.pink{color:light-dark(#fff,#0b151b)}
+
+/* ---------- cercador i planificador de llarga distància ---------- */
+.results{overscroll-behavior:contain}
+.results mark{background:transparent;color:inherit;font-weight:700}
+.results .srx{display:flex;align-items:center;gap:10px;padding:10px 12px;color:var(--mute);font-size:13.5px}
+.results .srx i{width:14px;height:14px;border:2px solid var(--line2);border-top-color:var(--blue);border-radius:50%;animation:srx .8s linear infinite;flex:none}@keyframes srx{to{transform:rotate(360deg)}}
+.results .empty .lnk{display:inline;min-height:0;width:auto;padding:0;color:var(--blue);font-weight:600;text-decoration:underline;background:none}
+.plrow .srch .results{left:-36px;right:-46px;max-height:min(420px,52vh)}
+.plbox::before{z-index:0}.plrow .dot{position:relative;z-index:1}.dot.v{font-style:normal}
+.plopt{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.plopt .chip,.plday .ibtn{border:0;background:var(--chip);color:var(--ink);border-radius:999px;padding:0 14px;min-height:40px;font:600 13.5px var(--font);cursor:pointer}
+.plopt .chip[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.plfact{font-size:14px;margin-top:10px}.note.warn{background:color-mix(in srgb,var(--orange) 14%,var(--panel));color:var(--ink)}
+.plpace{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;font-size:14px;color:var(--mute);flex-wrap:wrap}
+.plday{display:inline-flex;align-items:center;gap:8px;font-size:14px}.plday .ibtn{width:40px;min-height:40px;padding:0;font-size:18px}
+.pltw{display:flex;gap:4px;align-items:center;margin:8px -18px 0;padding:0 18px 6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.pltw::-webkit-scrollbar{display:none}.pltw button{flex:none;white-space:nowrap}.pltw i{font-style:normal;color:var(--mute)}
+.pltw button{border:0;background:var(--chip);color:var(--ink);border-radius:12px;padding:7px 11px;min-height:40px;font:600 13.5px var(--font);text-align:left;cursor:pointer}.pltw small{display:block;font-weight:500;font-size:11.5px;color:var(--mute)}
+.pltw button:hover,.plopt .chip:not([aria-pressed=true]):hover{background:color-mix(in srgb,var(--ink) 10%,var(--chip))}
+.plsteps.cut .ex{display:none}
+.stgm{background:var(--panel);color:var(--ink);border-radius:999px;box-shadow:0 2px 8px var(--shadow),0 0 0 1px var(--line);font:700 12px/24px var(--font);text-align:center;white-space:nowrap}
+.pin.big svg.ic{width:18px;height:18px}
+.plrec button span i:last-child{margin-left:auto}
+input[type=search]::-webkit-search-cancel-button{display:none}
+.side .row1 .srch .results{right:-56px}
+@media(max-width:760px){.side .srch .results{max-height:min(460px,54vh)}}
+.plbig b{white-space:nowrap;font-size:clamp(26px,8.4vw,34px)}.plbig{min-width:0}
