@@ -86,7 +86,7 @@ def streets(M, segs, out, log):
 
 
 # ---------- llocs i serveis de l'extracte ----------
-PLACE = {'city': 9, 'town': 8, 'village': 7, 'suburb': 6, 'quarter': 5, 'neighbourhood': 5, 'hamlet': 5, 'island': 5, 'locality': 1, 'isolated_dwelling': 2, 'square': 3}
+PLACE = {'city': 9, 'town': 8, 'village': 7, 'suburb': 6, 'quarter': 5, 'neighbourhood': 5, 'hamlet': 5, 'island': 5, 'isolated_dwelling': 2, 'square': 3}   # sense 'locality': són 37.000 paratges que alentien el cercador; els que calen ja venen de l'ICGC
 
 
 def kind(t):

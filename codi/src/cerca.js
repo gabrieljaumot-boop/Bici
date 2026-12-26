@@ -21,7 +21,15 @@ function nameCost(nn,qt,q){if(nn===q)return 0;const W=ctoks(nn),pq=qt.length>1?c
   const pre=(nn+' ').startsWith(pq+' ');for(let j=0;j<W.length;j++)if(!used.has(j))c+=CART(W[j])?.02:pre?.05:.16;return c}
 /* --- dades --- */
 let CIDX=null,CLL=null;const CSH={},CSHP={};
-const cIdx=()=>CIDX?Promise.resolve(CIDX):(cIdx.p||(cIdx.p=getJson('cerca/index.json').then(j=>{j.sset=new Set(j.sh);CIDX=j;if(j.llocs)getJson('cerca/llocs.json').then(a=>{CLL=a.map(e=>({n:e[0],k:e[1],m:e[2],ll:[e[3]/1e5,e[4]/1e5],w:e[5],nn:cnorm(e[0]),al:e[6]?e[6].split(' | '):null}))}).catch(()=>{});return j}).catch(e=>{cIdx.p=null;throw e})));
+const cIdx=()=>CIDX?Promise.resolve(CIDX):(cIdx.p||(cIdx.p=getJson('cerca/index.json').then(j=>{j.sset=new Set(j.sh);CIDX=j;if(j.llocs)cIdx.l=getJson('cerca/llocs.json').then(cPlaces).catch(()=>{});return j}).catch(e=>{cIdx.p=null;throw e})));
+/* índex dels llocs per les dues primeres lletres de cada paraula: així no cal mirar-los tots a cada lletra. Es fa a trossos per no encallar el mòbil */
+async function cPlaces(a){const X=new Map(),L=[];for(let i=0;i<a.length;i++){const e=a[i],o={n:e[0],k:e[1],m:e[2],ll:[e[3]/1e5,e[4]/1e5],w:e[5],nn:cnorm(e[0]),al:e[6]?e[6].split(' | '):null};L.push(o);
+    const K=new Set();for(const s of o.al?[o.nn,...o.al]:[o.nn])for(const w of s.split(' '))if(w&&!CART(w))K.add(w.slice(0,2));K.forEach(k=>{const b=X.get(k);b?b.push(o):X.set(k,[o])});
+    if(i%3000===2999)await new Promise(z=>setTimeout(z,0))}
+  L.x=X;CLL=L}
+/* candidats per a unes paraules: les de la paraula més llarga (i més distintiva) */
+const cCand=T=>{const s=T.filter(w=>!CGEN.has(w)),u=s.length?s:T.filter(w=>!CART(w));const k=u.slice().sort((a,b)=>b.length-a.length)[0];return k?k.length>1?CLL.x.get(k.slice(0,2))||[]:[...CLL.x.entries()].filter(([p])=>p[0]===k).flatMap(q=>q[1]):[]};
+const cBig=e=>Math.max(0,Math.log10((MUNN().get(CIDX.m[e.m])||{pob:0}).pob+10)-4)*.14;
 const shKey=w=>(w.slice(0,2)+'__').slice(0,2).replace(/[^a-z0-9]/g,'_');
 const cShard=k=>CSH[k]?Promise.resolve(CSH[k]):(CSHP[k]||(CSHP[k]=getJson('cerca/c/'+k+'.json').then(a=>CSH[k]=a.map(e=>({n:e[0],m:e[1],ll:[e[2]/1e5,e[3]/1e5],w:e[4],nn:cnorm(e[0])}))).catch(e=>{delete CSHP[k];throw e})));
 /* centre del poble (no el centre del terme, que pot caure al mig del bosc) */
@@ -60,9 +68,9 @@ async function cLocal(q,opt={}){
   MUN.forEach(m=>{const nn=m.cn||(m.cn=cnorm(m.n));let c=nameCost(nn,qt,Q.q);if(c==null||Q.num)return;push({lbl:m.n,sub:t('r_mun')+' · '+comName(m.c),ll:munLL(m),ic:'i-town',k:'mun',mi:m.i,sc:c-.35-Math.log10(m.pob+10)*.09+far([m.y,m.x])*.3})});
   await cIdx().catch(()=>{});const MU=cMunis(Q);
   if(CLL){const kw=qt.length>1?CKW[qt[0]]:null;const tests=[[qt,Q.q,null]];if(kw)tests.push([qt.slice(1).filter((x,i)=>i||!CGEN.has(x)),null,kw]);MU.forEach(x=>{const r=x.rest.filter((y,i)=>i||!CGEN.has(y));if(r.length)tests.push([r,null,null,x.m])});
-    if(!Q.num)for(const e of CLL){let b=null;for(const[T,qq,ks,mm]of tests){if(!T.length||ks&&!ks.includes(e.k)||mm&&CIDX.m[e.m]!==mm.n)continue;const s=qq||T.join(' ');let c=nameCost(e.nn,T,s);if(e.al)for(const a of e.al){const v=nameCost(a,T,s);if(v!=null&&(c==null||v+.05<c))c=v+.05}
-        if(c!=null&&(ks||mm))c-=.25;if(c!=null&&c<=.02&&T.length>1&&!mm)c-=.6;if(c!=null&&(b==null||c<b))b=c}
-      if(b!=null)push({lbl:e.n,sub:t('ck_'+e.k)+' · '+CIDX.m[e.m],ll:e.ll,emo:CKIND[e.k][0],ic:CKIND[e.k][1],k:'lloc',ki:e.k,sc:b+.3-e.w*.055+far(e.ll)-(e.k==='barri'?Math.max(0,Math.log10((MUNN().get(CIDX.m[e.m])||{pob:0}).pob+10)-4)*.14:0)})}}
+    const best=new Map();if(!Q.num)for(const[T,qq,ks,mm]of tests){if(!T.length)continue;const s=qq||T.join(' ');for(const e of cCand(T)){if(ks&&!ks.includes(e.k)||mm&&CIDX.m[e.m]!==mm.n)continue;let c=nameCost(e.nn,T,s);if(e.al)for(const a of e.al){const v=nameCost(a,T,s);if(v!=null&&(c==null||v+.05<c))c=v+.05}
+        if(c!=null&&(ks||mm))c-=.25;if(c!=null&&c<=.02&&T.length>1&&!mm)c-=.6;const b=best.get(e);if(c!=null&&(b==null||c<b))best.set(e,c)}}
+    best.forEach((b,e)=>push({lbl:e.n,sub:t('ck_'+e.k)+' · '+CIDX.m[e.m],ll:e.ll,emo:CKIND[e.k][0],ic:CKIND[e.k][1],k:'lloc',ki:e.k,sc:b+.3-e.w*.055+far(e.ll)-cBig(e)+(e.k==='indret'?.2:0)}))}
   /* carrers */
   const tries=[{rest:qt,m:null},...MU.filter(x=>x.rest.length)];const seen=new Set();
   if(CIDX&&!opt.nost)for(const T of tries){const r=T.rest.filter((x,i,a)=>a.length===1||!(i===a.length-1&&CART(x)));const sig=r.filter(x=>!CGEN.has(x)&&!/^\d+$/.test(x));const key=(sig.length?sig:r).slice().sort((a,b)=>b.length-a.length)[0];if(!key||key.length<2)continue;
@@ -86,7 +94,7 @@ async function cRemote(q,sig){const Q=cQuery(q);const[a,b]=await Promise.all([ic
 function cMerge(loc,rem,q){const num=cQuery(q).num;const ex=num?rem.filter(x=>x.num===num):[],ot=rem.filter(x=>!ex.includes(x));const L0=ex.length?loc.filter(x=>!(x.num&&ex.some(y=>kmTo(x.ll,y.ll)<3))):loc;const good=L0.filter(x=>x.sc<.75),weak=L0.filter(x=>x.sc>=.75);return dedupe([...ex,...good,...ot,...weak]).slice(0,9)}
 /* millor resultat per a un text: quan es prem Cerca o es comparteix «de X a Y» */
 const geoFirst=q=>geoFirst0(q).then(settle);
-async function geoFirst0(q){q=(q||'').trim();if(!q)return null;const l=await cLocal(q);if(l.length&&!l[0].num&&l[0].sc<.6)return l[0];
+async function geoFirst0(q){q=(q||'').trim();if(!q)return null;await cIdx().catch(()=>{});if(!CLL&&cIdx.l)await Promise.race([cIdx.l,new Promise(z=>setTimeout(z,4000))]);const l=await cLocal(q);if(l.length&&!l[0].num&&l[0].sc<.6)return l[0];
   const r=cMerge(l,await cRemote(q).catch(()=>[]),q);if(r.length)return r[0];
   try{const x=await getJson('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=es,ad,fr&viewbox=0.15,42.9,3.35,40.5&bounded=1&q='+encodeURIComponent(q));if(x[0])return{lbl:x[0].name||x[0].display_name.split(',')[0],sub:'',ll:[+x[0].lat,+x[0].lon],k:'ad'}}catch(e){}return null}
 /* suggeriments mentre s'escriu: mostra els locals a l'instant i hi afegeix els d'internet quan arriben.
