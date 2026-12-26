@@ -5,6 +5,7 @@ Les de l'AMB, el Vallès i el Maresme es tracen amb el motor del planificador so
 Les altres són trams de rutes que ja tenim (Transcat, Pirinexus i vies verdes).
 Escriu-les dins web/data.json; si ja hi eren, les substitueix. Després cal executar build_html.py i gen_pages.py."""
 import json, math, os, subprocess, sys
+import numpy as np
 from shapely.geometry import shape, Point
 from shapely.strtree import STRtree
 B = os.path.dirname(os.path.abspath(__file__)); W = os.path.join(os.path.dirname(os.path.dirname(B)), 'web')
@@ -13,13 +14,16 @@ P = dict(arc=(41.3917, 2.1808), esp=(41.3748, 2.1490), sants=(41.3795, 2.1405), 
   sc=(41.4672, 2.0850), ripollet=(41.4970, 2.1570), sbd=(41.5475, 2.1090), terr=(41.5615, 2.0105), papiol=(41.4370, 2.0120), molins=(41.4080, 2.0190), corn=(41.3610, 2.0740),
   bdn=(41.4465, 2.2490), montgat=(41.4686, 2.2800), masnou=(41.4790, 2.3130), premia=(41.4902, 2.3590), vilassar=(41.5025, 2.3930), mataro=(41.5335, 2.4455),
   calella=(41.6125, 2.6590), blanes=(41.6740, 2.7790), sab=(41.4480, 1.9770), martorell=(41.4740, 1.9280), prat=(41.3250, 2.0900), platja=(41.2990, 2.1060),
-  gava=(41.2650, 2.0250), cast=(41.2640, 1.9760), esplug=(41.3770, 2.0880), a1=(41.3922, 2.0934), a2=(41.3992, 2.1039), a3=(41.4068, 2.1066), a4=(41.4122, 2.1138), a5=(41.4160, 2.1210), a6=(41.4182, 2.1279), a7=(41.4218, 2.1332), vh=(41.4245, 2.1420))
+  gava=(41.2650, 2.0250), cast=(41.2640, 1.9760), esplug=(41.3770, 2.0880), a1=(41.3922, 2.0934), a2=(41.3992, 2.1039), a3=(41.4068, 2.1066), a4=(41.4122, 2.1138), a5=(41.4160, 2.1210), a6=(41.4182, 2.1279), a7=(41.4218, 2.1332), vh=(41.4245, 2.1420),
+  granollers=(41.5985, 2.2905), franqueses=(41.6171, 2.2945), garriga=(41.6846, 2.2888), montmelo=(41.5520, 2.2480), mollet=(41.5330, 2.2200))
 def T(ca, es, en): return {'ca': ca, 'es': es, 'en': en}
 SAME = T('Torna pel mateix camí.', 'Vuelve por el mismo camino.', 'Ride back the same way.')
 def back(l, s): return T(f'Torna en tren ({l}) des de {s}.', f'Vuelve en tren ({l}) desde {s}.', f'Take the train back ({l}) from {s}.')
 HOME = T('Acabes a Barcelona: no cal tornar en tren.', 'Acabas en Barcelona: no hace falta volver en tren.', 'You finish in Barcelona, so there is no train back.')
 CIRC = T('És circular: acabes on has començat.', 'Es circular: acabas donde has empezado.', 'It is a loop: you finish where you started.')
-# id, kind, way|trams, nom, subtítol, text, inici, final, nivell, ferm, línia, tornada
+# id, kind, way|cut|est (ruta, estació d'inici, estació final), nom, subtítol, text, inici, final, nivell, ferm, línia, tornada
+from rutes_tren import noves
+NOVES = noves(T, back, HOME)
 R = [
  dict(id='bcn-besos', k='bcn', way='arc mar montcada', nm=T('Riu Besòs fins a Montcada', 'Río Besòs hasta Montcada', 'Along the Besòs river to Montcada'),
   sub=T('La sortida més fàcil: carril bici fins al mar i camí de riu', 'La salida más fácil: carril bici hasta el mar y camino de río', 'The easiest ride out: bike lane to the sea, then the river path'),
@@ -93,8 +97,34 @@ R = [
   sub=T('La Ruta del Ferro, entre dos monestirs del Ripollès', 'La Ruta del Hierro, entre dos monasterios del Ripollès', 'The Iron Route, between two Ripollès monasteries'),
   tx=T('Una via verda asfaltada i curta que puja suaument per la vall del Ter.', 'Una vía verde asfaltada y corta que sube suavemente por el valle del Ter.', 'A short, paved greenway that climbs gently up the Ter valley.'),
   a='Ripoll', b='Sant Joan de les Abadesses', lv='familia', sf='asfalt', ret=T('Torna a Ripoll pel mateix camí, de baixada.', 'Vuelve a Ripoll por el mismo camino, de bajada.', 'Ride back to Ripoll the same way, downhill.'),
-  av=T('Ara no hi ha tren directe: per les obres de l’R3, entre Barcelona i la Garriga es va en bus, amb molt poc espai per a bicis. La reobertura es preveu per al primer trimestre del 2027.', 'Ahora no hay tren directo: por las obras de la R3, entre Barcelona y La Garriga se va en autobús, con muy poco espacio para bicis. La reapertura se prevé para el primer trimestre de 2027.', 'There is no direct train at the moment: because of works on the R3, Barcelona–La Garriga is covered by bus, with very little room for bikes. Reopening is expected in the first quarter of 2027.')),
-]
+  av=T('Ara no hi ha tren directe: per les obres de l’R3, entre Barcelona i la Garriga es va en bus, amb molt poc espai per a bicis. La reobertura es preveu per al primer trimestre del 2027. Alternativa: tren fins a les Franqueses i 10 km en bici fins a la Garriga.', 'Ahora no hay tren directo: por las obras de la R3, entre Barcelona y La Garriga se va en autobús, con muy poco espacio para bicis. La reapertura se prevé para el primer trimestre de 2027. Alternativa: tren hasta Les Franqueses y 10 km en bici hasta La Garriga.', 'There is no direct train at the moment: because of works on the R3, Barcelona–La Garriga is covered by bus, with very little room for bikes. Reopening is expected in the first quarter of 2027. Alternative: train to Les Franqueses and a 10 km ride to La Garriga.')),
+] + NOVES
+def est(rid, a, b):
+    """tros d'una ruta llarga entre els dos punts més propers a dues estacions de web/tren.json"""
+    S = {s[0]: (s[1] / 1e5, s[2] / 1e5) for s in json.load(open(f'{W}/tren.json'))['st']}; q = []
+    for s in OLD[rid]['segs']: q += dec(s['p'], s.get('e'))
+    i, j = (min(range(len(q)), key=lambda k: hav(q[k], S[n])) for n in (a, b))
+    return q[i:j + 1] if i < j else q[j:i + 1][::-1]
+RL = os.environ.get('RELLEU'); DEM = None   # RELLEU=relleu.tif (codi/dades/relleu.py): posa altitud a les rutes que no en tenen
+if RL:
+    import rasterio; from rasterio.windows import Window
+    DEM = rasterio.open(RL); ESC = float(DEM.tags().get('escala', 1))
+def alt(pts):
+    """altituds del terreny cada ~20 m, suavitzades, i tornades als punts de la ruta"""
+    d = [0]; xs = []; out = []
+    for a, b in zip(pts, pts[1:]): d.append(d[-1] + hav(a, b))
+    la = [p[0] for p in pts]; lo = [p[1] for p in pts]; n = max(2, int(d[-1] / 20)); gx = np.linspace(0, d[-1], n)
+    v = np.array([x[0] for x in DEM.sample(zip(np.interp(gx, d, lo), np.interp(gx, d, la)))], float) * ESC; v[v < -5] = 0
+    k = np.ones(9) / 9; v = np.convolve(np.pad(v, 4, 'edge'), k, 'valid')
+    return [int(round(x)) for x in np.interp(d, gx, v)]
+def perfil(pts, el):
+    prof = [[0.0, el[0]]]; d = 0; ref = el[0]; gain = 0
+    for (a, b), e in zip(zip(pts, pts[1:]), el[1:]):
+        d += hav(a, b) / 1000
+        if d - prof[-1][0] >= .2: prof.append([round(d, 2), e])
+        if e > ref + 5: gain += e - ref; ref = e
+        elif e < ref - 5: ref = e
+    return prof, round(gain), min(el), max(el)
 def dec(p, e=None):
     x = y = 0; o = []
     for i in range(0, len(p), 2):
@@ -139,23 +169,19 @@ for r in R:
         src, url = 'Rodem · OpenStreetMap (ODbL)', 'https://www.openstreetmap.org/copyright'
     else:
         pts = []
-        for rid, si, i0, i1 in r['cut']:
+        if 'est' in r: pts = est(*r['est'])
+        for rid, si, i0, i1 in r.get('cut', ()):
             s = OLD[rid]['segs'][si]; q = dec(s['p'], s.get('e')); n = len(q)
             rev = i0 is None or (i1 is not None and i0 > i1); i0 = (n - 1) if i0 is None else i0; i1 = (n - 1) if i1 is None else i1
             part = q[i1:i0 + 1][::-1] if rev else q[i0:i1 + 1]
             if pts and hav(pts[-1], part[0]) > 400: sys.exit(f"{r['id']}: els trams no enllacen ({hav(pts[-1], part[0]):.0f} m)")
             pts += part
-        src, url = OLD[r['cut'][0][0]]['src'], OLD[r['cut'][0][0]]['srcurl']
+        b0 = r['est'][0] if 'est' in r else r['cut'][0][0]; src, url = OLD[b0]['src'], OLD[b0]['srcurl']
     dist = sum(hav(a, b) for a, b in zip(pts, pts[1:])) / 1000; el = [p[2] for p in pts]; prof = []; gain = lo = hi = None
-    if all(e is not None for e in el):
-        d = 0; ref = el[0]; gain = 0; prof = [[0.0, el[0]]]
-        for a, b in zip(pts, pts[1:]):
-            d += hav(a, b) / 1000
-            if d - prof[-1][0] >= .2: prof.append([round(d, 2), b[2]])
-            if b[2] > ref + 5: gain += b[2] - ref; ref = b[2]
-            elif b[2] < ref - 5: ref = b[2]
-        lo, hi = min(el), max(el); gain = round(gain)
-    ms, cs = places(pts); s = dp(pts, 5 if 'way' in r else 0)
+    s = dp(pts, 5 if 'way' in r else 0)
+    if DEM and any(e is None for e in el): el = alt(pts); m = {p[:2]: e for p, e in zip(pts, el)}; s = [(p[0], p[1], m[p[:2]]) for p in s]
+    if all(e is not None for e in el): prof, gain, lo, hi = perfil(pts, el)
+    ms, cs = places(pts)
     o = {'id': r['id'], 'kind': r['k'], 'name': r['nm']['ca'], 'nm': r['nm'], 'sub': r['sub'], 'tx': r['tx'], 'color': '#e3166f', 'km': round(dist, 1), 'kmcat': round(dist, 1), 'gain': gain, 'emin': lo, 'emax': hi,
          'level': r['lv'], 'surface': r['sf'], 'from': r['a'], 'to': r['b'], 'ret': r['ret'], **({'ln': r['ln'], 'st': r['st']} if 'ln' in r else {}), **({'av': r['av']} if 'av' in r else {}), **ex,
          'coms': cs, 'muns': ms, 'prof': prof, 'segs': [{'l': f"{r['a']} – {r['b']}", 'km': round(dist, 1), 'o': 0.0, 'g': gain, 'p': enc(s), 'e': [p[2] for p in s] if prof else None}], 'src': src, 'srcurl': url}
@@ -164,5 +190,11 @@ for r in R:
         for k in ('gain', 'emin', 'emax', 'prof'): o[k] = o0[k]
         o['segs'] = o0['segs']
     new.append(o); print(f"{r['id']:20} {dist:5.1f} km  ↑{gain}  segur {ex.get('safe', '–')}%  trànsit {ex.get('busy', '–')}%  {len(s)} punts", tr.get(r['id'], {}).get('bad', ''))
-DATA['routes'] = [r for r in DATA['routes'] if r['kind'] not in ('bcn', 'tren')] + new
+base = [r for r in DATA['routes'] if r['kind'] not in ('bcn', 'tren')]
+for r in base:                      # rutes senyalitzades sense perfil
+    if DEM and not r['prof']:
+        Q = [dec(s['p']) for s in r['segs']]; pts = [p for q in Q for p in q]; el = alt(pts); r['prof'], r['gain'], r['emin'], r['emax'] = perfil(pts, el); k = 0
+        for s, q in zip(r['segs'], Q): e = el[k:k + len(q)]; k += len(q); s['e'] = e; s['g'] = perfil(q, e)[1]
+        print(f"{r['id']:20} altitud: ↑{r['gain']} m, {r['emin']}–{r['emax']} m")
+DATA['routes'] = base + new
 json.dump(DATA, open(f'{W}/data.json', 'w'), ensure_ascii=False, separators=(',', ':'))

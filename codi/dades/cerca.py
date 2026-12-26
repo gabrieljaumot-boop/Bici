@@ -15,6 +15,9 @@ GEN = {'carrer', 'avinguda', 'passeig', 'placa', 'rambla', 'ronda', 'via', 'trav
 SERV = ['bicycle_parking', 'bicycle_rental', 'bicycle_repair_station', 'shop', 'drinking_water']
 
 
+NOMS = [('Sant Andreu', ('barri', 'estacio'), 4143500, 219300, ['Sant Andreu de Palomar', 'Sant Andreu del Palomar', 'Sant Andreu Comtal', 'San Andrés de Palomar'])]
+
+
 def norm(s):
     s = unicodedata.normalize('NFD', s); s = ''.join(c for c in s if not unicodedata.combining(c)).lower()
     return re.sub(r'\s+', ' ', re.sub(r"[’'·.,\-/()]", ' ', s)).strip()
@@ -160,7 +163,7 @@ def places(M, P, out, log):
         if m < 0: continue
         nn = norm(n)
         if k == 'poble' and w >= 5 and cen[m] is None and (nn == NM[m] or NM[m] in [norm(a) for a in al]): cen[m] = [y, x]; continue   # és el nucli del municipi: ja surt com a municipi
-        if any(abs(y - a) < 450 and abs(x - b) < 600 for a, b in near[(nn, k)]): continue                                              # node i edifici del mateix lloc
+        if any(abs(y - a) < 700 and abs(x - b) < 900 for a, b in near[(nn, k)]): continue                                              # node i edifici del mateix lloc
         near[(nn, k)].append((y, x)); a = sorted({norm(z) for v in al for z in v.split(';')} - {nn}); o.append([n, k, m, y, x, w] + ([' | '.join(a)] if a else []))
     s = dump(f'{out}/llocs.json', o); log(len(o), 'llocs,', f'{s / 1e6:.2f} MB;', sum(c is not None for c in cen), 'centres de municipi'); return cen
 
@@ -175,8 +178,14 @@ def services(V, out, log):
 
 
 def build(A, segs, log):
-    M = Munis(A.web); sh, mc = streets(M, segs, A.cerca, log); cen = [None] * len(M.names); idx = {'v': 1, 'date': A.data, 'm': M.names}
+    M = Munis(A.web); sh, mc = streets(M, segs, A.cerca, log); idx = {'v': 1, 'date': A.data, 'm': M.names, 'llocs': 1}
+    I = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'icgc_llocs.json'))); P = [[n, k, y, x, w, []] for n, k, y, x, w in I['llocs']]
+    for n, k, y, x, al in NOMS:                            # noms d'ús corrent que l'ICGC no porta
+        for p in P:
+            if p[0] == n and p[1] in k and abs(p[2] - y) < 1500 and abs(p[3] - x) < 1500: p[5] += al
     if A.pbf:
-        P, V = read_places(A.pbf, log); cen = places(M, P, A.cerca, log); idx['llocs'] = 1; idx['serveis'] = services(V, A.serveis, log)
-    Z = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'centres.json'))); cen = [c or Z.get(n) for c, n in zip(cen, M.names)]   # els que no surtin d'OSM, de GeoNames
+        Q, V = read_places(A.pbf, log); idx['serveis'] = services(V, A.serveis, log)
+        P += [q for q in Q if q[1] not in ('estacio', 'metro', 'cim', 'coll')]                # d'OSM: museus, botigues, places, parcs… (estacions i relleu, els oficials)
+    cen = places(M, P, A.cerca, log)
+    cen = [I['centres'].get(n) or c for c, n in zip(cen, M.names)]
     idx.update(c=cen, mc=mc, sh=sh); dump(f'{A.cerca}/index.json', idx)

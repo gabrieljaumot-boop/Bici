@@ -12,7 +12,7 @@ const ctoks=s=>s.split(' ').filter(Boolean);
 function edist(a,b,mx){const n=a.length,m=b.length;if(Math.abs(n-m)>mx)return mx+1;let p2=null,p=Array.from({length:m+1},(_,i)=>i);
   for(let i=1;i<=n;i++){const c=[i];let lo=i;for(let j=1;j<=m;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(p2&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,p2[j-2]+1);c.push(v);if(v<lo)lo=v}if(lo>mx)return mx+1;p2=p;p=c}return p[m]}
 /* com de bé encaixa una paraula escrita amb una del nom: 0 igual · 0,25 comença igual · 1+ amb errades · null no */
-function tokCost(q,w,last){if(q===w)return 0;if(w.startsWith(q)&&(last||q.length>2))return .25;if(q.length<4||w.length<4)return null;const mx=q.length>7?2:1;let d=edist(q,w,mx);if(d<=mx)return .8+d*.5;if(last&&w.length>q.length&&q.length>4){d=edist(q,w.slice(0,q.length),1);if(d<=1)return 1.6}return null}
+function tokCost(q,w,last){if(q===w)return 0;if(w.startsWith(q)&&(last||q.length>2))return .25;if(q.length<4||w.length<4||q[0]!==w[0]&&q[1]!==w[1]&&q[1]!==w[0]&&q[0]!==w[1])return null;const mx=q.length>7?2:1;let d=edist(q,w,mx);if(d<=mx)return .8+d*.5;if(last&&w.length>q.length&&q.length>4){d=edist(q,w.slice(0,q.length),1);if(d<=1)return 1.6}return null}
 /* cost d'un nom sencer per a les paraules buscades; null si alguna paraula important no hi és */
 const ccore=s=>ctoks(s).filter(w=>!CART(w)).join(' ');
 function nameCost(nn,qt,q){if(nn===q)return 0;const W=ctoks(nn),pq=qt.length>1?ccore(q):q,cn=ccore(nn);if(W[0]===qt[0]&&cn===pq)return .02;const used=new Set();let c=nn.startsWith(q)?-.1:.15;
@@ -47,9 +47,9 @@ function cMunis(Q){const out=[];const all=Q.head.filter(t=>t!==Q.num).concat(Q.t
     const core=W.filter((w,i)=>i===0||!CTAIL.includes(w));for(const V of W.length===core.length?[W]:[W,core]){const T=all.filter(x=>!CART(x));if(T.length<=V.length)continue;
       const at=i=>V.every((w,j)=>T[i+j]===w);const i=at(T.length-V.length)?T.length-V.length:at(0)?0:-1;if(i<0)continue;const drop=new Set(T.slice(i,i+V.length));const rest=all.filter(x=>!drop.has(x));while(rest.length&&CART(rest[rest.length-1]))rest.pop();if(!rest.length)continue;out.push({m,rest,n:V.length+Math.min(.9,m.pob/2e6)});break}});
   return out.sort((a,b)=>b.n-a.n||b.m.pob-a.m.pob).slice(0,Q.tail.length?6:3)}
-const CKIND={poble:['',"i-town"],barri:['',"i-area"],indret:['',"i-pin"],metro:['🚇'],estacio:['🚆'],bus:['🚌'],aeroport:['✈️'],platja:['🏖️'],cim:['⛰️'],coll:['🚵'],monument:['🏰'],museu:['🖼️'],mirador:['🔭'],camping:['🏕️'],refugi:['🛖'],'pic-nic':['🧺'],parc:['🌳'],esport:['🏟️'],aigua:['💧'],hospital:['🏥'],universi:['🎓'],equipament:['🏛️'],taller:['🔧']};
+const CKIND={poble:['',"i-town"],barri:['',"i-area"],indret:['',"i-pin"],metro:['🚇'],estacio:['🚆'],bus:['🚌'],aeroport:['✈️'],port:['⚓'],platja:['🏖️'],cim:['⛰️'],coll:['🚵'],monument:['🏰'],museu:['🖼️'],mirador:['🔭'],camping:['🏕️'],refugi:['🛖'],'pic-nic':['🧺'],parc:['🌳'],esport:['🏟️'],aigua:['💧'],hospital:['🏥'],universi:['🎓'],equipament:['🏛️'],taller:['🔧']};
 /* paraules que indiquen un tipus: «estació sants» troba «Sants» de tipus estació */
-const CKW={estacio:['estacio','metro'],metro:['metro'],platja:['platja'],castell:['monument'],hospital:['hospital'],museu:['museu','monument'],parc:['parc'],refugi:['refugi'],coll:['coll'],mirador:['mirador'],camping:['camping'],barri:['barri'],aeroport:['aeroport']};
+const CKW={estacio:['estacio','metro'],metro:['metro'],platja:['platja'],castell:['monument'],hospital:['hospital'],museu:['museu','monument'],parc:['parc'],refugi:['refugi'],coll:['coll'],mirador:['mirador'],camping:['camping'],barri:['barri'],aeroport:['aeroport'],port:['port']};
 const cFocus=()=>{try{if(plan.a&&plan.a.ll&&app.view.v==='plan')return plan.a.ll;if(map&&map.getZoom()>=10){const c=map.getCenter();return[c.lat,c.lng]}}catch(e){}return null};
 const kmTo=(a,b)=>segLen(a[0],a[1],b[0],b[1])/1000;
 /* cerca local: retorna una llista ordenada de {lbl, sub, ll, k, sc} */
@@ -62,7 +62,7 @@ async function cLocal(q,opt={}){
   if(CLL){const kw=qt.length>1?CKW[qt[0]]:null;const tests=[[qt,Q.q,null]];if(kw)tests.push([qt.slice(1).filter((x,i)=>i||!CGEN.has(x)),null,kw]);MU.forEach(x=>{const r=x.rest.filter((y,i)=>i||!CGEN.has(y));if(r.length)tests.push([r,null,null,x.m])});
     if(!Q.num)for(const e of CLL){let b=null;for(const[T,qq,ks,mm]of tests){if(!T.length||ks&&!ks.includes(e.k)||mm&&CIDX.m[e.m]!==mm.n)continue;const s=qq||T.join(' ');let c=nameCost(e.nn,T,s);if(e.al)for(const a of e.al){const v=nameCost(a,T,s);if(v!=null&&(c==null||v+.05<c))c=v+.05}
         if(c!=null&&(ks||mm))c-=.25;if(c!=null&&c<=.02&&T.length>1&&!mm)c-=.6;if(c!=null&&(b==null||c<b))b=c}
-      if(b!=null)push({lbl:e.n,sub:t('ck_'+e.k)+' · '+CIDX.m[e.m],ll:e.ll,emo:CKIND[e.k][0],ic:CKIND[e.k][1],k:'lloc',ki:e.k,sc:b+.3-e.w*.055+far(e.ll)})}}
+      if(b!=null)push({lbl:e.n,sub:t('ck_'+e.k)+' · '+CIDX.m[e.m],ll:e.ll,emo:CKIND[e.k][0],ic:CKIND[e.k][1],k:'lloc',ki:e.k,sc:b+.3-e.w*.055+far(e.ll)-(e.k==='barri'?Math.max(0,Math.log10((MUNN().get(CIDX.m[e.m])||{pob:0}).pob+10)-4)*.14:0)})}}
   /* carrers */
   const tries=[{rest:qt,m:null},...MU.filter(x=>x.rest.length)];const seen=new Set();
   if(CIDX&&!opt.nost)for(const T of tries){const r=T.rest.filter((x,i,a)=>a.length===1||!(i===a.length-1&&CART(x)));const sig=r.filter(x=>!CGEN.has(x)&&!/^\d+$/.test(x));const key=(sig.length?sig:r).slice().sort((a,b)=>b.length-a.length)[0];if(!key||key.length<2)continue;

@@ -17,6 +17,7 @@ const pinIcon=(txt,c)=>L.divIcon({className:'',html:`<div class="pin big" style=
 const getP=w=>typeof w==='number'?plan.vs[w]:plan[w],putP=(w,v)=>{if(typeof w==='number')plan.vs[w]=v;else plan[w]=v};
 const allP=()=>['a',...plan.vs.keys(),'b'];
 function planHash(){const f=p=>p?p.ll[0].toFixed(5)+','+p.ll[1].toFixed(5):'';const vs=plan.vs.filter(Boolean),o=(plan.opt.asf?'a':'')+(plan.opt.flat?'p':'');
+  if(plan.mode==='tren')return'trenbici'+(plan.a||plan.b?'/'+f(plan.a)+'/'+f(plan.b)+'/'+(plan.b?plan.tp:plan.tk):'');
   return'planifica'+(plan.a||plan.b?'/'+f(plan.a)+'/'+(plan.loop?'':f(plan.b))+'/'+plan.prof+(plan.loop?'/l'+plan.loop.km+'-'+plan.loop.seed:vs.length?'/'+vs.map(f).join(';'):o?'/':'')+(o?'/'+o:''):'')}
 const saveHash=()=>history.replaceState(null,'','#'+planHash());
 function setPoint(w,ll,label){if(w!=='a')plan.loop=null;const o={ll,label:label||null};putP(w,o);if(label&&label!==t('pl_mypos')){const rc=store.get('recents',[]).filter(r=>r.label!==label);rc.unshift({ll,label});store.set('recents',rc.slice(0,10))}if(!label)nameFor(ll).then(n=>{if(getP(w)===o){o.label=n;fillInputs()}});drawPins();saveHash();fillInputs();runPlan()}
@@ -30,9 +31,10 @@ function drawPins(){
 /* insereix una parada al lloc de la ruta on fa menys volta */
 function addVia(ll,label){const R=plan.res;let at=plan.vs.length;if(R&&plan.vs.length){const pos=p=>{let b=1e9,bi=0;R.pts.forEach((q,i)=>{const d=(q[0]-p[0])**2+((q[1]-p[1])*.75)**2;if(d<b){b=d;bi=i}});return bi};const me=pos(ll);at=plan.vs.filter(v=>v&&pos(v.ll)<me).length}
   if(plan.vs.filter(Boolean).length>=8){toast(t('pl_maxv'));return}plan.vs=plan.vs.filter(Boolean);plan.vs.splice(at,0,null);Object.keys(plan.mk).forEach(k=>{if(k!=='a'&&k!=='b'){plan.mk[k].remove();delete plan.mk[k]}});plan.vs[at]={ll,label:label||null};showPlan();setPoint(at,ll,label)}
-function clearPlan(){plan.hl&&plan.hl.remove();plan.hl=null;plan.stg&&plan.stg.remove();plan.stg=null;plan.layer&&plan.layer.remove();plan.layer=null;Object.values(plan.mk).forEach(m=>m.remove());plan.mk={}}
+function clearPlan(){trClear();plan.hl&&plan.hl.remove();plan.hl=null;plan.stg&&plan.stg.remove();plan.stg=null;plan.layer&&plan.layer.remove();plan.layer=null;Object.values(plan.mk).forEach(m=>m.remove());plan.mk={}}
 let planSeq=0;
 async function runPlan(keepView){
+  if(plan.mode==='tren')return runTren();
   const vs=plan.vs.filter(Boolean),lp=plan.loop&&plan.a;
   if(!lp&&(!plan.a||!plan.b)){planSeq++;plan.busy=false;plan.err=null;plan.res=null;plan.stg&&plan.stg.remove();plan.layer&&plan.layer.remove();plan.layer=null;renderPlan();return}
   const seq=++planSeq;plan.busy=true;plan.err=null;plan.res=null;plan.prog=null;renderPlan();const prof=plan.prof;
@@ -82,22 +84,25 @@ function showPlan(){
   app.view={v:'plan'};stageSel=null;clearMun();restyle();hideHi();startEnd&&startEnd.remove();
   if(!app.layers.pac){app.layers.pac=true;applyLayers()}
   const row=(w,dot,ph,btn)=>{const id=pidOf(w);return`<div class="plrow"><i class="dot ${typeof w==='number'?'v':w}">${dot}</i><div class="srch"><input id="${id}" type="text" autocomplete="off" spellcheck="false" placeholder="${esc(ph)}" aria-label="${esc(ph)}" aria-controls="${id}res"><div class="results" id="${id}res" role="listbox"></div></div>${btn}</div>`};
+  const tr=plan.mode==='tren';
   const b=panel(`<div class="rhead plhead"><div class="bar"><button class="back" id="pback"><svg><use href="#i-back"/></svg>${esc(t('back'))}</button><span class="hint plsum" id="plsum">${esc(t('pl_title'))}</span></div>
+    <div class="seg full plmode" id="plmode">${[['bici','🚲'],['tren','🚆']].map(([k,e])=>`<button data-m2="${k}" aria-pressed="${plan.mode===k}"><span aria-hidden="true">${e}</span> ${esc(t('md_'+k))}</button>`).join('')}</div>
     <div class="plbox">${row('a','A',t('pl_from'),`<button class="ibtn sm" id="plme" aria-label="${esc(t('pl_me'))}" title="${esc(t('pl_me'))}"><svg><use href="#i-loc"/></svg></button>`)}
     ${plan.vs.map((v,i)=>row(i,i+1,t('pl_via'),`<button class="ibtn sm" data-vx="${i}" aria-label="${esc(t('pl_viax'))}" title="${esc(t('pl_viax'))}"><svg><use href="#i-x"/></svg></button>`)).join('')}
     ${row('b','B',t('pl_to'),`<button class="ibtn sm" id="plsw" aria-label="${esc(t('pl_swap'))}" title="${esc(t('pl_swap'))}">${ARROWS}</button>`)}</div>
-    ${plan.vs.length<8?`<button class="pladdv" id="pladdv">+ ${esc(t('pl_addv'))}</button>`:''}<div class="seg full sm plprof" id="plprof">${CHAIN.map(k=>`<button data-p="${k}" aria-pressed="${plan.prof===k}">${esc(t('pl_p_'+k))}</button>`).join('')}</div>
-    <div class="plopt" id="plopt">${[['asf','🛣️'],['flat','⛰️']].map(([k,e])=>`<button class="chip" data-o="${k}" aria-pressed="${!!plan.opt[k]}"><span aria-hidden="true">${e}</span> ${esc(t('pl_o_'+k))}</button>`).join('')}</div></div>
+    ${tr?'':`${plan.vs.length<8?`<button class="pladdv" id="pladdv">+ ${esc(t('pl_addv'))}</button>`:''}<div class="seg full sm plprof" id="plprof">${CHAIN.map(k=>`<button data-p="${k}" aria-pressed="${plan.prof===k}">${esc(t('pl_p_'+k))}</button>`).join('')}</div>
+    <div class="plopt" id="plopt">${[['asf','🛣️'],['flat','⛰️']].map(([k,e])=>`<button class="chip" data-o="${k}" aria-pressed="${!!plan.opt[k]}"><span aria-hidden="true">${e}</span> ${esc(t('pl_o_'+k))}</button>`).join('')}</div>`}</div>
     <div id="plout" aria-live="polite"></div>`);
   $('#pback').onclick=()=>{location.hash='mapa'};
   $('#plsw').onclick=()=>{const x=plan.a;plan.a=plan.b;plan.b=x;plan.vs.reverse();drawPins();saveHash();fillInputs();runPlan()};
   $('#plme').onclick=()=>locate(ll=>setPoint('a',ll,t('pl_mypos')));
-  $('#plprof').querySelectorAll('button').forEach(x=>x.onclick=()=>{plan.prof=x.dataset.p;store.set('prof',plan.prof);$('#plprof').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===x));saveHash();runPlan(1)});
-  $('#plopt').querySelectorAll('button').forEach(x=>x.onclick=()=>{const k=x.dataset.o;plan.opt={...plan.opt,[k]:!plan.opt[k]};store.set('popt',plan.opt);x.setAttribute('aria-pressed',plan.opt[k]);saveHash();runPlan(1)});
+  $('#plmode').querySelectorAll('button').forEach(x=>x.onclick=()=>setPM(x.dataset.m2));
+  if(!tr)$('#plprof').querySelectorAll('button').forEach(x=>x.onclick=()=>{plan.prof=x.dataset.p;store.set('prof',plan.prof);$('#plprof').querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===x));saveHash();runPlan(1)});
+  if(!tr)$('#plopt').querySelectorAll('button').forEach(x=>x.onclick=()=>{const k=x.dataset.o;plan.opt={...plan.opt,[k]:!plan.opt[k]};store.set('popt',plan.opt);x.setAttribute('aria-pressed',plan.opt[k]);saveHash();runPlan(1)});
   allP().forEach(bindPlace);
   b.querySelectorAll('[data-vx]').forEach(x=>x.onclick=()=>{const had=plan.vs[+x.dataset.vx];plan.vs.splice(+x.dataset.vx,1);drawPins();saveHash();showPlan();if(had)runPlan(1)});
   $('#pladdv')&&($('#pladdv').onclick=()=>{plan.vs.push(null);plan.loop=null;showPlan();setTimeout(()=>{const e=$('#'+pidOf(plan.vs.length-1));e&&e.focus()},50)});
-  fillInputs();drawPins();renderPlan();
+  fillInputs();drawPins();renderPlan();drawStations();
   if(plan.loop&&$('#plb')){$('#plb').value='';$('#plb').placeholder='🔁 '+t('lp_lbl',{k:plan.loop.km})+' — '+t('pl_to');}
   if(!plan.a&&!plan.b)setTimeout(()=>{if(innerWidth>760)$('#pla')&&$('#pla').focus()},60);
   if(!plan.a&&!plan.b&&!INFRAME){cIdx().catch(()=>{});const c=map.getCenter();if(map.getZoom()>=12)xTile(Math.floor(c.lat/PT),Math.floor(c.lng/PT)).catch(()=>{})}
@@ -118,7 +123,7 @@ function stagesOf(R,km){const n=Math.max(1,Math.ceil(R.dist/1000/km-.15));if(n<2
     return{x0:a,x1:x,i0,i1,from:munAt(R.pts[i0]).n,to:munAt(R.pts[i1]).n,d:x-a,up,t:R.time*(x-a)/R.dist}})}
 function drawStages(R,S){plan.stg&&plan.stg.remove();plan.stg=null;if(S.length<2)return;plan.stg=L.layerGroup(S.slice(0,-1).map((s,i)=>L.marker(R.pts[s.i1],{pane:'top',interactive:false,icon:L.divIcon({className:'',html:`<div class="stgm">🛏️ ${i+1}</div>`,iconSize:[44,24],iconAnchor:[22,12]})}))).addTo(map)}
 function renderPlan(){
-  const o=$('#plout');if(!o||app.view.v!=='plan')return;const R=plan.res;
+  const o=$('#plout');if(!o||app.view.v!=='plan')return;if(plan.mode==='tren'){renderTren(o);return}const R=plan.res;
   if(!R)$('#plprof')&&$('#plprof').querySelectorAll('button').forEach(b=>{b.textContent=t('pl_p_'+b.dataset.p)});
   if(plan.busy){const far=plan.a&&plan.b&&kmTo(plan.a.ll,plan.b.ll);o.innerHTML=`<div class="plbusy"><div class="bar"><i id="plprog"></i></div><p class="hint">${esc(t(far>25?'pl_busy_l':'pl_busy'))} <span id="plprogt"></span></p></div>`;renderProg();return}
   if(plan.err){const c=T.ca['pl_e_'+plan.err]?plan.err:'net';o.innerHTML=`<p class="note" role="alert">${esc(t('pl_e_'+c))}</p>${['net','none','out'].includes(c)?`<button class="btn ghost" id="plretry" style="width:100%;margin-top:10px">${esc(t('pl_retry'))}</button>`:''}`;$('#plretry')&&($('#plretry').onclick=()=>runPlan());return}
@@ -155,6 +160,7 @@ function renderPlan(){
     ${S.length>1?`<div class="stages">${S.map((s,i)=>`<button class="stage" data-sg="${i}"><span class="no">${i+1}</span><span>${esc(s.from+' → '+s.to)}<small>${s.up!=null?'↑ '+fmt(Math.round(s.up/10)*10)+' m · ':''}${fmtMin2(rT(s.t))}</small></span><span class="k">${fmtD(s.d)}</span></button>`).join('')}</div>`:`<p class="hint">${esc(t('pl_oneday'))}</p>`}`:''}
    ${tw.length>2?`<div class="sech"><h3>${esc(t('pl_towns'))}</h3><span class="hint">${tw.length}</span></div><div class="pltw">${tw.map((q,i)=>`<button data-tw="${i}">${esc(q.m.n)}<small>km ${fmt(Math.round(q.x0/1000))}</small></button>`).join('<i>›</i>')}</div>`:''}
    <div id="plpark"></div>
+   <div id="pltr"></div>
    <div id="plwx"></div>
    <div class="sech"><h3>${esc(t('pl_steps'))}</h3><span class="hint">${nS}</span></div>
    <ol class="plsteps${nS>lim+5?' cut':''}" id="plsteps">${R.steps.map((s,i)=>`<li data-i="${i}"${nS>lim+5&&i>=lim?' class="ex"':''}><span class="tn g-${GRP[s.c]}">${TURN[i===0?'start':s.turn]}</span><span>${esc(stepText(s,i))}</span><span class="k">${fmtD(s.d)}</span></li>`).join('')}<li class="fin"><span class="tn">●</span><span>${esc(t('pl_arrive',{v:plan.b&&plan.b.label?' · '+plan.b.label:''}))}</span><span></span></li></ol>
@@ -171,7 +177,7 @@ function renderPlan(){
   o.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{plan.day=Math.max(30,Math.min(150,plan.day+ +b.dataset.dk));store.set('pday',plan.day);const y=$('#pbody').scrollTop;renderPlan();$('#pbody').scrollTop=y});
   o.querySelectorAll('[data-sg]').forEach(b=>b.onclick=()=>{const s=S[+b.dataset.sg];const on=b.getAttribute('aria-current')==='true';o.querySelectorAll('[data-sg]').forEach(x=>x.setAttribute('aria-current',x===b&&!on));if(on){plan.hl&&plan.hl.remove();plan.hl=null;fit(L.latLngBounds(R.pts))}else seg(s.i0,s.i1)});
   o.querySelectorAll('[data-tw]').forEach(b=>b.onclick=()=>{const q=tw[+b.dataset.tw];map.setView(R.pts[idxAt(R,(q.x0+q.x1)/2)],14);if(innerWidth<=760)sheet('peek')});
-  elevFor(R).then(()=>drawElev(R)).catch(()=>{});parkNear(R);wxFor(R);
+  elevFor(R).then(()=>drawElev(R)).catch(()=>{});parkNear(R);wxFor(R);trForRoute(R);
   o.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const P=store.get('places',{});P[b.dataset.sv]={ll:plan.b.ll,label:plan.b.label};store.set('places',P);toast(t('pl_saved',{k:t('pl_'+b.dataset.sv)}))});
   $('#pldl').onclick=()=>planGpx(R);
   $('#plsh').onclick=async()=>{const u=location.href.split('#')[0]+'#'+planHash();try{if(navigator.share&&window.self===window.top){await navigator.share({title:'Rodem',text:(plan.a&&plan.a.label||'A')+' → '+(plan.b&&plan.b.label||'B')+': '+fmtMin2(time)+' · '+fmtD(R.dist),url:u});return}await navigator.clipboard.writeText(u);toast(t('p_copied'))}catch(e){if(!e||e.name!=='AbortError')toast(u)}};
@@ -196,7 +202,7 @@ function initPlanMap(){
 }
 function ctxMenu(latlng){
   ctxPop&&ctxPop.remove();const ll=[latlng.lat,latlng.lng];
-  const el=document.createElement('div');el.className='ctx';el.innerHTML=`<button data-w="a"><i class="dot a">A</i>${esc(t('pl_from_here'))}</button><button data-w="b"><i class="dot b">B</i>${esc(t('pl_to_here'))}</button>${app.view.v==='plan'&&plan.a&&plan.b&&!plan.loop?`<button data-w="v"><i class="dot v">+</i>${esc(t('pl_via_here'))}</button>`:''}`;
+  const el=document.createElement('div');el.className='ctx';el.innerHTML=`<button data-w="a"><i class="dot a">A</i>${esc(t('pl_from_here'))}</button><button data-w="b"><i class="dot b">B</i>${esc(t('pl_to_here'))}</button>${app.view.v==='plan'&&plan.mode==='bici'&&plan.a&&plan.b&&!plan.loop?`<button data-w="v"><i class="dot v">+</i>${esc(t('pl_via_here'))}</button>`:''}`;
   el.querySelectorAll('button').forEach(b=>b.onclick=ev=>{ev.stopPropagation();ctxPop.remove();const w=b.dataset.w;if(w==='v'){addVia(ll);return}if(app.view.v!=='plan'){plan.res=null;location.hash='planifica';setTimeout(()=>setPoint(w,ll),30)}else setPoint(w,ll)});
   ctxPop=L.popup({closeButton:false,className:'ctxpop',offset:[0,-4]}).setLatLng(latlng).setContent(el).openOn(map);
 }
@@ -313,7 +319,7 @@ const EXR=[[['Castelldefels',41.2800,1.9770],['Blanes',41.6740,2.7900]],[['Estac
 function planRecentList(){const r=store.get('routes',[]);return r.length?r:EXR.map(([x,y])=>({a:{ll:[x[1],x[2]],label:x[0]},b:{ll:[y[1],y[2]],label:y[0]},ex:1}))}
 function planRecentHtml(){const L0=planRecentList();const ex=L0[0]&&L0[0].ex;return`<div class="sech"><h3>${esc(t(ex?'pl_examples':'pl_recents'))}</h3></div><div class="plrec">${L0.map((x,i)=>`<button data-rr="${i}"><svg><use href="#${ex?'i-route':'i-clock'}"/></svg><span><b>${esc(x.a.label)}</b><i>→</i><b>${esc(x.b.label)}</b>${x.km?`<i>${fmt(x.km)} km</i>`:''}</span></button>`).join('')}</div>`}
 
-/* --- perfil d'altitud (Open-Meteo, Copernicus DEM; alternativa: Open Topo Data) --- */
+/* --- perfil d'altitud quan la xarxa no en porta (Open-Meteo; alternativa: Open Topo Data) --- */
 async function elevFor(R){
   if(R.el)return R.el;if(INFRAME)throw 0;
   const n=Math.min(R.dist>20000?300:100,Math.max(12,Math.round(R.dist/60)));const tot=R.dist;const s=[],d=[];let j=0;

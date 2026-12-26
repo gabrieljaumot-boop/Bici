@@ -224,10 +224,11 @@ const bearing=(a,b)=>brgOf(a[0],a[1],b[0],b[1])*180/Math.PI;
 /* de les arestes a peces {p:[[lat,lon]…], c, nm, d, up, dn, u, rt, h:[altitud inicial, final]} */
 function pieces(G,es){return es.map(e=>{const p=pairPts(G,e>>1);if(e&1)p.reverse();const a=G.to[e^1],b=G.to[e];return{p,c:G.rev[e]?8:G.cl[e],rev:!!G.rev[e],nm:G.names[G.wn[e]]||'',d:G.len[e],up:G.up[e],dn:G.up[e^1],u:G.su[e]&3,rt:G.su[e]>>2,h:G.hasEl?[G.el[a],G.el[b]]:null}})}
 function describe(P){
-  const pts=[P[0].p[0]],segs=[],by={cyc:0,pac:0,calm:0,busy:0,walk:0},cum=[0],sf=[0,0,0];let dist=0,time=0,up=0,dn=0,rt=0,fast=0;const prof=P[0].h?[[0,P[0].h[0]]]:null;const at=[];
+  const pts=[P[0].p[0]],segs=[],by={cyc:0,pac:0,calm:0,busy:0,walk:0},cum=[0],sf=[0,0,0];let dist=0,time=0,up=0,dn=0,rt=0,fast=0,inU=0;const prof=P[0].h?[[0,P[0].h[0]]]:null;const at=[];
   P.forEach(q=>{at.push(pts.length-1);const g=GRP[q.c];let L=0;for(let i=1;i<q.p.length;i++)L+=segLen(q.p[i-1][0],q.p[i-1][1],q.p[i][0],q.p[i][1]);const k=L?q.d/L:0;
     for(let i=1;i<q.p.length;i++){const d=segLen(q.p[i-1][0],q.p[i-1][1],q.p[i][0],q.p[i][1])*k;pts.push(q.p[i]);cum.push(cum[cum.length-1]+d)}
-    dist+=q.d;by[g]+=q.d;sf[q.u]+=q.d;if(q.rt)rt+=q.d;if(q.c===11)fast+=q.d;up+=q.up;dn+=q.dn;time+=q.d/1000/(SPD[q.c]*SPDU[q.u])+q.up/VAM;
+    dist+=q.d;by[g]+=q.d;sf[q.u]+=q.d;if(q.rt)rt+=q.d;if(q.c===11)fast+=q.d;up+=q.up;dn+=q.dn;time+=q.d/1000/(SPD[q.c]*SPDU[q.u]);
+    if(q.h){const x=q.up-Math.max(0,q.h[1]-q.h[0]);if(x>3)inU+=x}
     if(prof&&q.h)prof.push([dist,q.h[1]]);
     const l=segs[segs.length-1];if(l&&l.g===g)l.ll.push(...q.p.slice(1));else segs.push({g,ll:q.p.slice()})});
   /* indicacions: agrupa per nom de via i tipus */
@@ -238,6 +239,9 @@ function describe(P){
   for(let i=1;i<runs.length-1;i++){const r=runs[i];if(r.d<lim&&!r.nm||r.d<15){eat(i);i--}}
   for(let i=1;i<runs.length;i++){const p=runs[i-1],r=runs[i];if(p.nm===r.nm&&(p.nm||GRP[p.c]===GRP[r.c])){eat(i);i--}}
   const steps=runs.map((r,i)=>{let turn='start';if(i>0){let d=r.b0-runs[i-1].b1;while(d>180)d-=360;while(d<-180)d+=360;const a=Math.abs(d);turn=a<25?'str':a<60?(d>0?'sr':'sl'):a<150?(d>0?'r':'l'):'u'}return{turn,nm:r.nm,c:r.rev?8:r.c,d:r.d,at:r.start,i:r.i}});
+  /* desnivell: només compten les pujades de més de 4 m seguits; sumar cada tram inflaria el total amb el soroll del terreny */
+  if(prof){up=inU;let ref=prof[0][1];prof.forEach(([,v])=>{if(v>ref+4){up+=v-ref;ref=v}else if(v<ref-4)ref=v});dn=Math.max(0,up-(prof[prof.length-1][1]-prof[0][1]))}
+  time+=up/VAM;
   const R={pts,segs,dist,time,by,steps,cum,sf,rt,fast};
   if(prof){R.up=up;R.dn=dn;R.el=profile(prof,dist,up,dn)}
   return R}

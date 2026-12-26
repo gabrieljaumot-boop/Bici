@@ -1,6 +1,6 @@
 name: Carrers, desnivells i cercador (tot Catalunya)
 
-# Baixa l'extracte d'OpenStreetMap de tot Catalunya (Geofabrik, uns 240 MB) i el relleu (Copernicus)
+# Baixa l'extracte d'OpenStreetMap de tot Catalunya (Geofabrik, uns 240 MB) i el relleu (ICGC, 5 m)
 # i en genera la xarxa del planificador, l'índex del cercador i els serveis per a la bici.
 # Una sola descàrrega: ja no depèn dels límits d'Overpass i no va zona per zona.
 #
@@ -49,9 +49,9 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: /tmp/dem
-          key: relleu-copernicus-30m-v1
+          key: relleu-icgc-5m-v1
       - name: Baixa el relleu (només el primer cop)
-        run: python3 codi/dades/relleu.py /tmp/dem/relleu.tif
+        run: python3 codi/dades/relleu.py /tmp/dem/relleu.tif /tmp/tessel
       - name: Genera les dades
         run: python3 codi/dades/catalunya.py --pbf /tmp/d/cat.osm.pbf --dem /tmp/dem/relleu.tif --out /tmp/n/xarxa --cerca /tmp/n/cerca --serveis /tmp/n/serveis | tee /tmp/registre.txt
       - name: Comprova-les

@@ -29,7 +29,7 @@ Un cop publicada, obre `https://mapabicicatalunya.com/#prova-planificador`: calc
 
 ## Dades
 
-Carrils: [carrilbici.opendata.cat](https://carrilbici.opendata.cat/) a partir d'OpenStreetMap (ODbL). Carrers, llocs i serveis: extracte d'OpenStreetMap de Geofabrik. Relleu: Copernicus DEM GLO-30. Centres de poble: OpenStreetMap i GeoNames (CC BY 4.0). Adreces amb número: geocodificador de l'ICGC i Photon. Límits: ICGC/IGN. Barcelona: Open Data BCN. AMB.
+Carrils: [carrilbici.opendata.cat](https://carrilbici.opendata.cat/) a partir d'OpenStreetMap (ODbL). Carrers, llocs i serveis: extracte d'OpenStreetMap de Geofabrik. Relleu, centres de poble i topònims: ICGC (CC BY 4.0). Adreces amb número: geocodificador de l'ICGC i Photon. Límits: ICGC/IGN. Barcelona: Open Data BCN. AMB.
 
 ## Actualitzacions automàtiques (GitHub Actions)
 
@@ -46,16 +46,18 @@ python3 codi/build/build_html.py   # app, portades i sw.js
 python3 codi/build/gen_pages.py    # pàgines de municipis, comarques, rutes i sitemap
 ```
 
-Sortides des de Barcelona (en bici i tren + bici): es defineixen a `codi/build/rutes_bcn.py`; després d'editar-les, executa'l i regenera. El desnivell el calcula `web/eines/elevacio.py`.
+Sortides des de Barcelona (en bici i tren + bici): es defineixen a `codi/build/rutes_bcn.py` i `codi/build/rutes_tren.py`; després d'editar-les, executa `RELLEU=relleu.tif python3 codi/build/rutes_bcn.py` i regenera. El relleu el baixa `python3 codi/dades/relleu.py relleu.tif cau`.
 
 ## Com funciona el planificador
 
 - `codi/src/motor.js` — el motor (graf, A*, voltes, BRouter de reserva). Corre en un Web Worker.
 - `codi/src/cerca.js` — el cercador: primer al mòbil (llocs i carrers), després ICGC i Photon.
 - `codi/src/planner.js` — estat i pantalla.
+- `codi/src/tren.js` — tren + bici: combinacions, escapades i estacions. Les línies són a `web/tren.json`, que genera `codi/dades/tren.py` (amb les obres vigents: cal revisar-les quan canviï el servei). Els minuts de tren són aproximats; no hi ha horaris.
+- `codi/dades/llocs.py` — pobles, barris i estacions oficials de l'ICGC per al cercador (`icgc_llocs.json`).
 - `codi/dades/catalunya.py` — genera `xarxa/`, `cerca/` i `serveis/`. En trajectes de més de 30 teules, l'app carrega tot el detall només a 5 km de cada punt, i entremig la xarxa de llarga distància: els trams que fan servir els camins òptims de tots els perfils.
 - Mentre l'índex digui `"parcial": 1`, només hi ha carrers propis d'algunes zones; per a la resta, l'app fa servir BRouter.
 
-Proves: `node codi/proves/motor_test.js`, `node codi/proves/llarga_vs_detall.js` i `node codi/proves/cerca_test.js`.
+Proves: `node codi/proves/motor_test.js`, `node codi/proves/llarga_vs_detall.js`, `node codi/proves/cerca_test.js` i `node codi/proves/tren_test.js`.
 
 Nota: `analysis.py`, `process_osm.py` i `build_data.py` són els scripts de la primera càrrega i encara tenen rutes absolutes; el dia a dia el fa `web/eines/actualitza.py`.

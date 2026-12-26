@@ -169,10 +169,8 @@ class Dem:
     def __init__(s, path):
         import rasterio
         from scipy import ndimage as N
-        with rasterio.open(path) as r: a = r.read(1).astype('f4'); s.t = r.transform
-        a[~np.isfinite(a) | (a < -50) | (a > 3500)] = 0
-        # el model inclou edificis i arbres: una obertura morfològica els treu i conserva els pendents
-        a = N.grey_opening(a, size=(5, 5)); s.a = N.gaussian_filter(a, 1.0); log('relleu', a.shape, 'màx', int(a.max()))
+        with rasterio.open(path) as r: a = r.read(1).astype('f4') * float(r.tags().get('escala', 1)); s.t = r.transform      # l'ICGC va en decímetres
+        a[~np.isfinite(a) | (a < -50) | (a > 3500)] = 0; s.a = N.gaussian_filter(a, .7); log('relleu', a.shape, 'màx', int(a.max()))
 
     def at(s, y, x):
         """Altitud (bilineal) en coordenades 1e-5."""

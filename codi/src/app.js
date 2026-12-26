@@ -15,7 +15,7 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem('rodem_'+k))??d
 let pace=store.get('pace',1),saved=store.get('saved',[]);
 const PACES=[[12,400],[16,600],[22,900]];
 const hoursFor=(km,g)=>km/PACES[pace][0]+(g||0)/PACES[pace][1];
-const fmtH=h=>{if(h>=9){const d=Math.ceil(h/5);return`${fmt(Math.round(h))} h · ${d} ${t('days')}`}const hh=Math.floor(h),mm=Math.round((h-hh)*60/5)*5;return hh?`${hh} h${mm?' '+mm+' min':''}`:`${mm} min`};
+const fmtH=h=>{if(h>=9){const d=Math.ceil(h/5);return`${fmt(Math.round(h))} h · ${d} ${t('days')}`}const m5=Math.round(h*12)*5,hh=Math.floor(m5/60),mm=m5%60;return hh?`${hh} h${mm?' '+mm+' min':''}`:`${mm} min`};
 /* colours: resolve css vars to real colours for canvas */
 const _cs=document.createElement('span');_cs.style.display='none';document.body.appendChild(_cs);
 const css=v=>{_cs.style.color='var('+v+')';return getComputedStyle(_cs).color};
@@ -139,7 +139,7 @@ function renderSort(){const box=$('#sorts');if(!box)return;
   $('#sofilter').innerHTML=['bcn','tren'].map(k=>`<button data-s="${k}" aria-pressed="${so===k}">${k==='bcn'?'🚲':'🚆'} ${esc(t('so_'+k))}</button>`).join('');
   $('#sofilter').querySelectorAll('button').forEach(b=>b.onclick=()=>{so=b.dataset.s;store.set('sortides',so);renderSort();box.scrollLeft=0});
   box.innerHTML=D.routes.filter(r=>r.kind===so).map(cardHtml).join('');bindCards(box);
-  $('#sonote').innerHTML=so==='tren'?`<b>${esc(t('so_rules'))}</b> ${esc(t('so_rules_p'))} <a href="https://rodalies.gencat.cat/${lang==='en'?'en':lang}/alteracions_del_servei/" target="_blank" rel="noopener">${esc(t('so_status'))}</a> · <a class="noframe" href="${({ca:'sortides-bici-barcelona.html',es:'es/excursiones-bici-barcelona.html',en:'en/bike-rides-from-barcelona.html'})[lang]}">${esc(t('so_all'))}</a>`:`${esc(t('so_calc'))} <a class="noframe" href="${({ca:'sortides-bici-barcelona.html',es:'es/excursiones-bici-barcelona.html',en:'en/bike-rides-from-barcelona.html'})[lang]}">${esc(t('so_all'))}</a>`}
+  $('#sonote').innerHTML=so==='tren'?`<a class="btn pink socta" href="#trenbici">🚆 ${esc(t('tr_cta'))}</a><b>${esc(t('so_rules'))}</b> ${esc(t('so_rules_p'))} <a href="https://rodalies.gencat.cat/${lang==='en'?'en':lang}/alteracions_del_servei/" target="_blank" rel="noopener">${esc(t('so_status'))}</a> · <a class="noframe" href="${({ca:'sortides-bici-barcelona.html',es:'es/excursiones-bici-barcelona.html',en:'en/bike-rides-from-barcelona.html'})[lang]}">${esc(t('so_all'))}</a>`:`${esc(t('so_calc'))} <a class="noframe" href="${({ca:'sortides-bici-barcelona.html',es:'es/excursiones-bici-barcelona.html',en:'en/bike-rides-from-barcelona.html'})[lang]}">${esc(t('so_all'))}</a>`}
 const FILT={all:()=>true,fam:r=>r.kind==='verda'||r.level==='familia',tour:r=>r.kind==='gran',verda:r=>r.kind==='verda'};
 function renderFilter(){
   $('#rfilter').innerHTML=[['all','f_all'],['fam','f_fam'],['tour','f_tour'],['verda','f_verda']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${rf===k}">${esc(t(l))}</button>`).join('');
@@ -292,7 +292,7 @@ function renderPhone2(){const box=$('#phone2');if(!box)return;if(!LANES)nearVis(
   const m=MUN.find(x=>x.n==='Barcelona');const b=[2.14,41.372,2.2,41.418];
   box.innerHTML=phoneSvg(b,300,470,70)+`<div class="sbar"><svg><use href="#i-search"/></svg>Eixample</div><div class="sheet"><b>${esc(t('off_saved_b'))}</b><small>Barcelona · ${fmt(m.km)} km · ${fmt(m.trams)} ${esc(t('m_trams'))}</small><div class="kv3"><div><strong>✓</strong>offline</div><div><strong>${fmt(S.tot.nl)}</strong>${esc(t('nav_data').toLowerCase())}</div><div><strong>${fmt(S.tot.km)}</strong>km</div></div></div>`}
 function renderSources(){
-  $('#srclist').innerHTML=[['carrilbici.opendata.cat · OpenStreetMap (ODbL)','https://carrilbici.opendata.cat/'],['Ajuntament de Barcelona · Open Data BCN','https://opendata-ajuntament.barcelona.cat/data/ca/dataset/carril-bici'],['AMB · Bicivia','https://www.amb.cat/'],['ICGC / IGN · límits municipals','https://github.com/ArnauInes/geometries_cat_bcn_2024'],['ICGC · geocodificador','https://www.icgc.cat/en/Tools-and-viewers/Tools/ICGC-Geocoder'],['Geofabrik · extractes d’OpenStreetMap','https://download.geofabrik.de/'],['Copernicus DEM GLO-30 © DLR e.V. 2010–2014, © Airbus Defence and Space GmbH 2014–2018 (UE, ESA)','https://dataspace.copernicus.eu/'],['GeoNames (CC BY 4.0) · centres de poble','https://www.geonames.org/'],['BRouter · rutes de reserva','https://brouter.de/'],['Photon · Komoot','https://photon.komoot.io/'],...[...new Map(D.routes.map(r=>[r.src,r.srcurl])).entries()]].map(([n,u])=>`<li><a href="${esc(u)}">${esc(n)}</a></li>`).join('');
+  $('#srclist').innerHTML=[['carrilbici.opendata.cat · OpenStreetMap (ODbL)','https://carrilbici.opendata.cat/'],['Ajuntament de Barcelona · Open Data BCN','https://opendata-ajuntament.barcelona.cat/data/ca/dataset/carril-bici'],['AMB · Bicivia','https://www.amb.cat/'],['ICGC / IGN · límits municipals','https://github.com/ArnauInes/geometries_cat_bcn_2024'],['ICGC · relleu i topònims (CC BY 4.0)','https://www.icgc.cat/'],['ICGC · geocodificador','https://www.icgc.cat/en/Tools-and-viewers/Tools/ICGC-Geocoder'],['Geofabrik · extractes d’OpenStreetMap','https://download.geofabrik.de/'],['BRouter · rutes de reserva','https://brouter.de/'],['Photon · Komoot','https://photon.komoot.io/'],...[...new Map(D.routes.map(r=>[r.src,r.srcurl])).entries()]].map(([n,u])=>`<li><a href="${esc(u)}">${esc(n)}</a></li>`).join('');
 }
 $('#notify').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,out=$('#n_out');out.className='msg';
@@ -383,6 +383,7 @@ const ICGC='https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/estandar
 const isDark=()=>{const th=document.documentElement.dataset.theme;return th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 let lastZB=null;
 function zoomStuff(){
+  drawStations();
   const z=map.getZoom();const zb=z>=13?3:z>=12?2:z>=11?1:0;if(zb!==lastZB){lastZB=zb;restyleDens();if(app.view.v==='mun')hiMun(app.view.id)}const tl=tilesOn();z>=8&&z<11&&!tl?labelL.addTo(map):labelL.remove();restyleOSM();
   if(z>=11&&z<14&&!tl){const bb=map.getBounds();const vis=MUN.filter(m=>bb.contains([m.y,m.x]));if(vis.length<90){munLabelL.clearLayers();vis.forEach(m=>munLabelL.addLayer(L.marker([m.y,m.x],{interactive:false,pane:'top',icon:L.divIcon({className:'clabel mun',html:esc(m.n),iconSize:null})})));munLabelL.addTo(map)}else munLabelL.remove()}else munLabelL.remove();
   if(osmLayer){app.layers.osm?osmLayer.addTo(map):osmLayer.remove()}
@@ -391,7 +392,8 @@ function zoomStuff(){
 }
 function padTL(){return innerWidth>760?[440,30]:[24,64]}
 function padBR(){return innerWidth>760?[80,20]:[70,Math.round(innerHeight*.5)]}
-function fit(b){map.fitBounds(b,{paddingTopLeft:padTL(),paddingBottomRight:padBR(),maxZoom:15})}
+/* en obrir un enllaç directe, el mapa encara té la mida de la portada: cal remesurar-lo o l'enquadrament surt malament */
+function fit(b){map.invalidateSize({animate:false,pan:false});map.fitBounds(b,{paddingTopLeft:padTL(),paddingBottomRight:padBR(),maxZoom:15})}
 function ensureOSM(){
   if(osmLayer||osmReq||!app.layers.osm)return;
   osmReq=fetch('osm.json').then(r=>r.ok?r.json():null).then(o=>{if(!o)return;OSM=o;
@@ -412,13 +414,14 @@ function applyLayers(){
   $('#app')&&$('#app').classList.toggle('nolbl',!!app.layers.nolbl);
   if(app.layers.base&&tilesOk){const dk=isDark();if(!tiles||tiles._dk!==dk){tiles&&tiles.remove();tileLabels&&tileLabels.remove();if(CARTO_KEY){const o={maxZoom:20,subdomains:'abcd',detectRetina:true};tiles=L.tileLayer(CARTO(dk?'dark_nolabels':'voyager_nolabels'),{...o,attribution:'© OpenStreetMap · © CARTO'});tileLabels=L.tileLayer(CARTO(dk?'dark_only_labels':'voyager_only_labels'),{...o,pane:'labels'})}else{tiles=L.tileLayer(ICGC,{maxZoom:20,maxNativeZoom:20,className:dk?'tdark':'tlight',attribution:'Mapa de fons © <a href="https://www.icgc.cat">ICGC</a> · © OpenStreetMap'});tileLabels=L.layerGroup()}tiles._dk=dk}tiles.addTo(map);tileLabels.addTo(map)}else{tiles&&tiles.remove();tileLabels&&tileLabels.remove()}
   restyleDens();if(map)zoomStuff();
+  if(typeof drawStations==='function'&&app.ready)drawStations();
   store.set('layers3',app.layers);
 }
 const LT=[['seg','--blue',''],['carril','--blue','6 4'],['cami','--green',''],['comp','#8a9aa3','2 5']];
 const PRESETS={lanes:{osm:1,t_seg:1,t_carril:1,t_cami:1,t_comp:0,pac:0,poi:0,gran:0,verda:0,urba:0,obres:0,ronda:0,dens:0},
   move:{osm:1,t_seg:1,t_carril:1,t_cami:1,t_comp:1,pac:1,poi:1,gran:0,verda:0,urba:0,obres:0,ronda:0,dens:0},
   leisure:{osm:1,t_seg:1,t_carril:1,t_cami:1,t_comp:0,pac:0,poi:0,gran:1,verda:1,urba:0,obres:0,ronda:1,dens:0},
-  all:{osm:1,t_seg:1,t_carril:1,t_cami:1,t_comp:1,pac:1,poi:1,gran:1,verda:1,urba:1,obres:1,ronda:1,dens:1}};
+  all:{osm:1,t_seg:1,t_carril:1,t_cami:1,t_comp:1,pac:1,poi:1,gran:1,verda:1,urba:1,obres:1,ronda:1,dens:1,tren:1}};
 function curPreset(){return Object.keys(PRESETS).find(k=>Object.entries(PRESETS[k]).every(([x,v])=>!!app.layers[x]===!!v))||null}
 function setPreset(k){Object.assign(app.layers,Object.fromEntries(Object.entries(PRESETS[k]).map(([x,v])=>[x,!!v])));renderPop();applyLayers();renderLegend();renderChips()}
 function lt(k){return app.layers['t_'+k]!==false}
@@ -429,7 +432,7 @@ function renderPop(){
   $('#pop').innerHTML=`<div class="pophd"><h3>${esc(t('v_title'))}</h3><button class="ibtn sm" id="popx" aria-label="${esc(t('close'))}"><svg><use href="#i-x"/></svg></button></div>
    <div class="presets">${[['lanes','🚲'],['move','🏙️'],['leisure','🌳'],['all','✨']].map(([k,e])=>`<button data-ps="${k}" aria-pressed="${cp===k}"><span>${e}</span>${esc(t('ps_'+k))}</button>`).join('')}</div>
    <h4>${esc(t('v_lanes'))}</h4>${tog('osm','l_osm','l_osm_s',`<span class="ln" style="background:var(--blue)"></span>`)}${lanes}
-   <h4>${esc(t('v_city'))}</h4>${tog('pac','l_pac','l_pac_s',`<span class="ln" style="background:var(--pac);height:8px;opacity:.6"></span>`)}${tog('poi','l_poi','l_poi_s',`<span class="poi" style="background:var(--blue);display:inline-grid;width:18px;height:18px;font-size:10px">P</span>`)}${tog('urba','l_urba','l_urba_s','<span class="ln" style="background:var(--blue);opacity:.6"></span>')}${tog('obres','l_obres','l_obres_s','<span class="ln" style="background:#e98a00"></span>')}
+   <h4>${esc(t('v_city'))}</h4>${tog('pac','l_pac','l_pac_s',`<span class="ln" style="background:var(--pac);height:8px;opacity:.6"></span>`)}${tog('poi','l_poi','l_poi_s',`<span class="poi" style="background:var(--blue);display:inline-grid;width:18px;height:18px;font-size:10px">P</span>`)}${tog('tren','l_tren','l_tren_s','<span aria-hidden="true" style="font-size:18px">🚆</span>')}${tog('urba','l_urba','l_urba_s','<span class="ln" style="background:var(--blue);opacity:.6"></span>')}${tog('obres','l_obres','l_obres_s','<span class="ln" style="background:#e98a00"></span>')}
    <h4>${esc(t('v_routes'))}</h4>${tog('gran','l_gran','l_gran_s','<span class="ln" style="background:var(--pink)"></span>')}${tog('verda','l_verda','l_verda_s','<span class="ln" style="background:var(--green)"></span>')}${tog('ronda','l_ronda','l_ronda_s','<span class="ln" style="background:var(--green);opacity:.6"></span>')}
    <h4>${esc(t('v_map'))}</h4>${tog('dens','l_dens','l_dens_s','<span class="sq"></span>')}${tog('nolbl','l_lbl','l_lbl_s','<svg class="ic"><use href="#i-pin"/></svg>').replace(`aria-checked="${!!app.layers.nolbl}"`,`aria-checked="${!app.layers.nolbl}"`)}${tilesOk?tog('base','l_base','l_base_s','<svg class="ic"><use href="#i-area"/></svg>'):''}
    ${app.layers.dens?`<div class="seg full sm" id="pmetric" style="margin-top:6px">${[['km','m_km'],['h','m_h'],['d','m_d']].map(([k,l])=>`<button data-m="${k}" aria-pressed="${metric===k}">${esc(t(l))}</button>`).join('')}</div>`:''}`;
@@ -440,9 +443,9 @@ function renderPop(){
   $('#pmetric')&&$('#pmetric').querySelectorAll('button').forEach(b=>b.onclick=()=>{metric=b.dataset.m;store.set('metric',metric);renderPop();restyleDens();renderLegend();renderData()});
 }
 /* xips de filtre ràpid sobre el mapa */
-const CHIPS=[['osm','--blue','ch_lanes'],['pac','--pac','ch_pac'],['poi','--blue','ch_poi'],['rts','--pink','ch_routes']];
+const CHIPS=[['osm','--blue','ch_lanes'],['pac','--pac','ch_pac'],['poi','--blue','ch_poi'],['rts','--pink','ch_routes'],['tren','--ink','ch_tren']];
 function renderChips(){const el=$('#mchips');if(!el)return;
-  el.innerHTML=CHIPS.map(([k,c,l])=>{const on=k==='rts'?(app.layers.gran||app.layers.verda):!!app.layers[k];return`<button data-c="${k}" aria-pressed="${on}"><i${k==='poi'?' class="sq"':''} style="background:var(${c})">${k==='poi'?'P':''}</i>${esc(t(l))}</button>`}).join('')+`<button class="more" data-c="more" aria-label="${esc(t('v_title'))}"><svg><use href="#i-layers"/></svg>${esc(t('ch_more'))}</button>`;
+  el.innerHTML=CHIPS.map(([k,c,l])=>{const on=k==='rts'?(app.layers.gran||app.layers.verda):!!app.layers[k];return`<button data-c="${k}" aria-pressed="${on}">${k==='tren'?'<span aria-hidden="true">🚆</span>':`<i${k==='poi'?' class="sq"':''} style="background:var(${c})">${k==='poi'?'P':''}</i>`}${esc(t(l))}</button>`}).join('')+`<button class="more" data-c="more" aria-label="${esc(t('v_title'))}"><svg><use href="#i-layers"/></svg>${esc(t('ch_more'))}</button>`;
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.c;if(k==='more'){const p=$('#pop');p.classList.add('on');$('#b_layers').setAttribute('aria-expanded','true');renderPop();return}if(k==='rts'){const v=!(app.layers.gran||app.layers.verda);app.layers.gran=app.layers.verda=v}else app.layers[k]=!app.layers[k];applyLayers();renderLegend();renderChips();if($('#pop').classList.contains('on'))renderPop();
     toast(t(b.getAttribute('aria-pressed')==='true'?'ch_hidden':'ch_shown',{x:t(CHIPS.find(c=>c[0]===k)[2])}))})}
 
@@ -500,14 +503,14 @@ let firstHome=true;
 function showHome(){
   app.view={v:'home'};if(firstHome){firstHome=false;if(innerWidth<=760)setTimeout(()=>sheet('peek'),40)}stageSel=null;clearMun();restyle();hideHi();startEnd&&startEnd.remove();
   const sv=D.routes.filter(r=>saved.includes(r.id));const top=MUN.filter(m=>m.km>0).sort((a,b)=>b.km-a.km).slice(0,8);
-  bindItems(panel(`<h2 class="hello">${esc(t('hello'))}</h2><p class="hint">${esc(t('p_intro'))}</p><button class="plcta" id="plcta"><span class="ic"><svg><use href="#i-route"/></svg></span><span><b>${esc(t('pl_cta'))}</b><small>${esc(t('pl_cta_s'))}</small></span><svg class="ar"><use href="#i-arrow"/></svg></button><a class="aboutlnk" href="#inici">${esc(t('about_lnk'))}<svg><use href="#i-arrow"/></svg></a>
+  bindItems(panel(`<h2 class="hello">${esc(t('hello'))}</h2><p class="hint">${esc(t('p_intro'))}</p><button class="plcta" id="plcta"><span class="ic"><svg><use href="#i-route"/></svg></span><span><b>${esc(t('pl_cta'))}</b><small>${esc(t('pl_cta_s'))}</small></span><svg class="ar"><use href="#i-arrow"/></svg></button><button class="plcta trcta" id="trcta"><span class="ic" aria-hidden="true">🚆</span><span><b>${esc(t('tr_cta'))}</b><small>${esc(t('tr_cta_s'))}</small></span><svg class="ar"><use href="#i-arrow"/></svg></button><a class="aboutlnk" href="#inici">${esc(t('about_lnk'))}<svg><use href="#i-arrow"/></svg></a>
   ${sv.length?`<div class="sech"><h3>${esc(t('p_saved'))}</h3></div><div class="rlist">${sv.map(itemHtml).join('')}</div>`:''}
   <div class="sech"><h3>${esc(t('so_t'))}</h3></div><div class="seg full sm" id="hso">${['bcn','tren'].map(k=>`<button data-s="${k}" aria-pressed="${so===k}">${k==='bcn'?'🚲':'🚆'} ${esc(t('so_'+k))}</button>`).join('')}</div><div class="rlist" id="hsol" style="margin-top:8px">${D.routes.filter(r=>r.kind===so).map(itemHtml).join('')}</div>
   <div class="sech"><h3>${esc(t('p_routes'))}</h3></div><div class="rlist">${BASE().map(itemHtml).join('')}</div>
   <div class="sech"><h3>${esc(t('ct_prov'))}</h3></div><div class="chips">${['Barcelona','Girona','Tarragona','Lleida'].map(p=>`<button data-pv="${p}">${p} · ${fmt(S.prov[p].km)} km</button>`).join('')}</div>
   <div class="sech"><h3>${esc(t('p_top'))}</h3></div><div>${top.map(munRow).join('')}</div>`));
   $('#pbody').querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{location.hash='provincia-'+slugOf(b.dataset.pv)});
-  $('#plcta').onclick=()=>{location.hash='planifica'};
+  $('#plcta').onclick=()=>{location.hash='planifica'};$('#trcta').onclick=()=>{location.hash='trenbici'};
   $('#hso').querySelectorAll('button').forEach(b=>b.onclick=()=>{so=b.dataset.s;store.set('sortides',so);$('#hso').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const l=$('#hsol');l.innerHTML=D.routes.filter(r=>r.kind===so).map(itemHtml).join('');bindItems(l)});
 }
 function showRoute(id,move=true){
@@ -529,6 +532,7 @@ function showRoute(id,move=true){
   ${r.prof.length>2?`<div class="sech" style="margin-top:14px"><h3>${esc(t('p_profile'))}</h3><span class="hint">${r.emax!=null?esc(t('alt'))+' '+fmt(r.emax)+' m':''}</span></div><div class="prof" id="prof"><svg></svg></div><div class="slegend"><span><i style="background:#7cc79a"></i>${esc(t('sl_0'))}</span><span><i style="background:#f2c14e"></i>${esc(t('sl_1'))}</span><span><i style="background:#ef8a3c"></i>${esc(t('sl_2'))}</span><span><i style="background:#d6453d"></i>${esc(t('sl_3'))}</span></div>`:`<p class="note" id="noprof">${esc(t('p_noprof'))}</p>`}
   <button class="btn pink" id="rgo" style="width:100%;margin-top:14px"><svg><use href="#i-route"/></svg>${esc(t('rt_go'))}</button><div class="cta2"><button class="btn" id="dl"><svg><use href="#i-dl"/></svg>${esc(t('p_dl'))}</button><button class="btn ghost" id="pshare2"><svg><use href="#i-share"/></svg>${esc(t('p_share'))}</button></div>
   ${r.segs.length>1?`<div class="sech"><h3>${esc(t('p_stages'))}</h3><span class="hint">${r.segs.length}</span></div><div class="stages">${r.segs.map((s,i)=>`<button class="stage" data-st="${i}" aria-current="${stageSel===i}"><span class="no">${i+1}</span><span>${esc(s.l)}<small>${s.g!=null?'+'+fmt(s.g)+' m · ':''}${fmtH(hoursFor(s.km,s.g))}</small></span><span class="k">${fmt1(s.km)} km</span></button>`).join('')}</div>`:''}
+  <div id="rst"></div>
   <div class="sech"><h3>${esc(t('p_coms'))}</h3></div><div class="chips">${r.coms.map(([c,k])=>`<button data-c="${esc(c)}">${esc(comName(c))} · ${fmt(k)} km</button>`).join('')}</div>
   <div class="sech"><h3>${esc(t('p_muns'))}</h3><span class="hint">${r.muns.length}</span></div><p class="hint">${esc(r.muns.join(', '))}</p>
   ${Math.abs(r.km-r.kmcat)>1?`<p class="note">${esc(t('p_total',{km:fmt(r.km)}))}</p>`:''}
@@ -536,6 +540,7 @@ function showRoute(id,move=true){
   $('#pback').onclick=()=>{location.hash='mapa'};bindItems(b);
   $('#pace').querySelectorAll('button').forEach(x=>x.onclick=()=>{pace=+x.dataset.p;store.set('pace',pace);showRoute(id,false);renderCards()});
   b.querySelectorAll('.stage').forEach(x=>x.onclick=()=>{const i=+x.dataset.st;stageSel=stageSel===i?null:i;restyle();b.querySelectorAll('.stage').forEach(y=>y.setAttribute('aria-current',+y.dataset.st===stageSel));if(stageSel!=null){fit(L.latLngBounds(r.lines[i]));drawProfile(r)}else drawProfile(r)});
+  trOnRoute(r);
   $('#dl').onclick=()=>gpx(r);$('#rgo').onclick=()=>followRoute(r);
   const share=async()=>{const u=location.href.split('#')[0]+'#ruta-'+r.id;try{if(navigator.share&&window.self===window.top){await navigator.share({title:r.name,url:u});return}await navigator.clipboard.writeText(u);toast(t('p_copied'))}catch(e){toast(u)}};
   $('#pshare').onclick=share;$('#pshare2').onclick=share;
@@ -682,7 +687,7 @@ function showLloc(ll,lbl,sub,move=true){
   if(move){map.setView(ll,Math.max(15,Math.min(17,map.getZoom())),{animate:false});if(innerWidth<=760)map.panBy([0,innerHeight*.2],{animate:false})}
   const b=panel(`<div class="rhead"><div class="bar"><button class="back" id="pback"><svg><use href="#i-back"/></svg>${esc(t('back'))}</button><div class="acts"><button class="ibtn" id="llsh" aria-label="${esc(t('p_share'))}"><svg><use href="#i-share"/></svg></button></div></div>
    <h2 class="rname">${esc(lbl)}</h2>${sub?`<p class="hint" style="margin-top:4px">${esc(sub)}</p>`:''}</div>
-   <button class="btn pink" id="llto" style="width:100%;margin-top:14px"><svg><use href="#i-route"/></svg>${esc(t('ll_to'))}</button><div class="cta2"><button class="btn ghost" id="llfr">${esc(t('pl_from_here'))}</button><button class="btn ghost" data-m="${m.i}">${esc(m.n)}</button></div><div id="llnr"></div>`);
+   <button class="btn pink" id="llto" style="width:100%;margin-top:14px"><svg><use href="#i-route"/></svg>${esc(t('ll_to'))}</button><div class="cta2"><button class="btn ghost" id="llfr">${esc(t('pl_from_here'))}</button><button class="btn ghost" data-m="${m.i}">${esc(m.n)}</button></div><div id="llst"></div><div id="llnr"></div>`);trCard(ll);
   bindItems(b);$('#pback').onclick=()=>{location.hash='mapa'};$('#llto').onclick=()=>planTo(h);$('#llfr').onclick=()=>{plan.a={ll,label:lbl};plan.b=null;plan.vs=[];plan.loop=null;plan.res=null;location.hash=planHash()};
   $('#llsh').onclick=async()=>{const u=location.href;try{if(navigator.share&&window.self===window.top){await navigator.share({title:lbl,url:u});return}await navigator.clipboard.writeText(u);toast(t('p_copied'))}catch(e){if(!e||e.name!=='AbortError')toast(u)}};
   sheet('mid');
@@ -699,6 +704,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.cont
 /*MOTOR*/
 /*CERCA*/
 /*PLANNER*/
+/*TREN*/
 /* rutes per hash */
 let embedded=null;
 const HERO_VIEW=()=>innerWidth>900?[[41.33,2.02],[41.5,2.25]]:[[41.36,2.08],[41.46,2.22]];
@@ -716,14 +722,14 @@ function route(){
   if(!D)return;const h0=location.hash.slice(1);const h=h0;
   if(h0==='prova-planificador'){planSelfTest();return}
   if(h0==='inici'){document.body.classList.contains('in-app')&&setMode(false);if(!app.ready){}scrollTo(0,0)}
-  const inApp=h==='mapa'||/^(ruta|comarca|municipi|provincia)-/.test(h)||/^(planifica|lloc)(\/|$)/.test(h);
+  const inApp=h==='mapa'||/^(ruta|comarca|municipi|provincia)-/.test(h)||/^(planifica|trenbici|lloc)(\/|$)/.test(h);
   if(inApp||app.ready){initMap();setMode(inApp)}else{const go=()=>{initMap();if(!document.body.classList.contains('in-app'))setMode(false)};let done=0;const go1=(ev)=>{if(done)return;done=1;EV.forEach(e=>removeEventListener(e,go1,true));('requestIdleCallback' in window)?requestIdleCallback(go,{timeout:600}):setTimeout(go,60)};const EV=['pointerdown','pointermove','touchstart','keydown','wheel'];EV.forEach(e=>addEventListener(e,go1,{capture:true,passive:true}));const sc=()=>{if(scrollY>60){removeEventListener('scroll',sc);go1()}};addEventListener('scroll',sc,{passive:true});const hf=$('#heroFig');hf&&hf.addEventListener('mouseenter',go1);const ph=$('#heroFig img.ph');ph&&(ph.style.cursor='pointer',ph.onclick=()=>{location.hash='mapa'});const later=()=>setTimeout(go1,2500);document.readyState==='complete'?later():addEventListener('load',later,{once:true})}
   if(!inApp){embedded=true;if(h&&document.getElementById(h))document.getElementById(h).scrollIntoView();return}
   embedded=false;
   if(!h.startsWith('lloc'))clearLloc();
-  if(h.startsWith('planifica')){const m=h.split('/');const pp=s=>{const q=(s||'').split(',');const v=q.slice(0,2).map(Number);let nm=null;if(q.length>2){try{nm=decodeURIComponent(q.slice(2).join(','))}catch(e){}}return q[0]&&v.length===2&&v.every(isFinite)?{ll:v,label:nm}:null};
+  if(h.startsWith('planifica')||h.startsWith('trenbici')){plan.mode=h[0]==='t'?'tren':'bici';if(plan.mode==='bici')trClear();const m=h.split('/');const pp=s=>{const q=(s||'').split(',');const v=q.slice(0,2).map(Number);let nm=null;if(q.length>2){try{nm=decodeURIComponent(q.slice(2).join(','))}catch(e){}}return q[0]&&v.length===2&&v.every(isFinite)?{ll:v,label:nm}:null};
     const was=app.view.v==='plan';if(m.length>1){const old=allP().map(getP).filter(Boolean);const nm=p=>{if(p&&!p.label){const o=old.find(x=>x.label&&Math.abs(x.ll[0]-p.ll[0])<2e-5&&Math.abs(x.ll[1]-p.ll[1])<2e-5);if(o)p.label=o.label}return p};
-      const lm=/^l(\d+)-(\d+)$/.exec(m[4]||'');plan.a=nm(pp(m[1]));plan.b=nm(pp(m[2]));if(PROF[m[3]])plan.prof=m[3];plan.loop=lm?{km:+lm[1],seed:+lm[2]}:null;plan.vs=lm?[]:(m[4]||'').split(';').map(x=>nm(pp(x))).filter(Boolean).slice(0,8);if(m.length>3)plan.opt={asf:/a/.test(m[5]||''),flat:/p/.test(m[5]||'')}}
+      const lm=/^l(\d+)-(\d+)$/.exec(m[4]||'');plan.a=nm(pp(m[1]));plan.b=nm(pp(m[2]));if(plan.mode==='tren'){const v=+m[3];if(m[3]&&v<3)plan.tp=v;else if(v>=10&&v<=80)plan.tk=v}else if(PROF[m[3]])plan.prof=m[3];plan.loop=lm?{km:+lm[1],seed:+lm[2]}:null;plan.vs=lm?[]:(m[4]||'').split(';').map(x=>nm(pp(x))).filter(Boolean).slice(0,8);if(m.length>3&&plan.mode==='bici')plan.opt={asf:/a/.test(m[5]||''),flat:/p/.test(m[5]||'')}}
     showPlan();if(!was||m.length>1){plan.res=null;runPlan()}return}
   if(app.view.v==='plan'||plan.layer)clearPlan();
   if(h.startsWith('lloc/')){const m=h.split('/'),q=(m[1]||'').split(','),ll=[+q[0],+q[1]];const d=x=>{try{return decodeURIComponent(x||'')}catch(e){return''}};if(ll.every(isFinite)){showLloc(ll,d(q.slice(2).join(','))||t('pl_point'),d(m.slice(2).join('/')));return}}

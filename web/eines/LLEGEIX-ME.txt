@@ -15,7 +15,7 @@ PLANIFICADOR DE RUTES · carrers de tot Catalunya
 ------------------------------------------------------------
 Les rutes es calculen al navegador amb els fitxers de xarxa/. Els genera
 GitHub Actions el dia 1 de cada mes amb codi/dades/catalunya.py, a partir
-de l'extracte d'OpenStreetMap de Geofabrik i del relleu de Copernicus.
+de l'extracte d'OpenStreetMap de Geofabrik i del relleu de l'ICGC.
 No cal fer res a mà. Vegeu el README.
 
 Què prioritza (perfil "Més segura"):

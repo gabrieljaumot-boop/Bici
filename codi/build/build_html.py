@@ -3,7 +3,7 @@ _B=os.path.dirname(os.path.abspath(__file__));_C=os.path.dirname(_B)   # codi/bu
 N=os.path.join(_C,'node_modules');S=os.path.join(_C,'src');W=os.path.join(os.path.dirname(_C),'web');TMP=tempfile.mkdtemp(prefix='rodem_')
 s=open(f'{S}/template.html').read()
 css=open(f'{N}/leaflet/dist/leaflet.css').read();css=re.sub(r'/\*.*?\*/','',css,flags=re.S);css=re.sub(r'\s+',' ',css)
-app=open(f'{S}/app.js').read().replace('/*I18N*/',open(f'{S}/i18n.js').read()).replace('/*MOTOR*/',open(f'{S}/motor.js').read()).replace('/*CERCA*/',open(f'{S}/cerca.js').read()).replace('/*PLANNER*/',open(f'{S}/planner.js').read())
+app=open(f'{S}/app.js').read().replace('/*I18N*/',open(f'{S}/i18n.js').read()).replace('/*MOTOR*/',open(f'{S}/motor.js').read()).replace('/*CERCA*/',open(f'{S}/cerca.js').read()).replace('/*PLANNER*/',open(f'{S}/planner.js').read()).replace('/*TREN*/',open(f'{S}/tren.js').read())
 import json as _j
 app=app.replace('/*OSM_DATE*/',_j.load(open(f'{W}/osm.json'))['date'])
 import subprocess
@@ -44,9 +44,10 @@ sw=_re.sub(r"'app\.[0-9a-f]{8}\.js',",'',sw)
 sw=_re.sub(r"'motor\.[0-9a-f]{8}\.js',",'',sw)
 sw=sw.replace("const CORE=['./','index.html',",f"const CORE=['./','index.html','app.{h}.js','{MJ}',")
 # la versió canvia si canvia l'app o les dades: així l'app instal·lada es posa al dia i esborra la memòria antiga
-_v=hashlib.md5(h.encode()+b''.join(open(f'{W}/{f}','rb').read() for f in ('index.html','data.json','geo.topo.json','stats.json','osm.json','bcn_carrers.json'))).hexdigest()[:8]
+_v=hashlib.md5(h.encode()+b''.join(open(f'{W}/{f}','rb').read() for f in ('index.html','data.json','geo.topo.json','stats.json','osm.json','bcn_carrers.json','tren.json'))).hexdigest()[:8]
 sw=_re.sub(r"const V='rodem-[^']*';",f"const V='rodem-{_v}';",sw)
 if "'cerca/index.json'" not in sw: sw=sw.replace("'xarxa/index.json',","'xarxa/index.json','cerca/index.json',")
+if "'tren.json'" not in sw: sw=sw.replace("'cerca/index.json',","'cerca/index.json','tren.json',",1)
 if "'plan_demo.json'" not in sw: sw=sw.replace("'stats.json',","'stats.json','plan_demo.json','xarxa/index.json',")
 open(f'{W}/sw.js','w').write(sw)
 
