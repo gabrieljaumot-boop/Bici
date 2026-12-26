@@ -43,7 +43,7 @@ jobs:
           mkdir -p /tmp/d && cd /tmp/d
           U=https://download.geofabrik.de/europe/spain
           for B in "$U" "$U/cataluna"; do
-            curl -fL --retry 4 --retry-delay 20 -o cat.osm.pbf "$B/cataluna-latest.osm.pbf" && curl -fsL --retry 4 -o cat.md5 "$B/cataluna-latest.osm.pbf.md5" && break
+            curl -fL --retry 8 --retry-delay 45 --retry-all-errors -o cat.osm.pbf "$B/cataluna-latest.osm.pbf" && curl -fsL --retry 8 --retry-delay 45 --retry-all-errors -o cat.md5 "$B/cataluna-latest.osm.pbf.md5" && break
           done
           echo "$(cut -d' ' -f1 cat.md5)  cat.osm.pbf" | md5sum -c -
       - uses: actions/cache@v4

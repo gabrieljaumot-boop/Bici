@@ -266,11 +266,12 @@ const legs=(pts,big)=>uniq(pts.slice(1).flatMap((p,i)=>tilesFor(pts[i],p,big)));
 const FINE=30,NEARM=5000;
 class RErr extends Error{constructor(c){super(c);this.code=c}}
 /* carrega la xarxa per a un trajecte: tot el detall si és curt; si és llarg, detall a prop de cada punt i xarxa llarga entremig */
-async function loadNet(pts,prog){
+async function loadNet(pts,prog,quick){
   const ix=await xIndex();let fine=legs(pts),long=[],fix=false;
   const no=x=>{const k=x.join('_');return!ix.ple.has(k)&&!ix.emp.has(k)};
   if(ix.v>=2&&ix.parcial){
     const core=uniq(pts.slice(1).flatMap((p,i)=>tilesFor(pts[i],p,false,.004))),miss=core.filter(no).length;fix=!miss||fine.length>FINE;
+    if(quick&&miss)throw new RErr('ext');       // trams de tren + bici: BRouter respon en un segon; Overpass pot trigar mig minut
     if(fine.length>FINE?miss>core.length*.12:fine.filter(no).length>4&&miss)throw new RErr('ext');       // tros sense dades al mig: millor BRouter que esperar minuts
     if(fine.length>FINE){fine=uniq(pts.flatMap(p=>tilesNear(p,NEARM)));long=legs(pts,true).filter(x=>ix.lset.has(x.join('_')))}}
   else if(ix.v>=2){
@@ -287,7 +288,7 @@ async function fetchNet(fine,long,pts,prog,fix){
   const G=buildGraph(tiles);G.approx=approx;G.long=long.length>0;return G}
 /* --- xarxa de seguretat: BRouter (servidor públic i gratuït amb dades d'OSM), quan no tenim els carrers d'una zona --- */
 const BRP={nens:'safety',segur:'safety',equil:'trekking',rapid:'fastbike'};
-async function brouter(pts,prof){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),60000);
+async function brouter(pts,prof,ms){const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms||60000);
   try{const r=await fetch('https://brouter.de/brouter?lonlats='+pts.map(p=>p[1].toFixed(5)+','+p[0].toFixed(5)).join('|')+'&profile='+(BRP[prof]||'safety')+'&alternativeidx=0&format=geojson',{signal:ctl.signal});
     const tx=await r.text();if(!r.ok||tx[0]!=='{')throw new RErr(/not mapped|island|datafile/.test(tx)?'none':'net');return fromBrouter(JSON.parse(tx))}
   catch(e){throw e instanceof RErr?e:new RErr('net')}finally{clearTimeout(to)}}
@@ -308,10 +309,10 @@ const CHAIN=['nens','segur','equil','rapid'];
 function solve(G,nodes,prof,o){let es=[];for(let i=1;i<nodes.length;i++){if(nodes[i]===nodes[i-1])continue;const x=astar(G,nodes[i-1],nodes[i],prof,o);if(!x)return null;es=es.concat(x)}return es}
 async function calcRoute(q,prog,more){
   const{pts,prof}=q,o=q.opt||{};let G;
-  try{G=await loadNet(pts,prog)}catch(e){
+  try{G=await loadNet(pts,prog,q.quick)}catch(e){
     
-    prog(0,1);try{return await brouter(pts,prof)}catch(x){
-      if(e.code!=='ext')throw e.code==='out'?new RErr(x.code==='net'?'net':'out'):x;
+    prog(0,1);try{return await brouter(pts,prof,q.quick?15000:0)}catch(x){
+      if(q.quick)throw x;if(e.code!=='ext')throw e.code==='out'?new RErr(x.code==='net'?'net':'out'):x;
       const fine=legs(pts);if(fine.length>36)throw x;G=await fetchNet(fine,[],pts,prog)}}
   LASTG=G;const sn=snapAll(G,pts);if(!sn){if(!G.approx)try{return await brouter(pts,prof)}catch(e){}throw new RErr('snap')}
   const nd=sn.map(s=>s[0]);let es=solve(G,nd,prof,o);if(es&&!es.length)throw new RErr('same');
