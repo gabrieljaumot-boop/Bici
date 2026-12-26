@@ -55,6 +55,7 @@ def main(out, mem=None):
     r, c = (Y(las) - y0) * q - .5, (X(los) - x0) * q - .5; o = np.empty((h, w), 'int16')
     for i in range(0, h, 500):
         R, C = np.meshgrid(r[i:i + 500], c, indexing='ij'); o[i:i + 500] = np.rint(map_coordinates(M, [R, C], order=1, mode='nearest') * 10).clip(-32000, 32000)
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     with rasterio.open(out, 'w', driver='GTiff', height=h, width=w, count=1, dtype='int16', crs='EPSG:4326', transform=from_origin(W, N, STEP, STEP), compress='deflate', predictor=2, tiled=True) as f: f.write(o, 1); f.update_tags(escala='0.1')
     print('Relleu', o.shape, 'màxim', o.max() / 10, 'm')
 
