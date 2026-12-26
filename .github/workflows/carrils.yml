@@ -1,0 +1,64 @@
+name: Carrils bici (setmanal)
+
+# Cada dilluns mira si carrilbici.opendata.cat té dades noves. Si n'hi ha, regenera el mapa,
+# les estadístiques, les pàgines de cada municipi i el sitemap, i publica el web.
+# Si no n'hi ha, no toca res. Si les dades semblen incompletes, s'atura i GitHub n'avisa.
+# A mà: Actions → "Carrils bici (setmanal)" → Run workflow.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "43 4 * * 1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: carrils
+  cancel-in-progress: false
+
+jobs:
+  carrils:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q "shapely>=2,<3"
+      - name: Baixa i comprova les dades
+        id: dades
+        run: |
+          python3 web/eines/actualitza.py
+          python3 web/eines/elevacio.py   # només les rutes que encara no tenen perfil
+          if git diff --quiet -- web/osm.json web/stats.json web/data.json; then echo "canvis=false" >> "$GITHUB_OUTPUT"; echo "Sense dades noves." >> "$GITHUB_STEP_SUMMARY"
+          else echo "canvis=true" >> "$GITHUB_OUTPUT"; echo "Hi ha dades noves: es regenera el web." >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/setup-node@v4
+        if: steps.dades.outputs.canvis == 'true'
+        with:
+          node-version: "22"
+      - name: Regenera el web
+        if: steps.dades.outputs.canvis == 'true'
+        run: |
+          npm ci --prefix codi
+          python3 codi/build/build_html.py
+          python3 codi/build/gen_pages.py
+      - name: Regenera les imatges per compartir
+        if: steps.dades.outputs.canvis == 'true'
+        continue-on-error: true
+        run: |
+          pip install -q playwright
+          playwright install --with-deps chromium
+          OG_FORCE=1 python3 codi/build/gen_og.py
+      - name: Publica
+        if: steps.dades.outputs.canvis == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web
+          git commit -q -m "Carrils bici: dades noves ($(date +%Y-%m-%d))"
+          git pull -q --rebase origin main
+          git push -q origin HEAD:main

@@ -15,7 +15,7 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem('rodem_'+k))??d
 let pace=store.get('pace',1),saved=store.get('saved',[]);
 const PACES=[[12,400],[16,600],[22,900]];
 const hoursFor=(km,g)=>km/PACES[pace][0]+(g||0)/PACES[pace][1];
-const fmtH=h=>{if(h>=9){const d=Math.ceil(h/5);return`${fmt(Math.round(h))} h · ${d} ${t('days')}`}const hh=Math.floor(h),mm=Math.round((h-hh)*60/5)*5;return hh?`${hh} h${mm?' '+mm+' min':''}`:`${mm} min`};
+const fmtH=h=>{if(h>=9){const d=Math.ceil(h/5);return`${fmt(Math.round(h))} h · ${d} ${t('days')}`}const m5=Math.round(h*12)*5,hh=Math.floor(m5/60),mm=m5%60;return hh?`${hh} h${mm?' '+mm+' min':''}`:`${mm} min`};
 /* colours: resolve css vars to real colours for canvas */
 const _cs=document.createElement('span');_cs.style.display='none';document.body.appendChild(_cs);
 const css=v=>{_cs.style.color='var('+v+')';return getComputedStyle(_cs).color};
@@ -26,14 +26,18 @@ const cls=(v,br)=>{if(!v)return 0;let c=1;for(const b of br)if(v>=b)c++;return M
 const QV=['--q0','--q1','--q2','--q3','--q4','--q5'];
 
 /* ---------- textos ---------- */
+const fmtD8=s=>new Date(s+'T12:00:00').toLocaleDateString(LOC(),{day:'numeric',month:'long',year:'numeric'});
+const fmtMY=s=>new Date(s+'T12:00:00').toLocaleDateString(LOC(),{month:'long',year:'numeric'});
+const D8_TRACES='/*OSM_DATE*/';   // l'omple build_html.py amb la data d'osm.json
 function applyLang(){
   document.documentElement.lang=lang;
+  document.querySelectorAll('[aria-label]').forEach(e=>{const k=e._al||(AR_CA(e.getAttribute('aria-label')));if(!k)return;e._al=k;e.setAttribute('aria-label',lang==='ca'?k:AR[k][lang==='es'?0:1])});
   document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=t(e.dataset.i)});
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));
   $('#hq').placeholder=t('ph_hero');document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=t(e.dataset.ip));document.querySelectorAll('[data-href-'+lang+']').forEach(e=>e.setAttribute('href',e.getAttribute('data-href-'+lang)));$('#q').placeholder=t('ph_app');$('#exq').placeholder=t('ex_ph');
   $('#faqlist').innerHTML=t('faq').map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
   renderSteps();
-  if(D){renderFigs();renderQuick();renderFilter();renderCards();{const dd=$('#dades');if(dd&&!dd._rd){nearVis(dd,()=>{dd._rd=1;renderData()})}else renderData()}renderPhone();renderPhone2();renderPhone3();initLandingPlan();renderSources();if(app.ready){renderPop();refreshPanel();renderLegend();renderChips()}}
+  if(D){renderFigs();renderQuick();renderSort();renderFilter();renderCards();{const dd=$('#dades');if(dd&&!dd._rd){nearVis(dd,()=>{dd._rd=1;renderData()})}else renderData()}renderPhone();renderPhone2();renderPhone3();initLandingPlan();renderSources();if(app.ready){renderPop();refreshPanel();renderLegend();renderChips()}}
 }
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.l;store.set('lang',lang);try{localStorage.setItem('rodem_lang',lang)}catch(e){}applyLang()}));
 
@@ -47,7 +51,7 @@ async function load(){
   const [d,g,s]=await Promise.all(['data.json','geo.topo.json','stats.json'].map(u=>fetch(u).then(r=>r.json())));
   D=d;G=g;S=s;COMF=topojson.feature(g,g.objects.com).features;MUNF=topojson.feature(g,g.objects.mun).features;
   MUN=S.mun.map((m,i)=>({i,n:m[0],c:m[1],p:m[2],pob:m[3],a:m[4],km:m[5],kmt:m[6],comp:m[7],trams:m[8],h:m[9],d:m[10],rk:m[11],rh:m[12],rh5:m[13],seg:m[14],car:m[15],cam:m[16],lit:m[17],pav:m[18],x:D.muns[i][2],y:D.muns[i][3],b:D.muns[i][4],nn:norm(m[0])}));
-  D.routes.forEach(r=>{r.lines=r.segs.map(s=>dec(s.p))});
+  D.routes.forEach(r=>{r.lines=r.segs.map(s=>dec(s.p));if(r.nm)Object.defineProperty(r,'name',{get:()=>r.nm[lang]})});
   applyLang();route();setTimeout(initReveal,50);
 }
 
@@ -82,43 +86,60 @@ function drawHero(){
     MUNF.forEach((f,i)=>groups[cls(MUN[i].km,br)].push(polyPath(f,P)));
     const muns=groups.map((g,k)=>`<path d="${g.join('')}" fill="var(${QV[k]})" stroke="var(--land)" stroke-width=".5"/>`).join('');
     const coms=`<path d="${COMF.map(f=>polyPath(f,P)).join('')}" fill="none" stroke="var(--line2)" stroke-width="1"/>`;
-    const rts=D.routes.filter(r=>r.id!=='transcat-costa').map((r,i)=>`<path class="draw" style="--len:3000;animation-delay:${.2*i}s" d="${pathOf(r.lines,P)}" stroke="${r.kind==='gran'?'var(--pink)':'var(--green)'}" stroke-width="${r.kind==='gran'?3:3.4}"/>`).join('');
+    const rts=BASE().filter(r=>r.id!=='transcat-costa').map((r,i)=>`<path class="draw" style="--len:3000;animation-delay:${.2*i}s" d="${pathOf(r.lines,P)}" stroke="${r.kind!=='verda'?'var(--pink)':'var(--green)'}" stroke-width="${r.kind==='gran'?3:3.4}"/>`).join('');
     const call=[['Barcelona',2.17,41.39],['Girona',2.82,41.98],['Lleida',0.62,41.62],['Tarragona',1.25,41.12]].map(([n,x,y])=>{const p=P(x,y);const m=MUN.find(z=>z.n===n);return`<g class="fade" transform="translate(${p[0].toFixed(0)},${p[1].toFixed(0)})"><circle r="5" fill="var(--ink)" stroke="var(--land)" stroke-width="2"/><g transform="translate(10,-14)"><rect width="${(n.length*7.6+64).toFixed(0)}" height="28" rx="14" fill="var(--panel)" stroke="var(--line)"/><text x="12" y="19" font-size="13" font-weight="600" fill="var(--ink)">${esc(n)} <tspan fill="var(--blue)" font-weight="700">${fmt(m?m.km:0)} km</tspan></text></g></g>`}).join('');
     box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img"><defs><filter id="sh" x="-5%" y="-5%" width="115%" height="115%"><feDropShadow dx="7" dy="8" stdDeviation="0" flood-color="#0f1d26" flood-opacity=".14"/></filter></defs><g filter="url(#sh)">${muns}</g>${coms}<g fill="none" stroke-linecap="round" stroke-linejoin="round">${rts}</g>${W>420?call:''}</svg>`;
   };
   new ResizeObserver(draw).observe(box);
 }
-/* cercador compartit */
-const ICON={m:'i-town',c:'i-area',r:'i-route',st:'i-pin',ad:'i-pin',pl:'i-route'};
-function search(q){
-  const n=norm(q);if(n.length<2)return[];const out=[];
-  D.routes.forEach(r=>{if(norm(r.name).includes(n))out.push({k:'r',id:r.id,n:r.name,s:`${t('r_route')} · ${fmt(r.kmcat)} km`,w:0})});
-  Object.entries(D.coms).forEach(([k,c])=>{const m=norm(c.n);if(m.includes(n))out.push({k:'c',id:k,n:c.n,s:`${t('r_com')} · ${fmt(S.com[k].km)} km`,w:m.startsWith(n)?1:2})});
-  MUN.forEach(m=>{const a=m.nn;const s=a.startsWith(n)?1:a.split(' ').some(w=>w.startsWith(n))?2:a.includes(n)?3:0;if(s)out.push({k:'m',id:m.i,n:m.n,s:`${comName(m.c)} · ${m.km?fmt1(m.km)+' km':t('sc_none').toLowerCase()}`,w:s+.5-Math.min(m.pob,2e6)/4e6})});
-  return out.sort((a,b)=>a.w-b.w||a.n.length-b.n.length).slice(0,10);
-}
+/* cercador general (portada i mapa): rutes, comarques, municipis, llocs, carrers i adreces, i «de X a Y» */
+function searchFix(q){const n=cnorm(q);if(n.length<2)return[];const out=[];
+  const up=x=>x[0].toUpperCase()+x.slice(1);const tr=parseTrip(q);if(tr)return[{k:'rt',lbl:up(tr[0])+' → '+up(tr[1]),sub:t('s_trip'),ic:'i-route',a:tr[0],b:tr[1],sc:-9}];
+  D.routes.forEach(r=>{const m=cnorm(r.name);if(m.includes(n))out.push({k:'r',id:r.id,lbl:r.name,sub:`${t('r_route')} · ${fmt(r.kmcat)} km`,ic:'i-route',sc:m.startsWith(n)?-.2:.1})});
+  Object.entries(D.coms).forEach(([k,c])=>{const m=cnorm(c.n);const x=m===n?-.4:m.startsWith(n)?.05:m.split(' ').some(w=>w.startsWith(n))?.3:null;if(x!=null)out.push({k:'c',id:k,lbl:c.n,sub:`${t('r_com')} · ${fmt(S.com[k].km)} km`,ic:'i-area',sc:x})});
+  return out}
 function bindSearch(inp,res,onpick){
-  let hits=[],sel=-1;
-  const render=()=>{if(inp.value.trim().length<2){res.classList.remove('on');return}
-    res.innerHTML=hits.length?hits.map((h,i)=>`<button role="option" data-i="${i}" class="${i===sel?'act':''}"><span class="ri"><svg><use href="#${ICON[h.k]}"/></svg></span><span>${esc(h.n)}<small>${esc(h.s)}</small></span></button>`).join(''):`<div class="empty">${esc(t('r_none'))}</div>`;
-    res.classList.add('on');res.querySelectorAll('button').forEach(b=>b.onmousedown=e=>{e.preventDefault();go(hits[+b.dataset.i])})};
-  const go=h=>{res.classList.remove('on');inp.blur();onpick(h)};
-  let qn=0,tmr=null;
-  const more=q=>{const base=search(q).slice(0,6);const k=norm(q);const seen=new Set(base.map(h=>norm(h.n)));
-    const st=(typeof BST!=='undefined'&&BST?localPlaces(q).filter(x=>x.ic==='i-pin'):[]).filter(x=>!seen.has(norm(x.lbl))).slice(0,3).map(x=>({k:'st',n:x.lbl,s:t('s_goto'),ll:x.ll}));
-    const out=base.concat(st);if(q.trim().length>2)out.push({k:'pl',n:t('s_plan',{q:q.trim()}),s:t('pl_cta_s'),q:q.trim()});return out};
-  inp.addEventListener('input',()=>{const q=inp.value;hits=more(q);sel=hits.length?0:-1;render();bstP();clearTimeout(tmr);const my=++qn;
-    if(q.trim().length>3&&!search(q).length)tmr=setTimeout(async()=>{const ph=await photon(q.trim());if(my!==qn||!ph.length)return;const pl=hits.pop();hits=hits.concat(ph.slice(0,4).map(x=>({k:'ad',n:x.lbl,s:x.sub||t('s_goto'),ll:x.ll})));hits.push(pl);render()},380)});
-  inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){sel=Math.min(hits.length-1,sel+1);render();e.preventDefault()}else if(e.key==='ArrowUp'){sel=Math.max(0,sel-1);render();e.preventDefault()}else if(e.key==='Enter'){e.preventDefault();if(hits[sel])go(hits[sel])}else if(e.key==='Escape')res.classList.remove('on')});
-  inp.addEventListener('blur',()=>setTimeout(()=>res.classList.remove('on'),160));
-  inp.addEventListener('focus',()=>{if(inp.value.trim().length>1){hits=search(inp.value);render()}});
-  return()=>{if(hits[sel])go(hits[sel])};
+  const TOP=innerWidth>760?10:8;let items=[],sel=-1,q='',st='fi';
+  const view=a=>{if(parseTrip(q))a=[];const out=[...searchFix(q),...a.map(x=>x.k==='mun'?{...x,sub:x.sub+' · '+(MUN[x.mi].km?fmt1(MUN[x.mi].km)+' km '+t('s_lanes'):t('sc_none').toLowerCase())}:x)].map((x,i)=>({x,i,s:x.sc??(.5+i*.02)})).sort((a,b)=>a.s-b.s||a.i-b.i).map(o=>o.x).slice(0,TOP);
+    if(!parseTrip(q)&&q.length>2&&out[0]&&out[0].ll)out.splice(Math.min(1,out.length),0,{k:'pl',lbl:t('s_plan',{q:out[0].lbl}),ic:'i-route',h:out[0]});return out};
+  const draw=()=>{if(q.length<2){res.classList.remove('on');return}
+    res.innerHTML=items.map((h,i)=>hitHtml(h,i,sel,q)).join('')+(st==='loc'?`<div class="srx"><i></i>${esc(t('s_more'))}</div>`:!items.length?`<div class="empty">${esc(t('r_none'))} <button type="button" class="lnk" data-pick>${esc(t('s_pick'))}</button></div>`:'');
+    res.classList.add('on');res.querySelectorAll('button[data-i]').forEach(b=>b.onmousedown=e=>{e.preventDefault();go(items[+b.dataset.i])});const pk=res.querySelector('[data-pick]');pk&&(pk.onmousedown=e=>{e.preventDefault();close();inp.blur();location.hash='planifica';setTimeout(()=>{plan.pickNext='b';toast(t('pl_tapmap'));sheet('peek')},120)})};
+  const close=()=>res.classList.remove('on');const go=h=>{close();inp.blur();onpick(h)};
+  const live=cLive((a,s)=>{if(q.length<2)return;items=view(a);st=s;sel=-1;draw()});
+  inp.setAttribute('autocapitalize','off');inp.setAttribute('spellcheck','false');
+  inp.addEventListener('input',()=>{q=inp.value.trim();if(q.length<2){live('');close();return}live(q)});
+  const enter=()=>{if(items.length&&(sel>=0||st==='fi')){go(items[Math.max(0,sel)]);return}const x=q||inp.value.trim();if(x.length<2)return;const tr=parseTrip(x);if(tr){go({k:'rt',a:tr[0],b:tr[1]});return}geoFirst(x).then(h=>h?go(h):toast(t('r_none')))};
+  inp.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){sel=Math.min(items.length-1,sel+1);draw();e.preventDefault()}else if(e.key==='ArrowUp'){sel=Math.max(0,sel-1);draw();e.preventDefault()}else if(e.key==='Enter'){e.preventDefault();enter()}else if(e.key==='Escape')close()});
+  inp.addEventListener('blur',()=>setTimeout(close,160));
+  inp.addEventListener('focus',()=>{cIdx().catch(()=>{});if(q.length>1&&items.length)draw()});
+  return enter;
 }
-const pickGo=h=>{if(h.k==='st'||h.k==='ad'){plan.b={ll:h.ll,label:h.n};plan.res=null;location.hash=planHash();return}if(h.k==='pl'){geoFirst(h.q).then(x=>{plan.b=x?{ll:x.ll,label:x.lbl}:null;plan.res=null;location.hash=planHash()});return}location.hash=(h.k==='r'?'ruta-':h.k==='c'?'comarca-':'municipi-')+h.id};
+const llocHash=h=>'lloc/'+h.ll.map(v=>v.toFixed(5)).join(',')+','+encodeURIComponent(h.lbl)+(h.sub?'/'+encodeURIComponent(h.sub):'');
+function planTo(h){plan.b={ll:h.ll,label:h.lbl};plan.vs=[];plan.loop=null;plan.res=null;location.hash=planHash()}
+const pickGo=h=>{if(h.k==='rt'){Promise.all([geoFirst(h.a),geoFirst(h.b)]).then(([a,b])=>{if(!a||!b)toast(t('pl_notfound'));plan.a=a?{ll:a.ll,label:a.lbl}:null;plan.b=b?{ll:b.ll,label:b.lbl}:null;plan.vs=[];plan.loop=null;plan.res=null;if(a||b)location.hash=planHash()});return}
+  if(h.k==='pl'){settle(h.h).then(planTo);return}if(h.k==='r'||h.k==='c'){location.hash=(h.k==='r'?'ruta-':'comarca-')+h.id;return}if(h.k==='mun'){location.hash='municipi-'+h.mi;return}location.hash=llocHash(h)};
 const heroGo=bindSearch($('#hq'),$('#hres'),pickGo);
 $('#hform').onsubmit=e=>{e.preventDefault();heroGo()};
-/* rutes */
-let rf='all';
+/* rutes: les grans i vies verdes (BASE) i les sortides des de Barcelona (kind bcn i tren) */
+const BASE=()=>D.routes.filter(r=>r.kind==='gran'||r.kind==='verda');
+let rf='all',so=store.get('sortides','bcn');
+const RDIRS={ca:'rutes/',es:'es/rutas/',en:'en/routes/'};
+function cardHtml(r){const x=r.kind==='tren'?`<p class="tl"><b>${esc(r.ln)}</b>${esc(t('so_from',{s:r.st}))}</p>`:'';
+  return`<div class="card" data-r="${esc(r.id)}"><div class="mini">${r.kind==='bcn'||r.kind==='tren'?zoomMap(r):miniMap(r)}<span class="pill">${esc(r.nm?t('lv_'+r.level):t('k_'+r.kind)+' · '+t('lv_'+r.level))}</span></div><div class="body">
+  <h3><a href="#ruta-${esc(r.id)}">${esc(r.name)}</a></h3>${r.nm?`<p class="ft">${esc(r.sub[lang])}</p>${x}${r.av?`<p class="av">${esc(t('so_av'))}</p>`:''}`:`<p class="ft">${esc(r.from)} → ${esc(r.to)}</p>`}<div class="spark">${spark(r)}</div>
+  <div class="facts"><span><b>${fmt(r.kmcat)} km</b>${esc(t(r.nm?'so_km':'p_kmcat'))}</span>${r.gain!=null?`<span><b>${fmt(r.gain)} m</b>${esc(t('gain'))}</span>`:''}<span><b>${fmtH(hoursFor(r.kmcat,r.gain))}</b>${esc(t('time'))}</span>${r.safe?`<span><b>${r.safe} %</b>${esc(t('so_safe'))}</span>`:''}</div><a class="cfx noframe" href="${RDIRS[lang]}${esc(r.id)}.html">${esc(t('c_more'))} →</a></div></div>`}
+function bindCards(box){box.querySelectorAll('.card').forEach(c=>{c.onclick=e=>{if(e.target.closest('a'))return;location.hash='ruta-'+c.dataset.r}})}
+/* mapa de la targeta enquadrat a la ruta, amb els municipis i els carrils principals de fons */
+function zoomMap(r,W=320,H=220){let b=[180,90,-180,-90];r.lines.flat().forEach(p=>{b=[Math.min(b[0],p[1]),Math.min(b[1],p[0]),Math.max(b[2],p[1]),Math.max(b[3],p[0])]});
+  const m=Math.max((b[2]-b[0])*.12,(b[3]-b[1])*.12,.012);b=[b[0]-m,b[1]-m,b[2]+m,b[3]+m];const P=proj(b,W,H,22),q=[b[0]-.25,b[1]-.2,b[2]+.25,b[3]+.2];
+  const mu=MUNF.filter((f,i)=>{const z=MUN[i].b;return z[0]<q[2]&&z[2]>q[0]&&z[1]<q[3]&&z[3]>q[1]}).map(f=>polyPath(f,P)).join('');const L0=r.lines[0],Z=r.lines[r.lines.length-1],a=P(L0[0][1],L0[0][0]),z=P(Z[Z.length-1][1],Z[Z.length-1][0]);const d=pathOf(r.lines,P);
+  return`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${mu}" fill="var(--land)" stroke="var(--line2)" stroke-width=".7"/><path d="${d}" fill="none" stroke="var(--land)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="var(--pink)" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${a[0]}" cy="${a[1]}" r="6" fill="var(--green)" stroke="var(--land)" stroke-width="2.5"/><circle cx="${z[0]}" cy="${z[1]}" r="6" fill="var(--ink)" stroke="var(--land)" stroke-width="2.5"/></svg>`}
+function renderSort(){const box=$('#sorts');if(!box)return;
+  $('#sofilter').innerHTML=['bcn','tren'].map(k=>`<button data-s="${k}" aria-pressed="${so===k}">${k==='bcn'?'🚲':'🚆'} ${esc(t('so_'+k))}</button>`).join('');
+  $('#sofilter').querySelectorAll('button').forEach(b=>b.onclick=()=>{so=b.dataset.s;store.set('sortides',so);renderSort();box.scrollLeft=0});
+  box.innerHTML=D.routes.filter(r=>r.kind===so).map(cardHtml).join('');bindCards(box);
+  $('#sonote').innerHTML=so==='tren'?`<a class="btn pink socta" href="#trenbici">🚆 ${esc(t('tr_cta'))}</a><b>${esc(t('so_rules'))}</b> ${esc(t('so_rules_p'))} <a href="https://rodalies.gencat.cat/${lang==='en'?'en':lang}/alteracions_del_servei/" target="_blank" rel="noopener">${esc(t('so_status'))}</a> · <a class="noframe" href="${({ca:'sortides-bici-barcelona.html',es:'es/excursiones-bici-barcelona.html',en:'en/bike-rides-from-barcelona.html'})[lang]}">${esc(t('so_all'))}</a>`:`${esc(t('so_calc'))} <a class="noframe" href="${({ca:'sortides-bici-barcelona.html',es:'es/excursiones-bici-barcelona.html',en:'en/bike-rides-from-barcelona.html'})[lang]}">${esc(t('so_all'))}</a>`}
 const FILT={all:()=>true,fam:r=>r.kind==='verda'||r.level==='familia',tour:r=>r.kind==='gran',verda:r=>r.kind==='verda'};
 function renderFilter(){
   $('#rfilter').innerHTML=[['all','f_all'],['fam','f_fam'],['tour','f_tour'],['verda','f_verda']].map(([k,l])=>`<button data-f="${k}" aria-pressed="${rf===k}">${esc(t(l))}</button>`).join('');
@@ -127,21 +148,18 @@ function renderFilter(){
 let CATPATH=null;
 function catPath(P){return COMF.map(f=>polyPath(f,P)).join('')}
 function miniMap(r,W=320,H=220){
-  const P=proj(CATB,W,H,14);const c=r.kind==='gran'?'var(--pink)':'var(--green)';
+  const P=proj(CATB,W,H,14);const c=r.kind!=='verda'?'var(--pink)':'var(--green)';
   let b=[180,90,-180,-90];r.lines.flat().forEach(p=>{b=[Math.min(b[0],p[1]),Math.min(b[1],p[0]),Math.max(b[2],p[1]),Math.max(b[3],p[0])]});
   return`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${catPath(P)}" fill="var(--land)" stroke="var(--line)" stroke-width=".6"/><path d="${pathOf(r.lines,P)}" fill="none" stroke="var(--land)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="${pathOf(r.lines,P)}" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
-function thumb(r){const W=56,H=56;let b=[180,90,-180,-90];r.lines.flat().forEach(p=>{b=[Math.min(b[0],p[1]),Math.min(b[1],p[0]),Math.max(b[2],p[1]),Math.max(b[3],p[0])]});const P=proj(b,W,H,7);return`<svg viewBox="0 0 ${W} ${H}"><path d="${pathOf(r.lines,P)}" fill="none" stroke="${r.kind==='gran'?'var(--pink)':'var(--green)'}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+function thumb(r){const W=56,H=56;let b=[180,90,-180,-90];r.lines.flat().forEach(p=>{b=[Math.min(b[0],p[1]),Math.min(b[1],p[0]),Math.max(b[2],p[1]),Math.max(b[3],p[0])]});const P=proj(b,W,H,7);return`<svg viewBox="0 0 ${W} ${H}"><path d="${pathOf(r.lines,P)}" fill="none" stroke="${r.kind!=='verda'?'var(--pink)':'var(--green)'}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
 function spark(r,W=280,H=34){if(r.prof.length<3)return'';const xs=r.prof.map(p=>p[0]),ys=r.prof.map(p=>p[1]);const x1=xs[xs.length-1],y0=Math.min(...ys),y1=Math.max(...ys)||1;const X=v=>v/x1*W,Y=v=>H-2-(v-y0)/(y1-y0||1)*(H-4);const d=r.prof.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');return`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><path d="${d}L${W},${H}L0,${H}Z" fill="color-mix(in srgb,var(--brown) 18%,transparent)"/><path d="${d}" fill="none" stroke="var(--brown)" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>`}
 const comName=c=>D.coms[c]?.n||c;
 const INFRAME=(()=>{try{return window.self!==window.top}catch(e){return true}})();if(INFRAME)document.documentElement.classList.add('inframe');
 const slugOf=s=>String(s).replace(/’/g,"'").toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function renderCards(){
-  const rs=D.routes.filter(FILT[rf]);
-  $('#cards').innerHTML=rs.map(r=>`<div class="card" role="button" tabindex="0" data-r="${esc(r.id)}"><div class="mini">${miniMap(r)}<span class="pill">${esc(t(r.kind==='gran'?'k_gran':'k_verda'))} · ${esc(t('lv_'+r.level))}</span></div><div class="body">
-  <h3>${esc(r.name)}</h3><p class="ft">${esc(r.from)} → ${esc(r.to)}</p><div class="spark">${spark(r)}</div>
-  <div class="facts"><span><b>${fmt(r.kmcat)} km</b>${esc(t('p_kmcat'))}</span>${r.gain!=null?`<span><b>${fmt(r.gain)} m</b>${esc(t('gain'))}</span>`:''}<span><b>${fmtH(hoursFor(r.kmcat,r.gain))}</b>${esc(t('time'))}</span></div><a class="cfx noframe" href="${({ca:'rutes/',es:'es/rutas/',en:'en/routes/'})[lang]}${esc(r.id)}.html">${esc(t('c_more'))} →</a></div></div>`).join('');
-  $('#cards').querySelectorAll('.card').forEach(c=>{c.onclick=e=>{if(e.target.closest('a'))return;location.hash='ruta-'+c.dataset.r};c.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();location.hash='ruta-'+c.dataset.r}}});
+  const rs=BASE().filter(FILT[rf]);
+  $('#cards').innerHTML=rs.map(cardHtml).join('');bindCards($('#cards'));
   const dots=$('#dots');dots.innerHTML=rs.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join('');
   $('#cards').onscroll=()=>{const el=$('#cards');const i=Math.round(el.scrollLeft/(el.firstElementChild?.offsetWidth+14||1));dots.querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===i))};
 }
@@ -155,7 +173,7 @@ function renderData(){
   $('#level').innerHTML=[['mun','lv_mun'],['com','lv_com']].map(([k,l])=>`<button data-l="${k}" aria-pressed="${level===k}">${esc(t(l))}</button>`).join('');
   $('#level').querySelectorAll('button').forEach(b=>b.onclick=()=>{level=b.dataset.l;renderData()});
   lazyChoro();renderProvs();renderInsights();renderBands();renderExplorer();renderComTbl();
-  $('#srcline').innerHTML=esc(t('src_line'))+' <a href="https://carrilbici.opendata.cat/metodologia">carrilbici.opendata.cat</a>';
+  $('#srcline').innerHTML=esc(t('src_line',{d:fmtD8(S.date),m:fmtMY(D8_TRACES)}))+' <a href="https://carrilbici.opendata.cat/metodologia">carrilbici.opendata.cat</a>';
   $('#munlist').innerHTML=MUN.map(m=>`<option value="${esc(m.n)}">`).join('');
 }
 function comMetric(c){const a=S.com[c];return metric==='km'?a.km:metric==='h'?a.h:a.d}
@@ -262,7 +280,7 @@ function renderPhone(){
   const box=$('#phone');if(!box)return;if(!LANES)nearVis(box,()=>lanesP().then(renderPhone).catch(()=>{}));
   const W=300,H=470,top=70;const r=D.routes.find(x=>x.id==='carrilet'),px=D.routes.find(x=>x.id==='pirinexus');const m=MUN.find(x=>x.n==='Girona');
   const b=step===0?[2.775,41.955,2.86,42.0]:step===1?[2.4,41.92,2.9,42.2]:[2.55,41.85,3.1,42.2];const P=proj(b,W,H,0);
-  const rt=step>0?[r,px].map(x=>`<path d="${pathOf(x.lines,P)}" fill="none" stroke="var(--land)" stroke-width="7" stroke-linecap="round"/><path d="${pathOf(x.lines,P)}" fill="none" stroke="${x.kind==='gran'?'var(--pink)':'var(--green)'}" stroke-width="${(step===1&&x.id==='carrilet')||(step===2&&x.id==='pirinexus')?4.5:2.5}" stroke-linecap="round" opacity="${(step===1&&x.id==='carrilet')||(step===2&&x.id==='pirinexus')?1:.45}"/>`).join(''):'';
+  const rt=step>0?[r,px].map(x=>`<path d="${pathOf(x.lines,P)}" fill="none" stroke="var(--land)" stroke-width="7" stroke-linecap="round"/><path d="${pathOf(x.lines,P)}" fill="none" stroke="${x.kind!=='verda'?'var(--pink)':'var(--green)'}" stroke-width="${(step===1&&x.id==='carrilet')||(step===2&&x.id==='pirinexus')?4.5:2.5}" stroke-linecap="round" opacity="${(step===1&&x.id==='carrilet')||(step===2&&x.id==='pirinexus')?1:.45}"/>`).join(''):'';
   const sheet=step===0?`<b>Girona</b><small>${esc(comName(m.c))} · ${fmt(m.pob)} ${esc(t('p_pob'))}</small><div class="kv3"><div><strong>${fmt1(m.km)}</strong>km</div><div><strong>${fmt(m.trams)}</strong>${esc(t('m_trams'))}</div><div><strong>${m.rk}º</strong>Cat.</div></div>`
    :step===1?`<b>${esc(r.name)}</b><small>${esc(r.from)} → ${esc(r.to)}</small><div class="kv3"><div><strong>${fmt(r.kmcat)}</strong>km</div><div><strong>${fmtH(hoursFor(r.kmcat,0))}</strong>${esc(t('time'))}</div><div><strong>${esc(t('lv_facil'))}</strong>&nbsp;</div></div>`
    :`<b>Pirinexus</b><small>${fmt(px.segs.length)} ${esc(t('p_stages').toLowerCase())} · GPX</small><div class="kv3"><div><strong>${fmt(px.kmcat)}</strong>km</div><div><strong>${fmt(px.gain)}</strong>m +</div><div><strong>${fmtH(hoursFor(px.kmcat,px.gain)).split(' · ')[1]||''}</strong>&nbsp;</div></div>`;
@@ -272,9 +290,9 @@ stepT=setInterval(()=>{if(document.hidden||!D)return;step=(step+1)%3;renderSteps
 document.querySelectorAll('.way a[data-go]').forEach(a=>a.addEventListener('click',()=>{rf=a.dataset.go;renderFilter();renderCards()}));
 function renderPhone2(){const box=$('#phone2');if(!box)return;if(!LANES)nearVis(box,()=>lanesP().then(renderPhone2).catch(()=>{}));
   const m=MUN.find(x=>x.n==='Barcelona');const b=[2.14,41.372,2.2,41.418];
-  box.innerHTML=phoneSvg(b,300,470,70)+`<div class="sbar"><svg><use href="#i-search"/></svg>Eixample</div><div class="sheet"><b>${esc(t('off_saved_b'))}</b><small>Barcelona · ${fmt(m.km)} km · ${fmt(m.trams)} ${esc(t('m_trams'))}</small><div class="kv3"><div><strong>✓</strong>offline</div><div><strong>${fmt(S.tot.nl)}</strong>${esc(t('th_mun').toLowerCase())}</div><div><strong>${fmt(S.tot.km)}</strong>km</div></div></div>`}
+  box.innerHTML=phoneSvg(b,300,470,70)+`<div class="sbar"><svg><use href="#i-search"/></svg>Eixample</div><div class="sheet"><b>${esc(t('off_saved_b'))}</b><small>Barcelona · ${fmt(m.km)} km · ${fmt(m.trams)} ${esc(t('m_trams'))}</small><div class="kv3"><div><strong>✓</strong>offline</div><div><strong>${fmt(S.tot.nl)}</strong>${esc(t('nav_data').toLowerCase())}</div><div><strong>${fmt(S.tot.km)}</strong>km</div></div></div>`}
 function renderSources(){
-  $('#srclist').innerHTML=[['carrilbici.opendata.cat · OpenStreetMap (ODbL)','https://carrilbici.opendata.cat/'],['Ajuntament de Barcelona · Open Data BCN','https://opendata-ajuntament.barcelona.cat/data/ca/dataset/carril-bici'],['AMB · Bicivia','https://www.amb.cat/'],['ICGC / IGN · límits municipals','https://github.com/ArnauInes/geometries_cat_bcn_2024'],...[...new Map(D.routes.map(r=>[r.src,r.srcurl])).entries()]].map(([n,u])=>`<li><a href="${esc(u)}">${esc(n)}</a></li>`).join('');
+  $('#srclist').innerHTML=[['carrilbici.opendata.cat · OpenStreetMap (ODbL)','https://carrilbici.opendata.cat/'],['Ajuntament de Barcelona · Open Data BCN','https://opendata-ajuntament.barcelona.cat/data/ca/dataset/carril-bici'],['AMB · Bicivia','https://www.amb.cat/'],['ICGC / IGN · límits municipals','https://github.com/ArnauInes/geometries_cat_bcn_2024'],['ICGC · relleu i topònims (CC BY 4.0)','https://www.icgc.cat/'],['ICGC · geocodificador','https://www.icgc.cat/en/Tools-and-viewers/Tools/ICGC-Geocoder'],['Geofabrik · extractes d’OpenStreetMap','https://download.geofabrik.de/'],['BRouter · rutes de reserva','https://brouter.de/'],['Photon · Komoot','https://photon.komoot.io/'],...[...new Map(D.routes.map(r=>[r.src,r.srcurl])).entries()]].map(([n,u])=>`<li><a href="${esc(u)}">${esc(n)}</a></li>`).join('');
 }
 $('#notify').addEventListener('submit',async e=>{
   e.preventDefault();const f=e.target,out=$('#n_out');out.className='msg';
@@ -309,7 +327,7 @@ function tileList(b,zmax=16){const urls=[];const sub='abcd';const dk=isDark();co
   const r=devicePixelRatio>1?'@2x':'';
   for(let z=8;z<=zmax;z++){const x0=lon2x(b[0],z),x1=lon2x(b[2],z),y0=lat2y(b[3],z),y1=lat2y(b[1],z);for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)(CARTO_KEY?ly:[0]).forEach((l,i)=>urls.push(CARTO_KEY?`https://${sub[(x+y)%4]}.basemaps.cartocdn.com/rastertiles/${l}/${z}/${x}/${y}${r}.png?key=${CARTO_KEY}`:ICGC.replace('{z}',z).replace('{x}',x).replace('{y}',y)))}
   return urls}
-function saveOffline(b){if(!canSaveOff()){toast(t('off_unavail'));return}try{const tl=[];for(let ty=Math.floor(b[1]/PT);ty<=Math.floor(b[3]/PT);ty++)for(let tx=Math.floor(b[0]/PT);tx<=Math.floor(b[2]/PT);tx++)tl.push([ty,tx]);if(tl.length<=16)tl.forEach(([y,x])=>xTile(y,x).catch(()=>{}))}catch(e){}let zmax=16,urls=tileList(b,zmax);while(urls.length>4000&&zmax>12){zmax--;urls=tileList(b,zmax)}
+function saveOffline(b){if(!canSaveOff()){toast(t('off_unavail'));return}try{const tl=[];for(let ty=Math.floor(b[1]/PT);ty<=Math.floor(b[3]/PT);ty++)for(let tx=Math.floor(b[0]/PT);tx<=Math.floor(b[2]/PT);tx++)tl.push([ty,tx]);if(tl.length<=60)tl.forEach(([y,x])=>xTile(y,x).catch(()=>{}));xIndex().then(ix=>new Set(tl.map(([y,x])=>Math.floor(y/PBIG)+'_'+Math.floor(x/PBIG))).forEach(k=>ix.lset.has(k)&&xLong(...k.split('_')).catch(()=>{})))}catch(e){}let zmax=16,urls=tileList(b,zmax);while(urls.length>4000&&zmax>12){zmax--;urls=tileList(b,zmax)}
   navigator.serviceWorker.controller.postMessage({type:'save-tiles',urls});toast(t('off_saving',{p:0}))}
 /* ---------- app del mapa ---------- */
 const app={ready:false,view:{v:'home'},layers:Object.assign({pac:true,poi:true,dens:false,gran:true,verda:true,urba:false,obres:false,ronda:false,osm:true,base:true},store.get('layers3',{}))};
@@ -336,7 +354,7 @@ function initMap(){
   urbL.obres=mk(U.obres,{color:'#e98a00',weight:3,dashArray:'6 6'});urbL.ronda=mk(U.ronda,{color:green,weight:3,dashArray:'2 6'});
   // rutes
   D.routes.forEach(r=>{
-    const col=r.kind==='gran'?css('--pink'):css('--green');
+    const col=r.kind!=='verda'?css('--pink'):css('--green');
     const casing=r.lines.map(l=>L.polyline(l,{pane:'lines',color:land,weight:8,opacity:.95,interactive:false}));
     const main=r.lines.map((l,si)=>{const p=L.polyline(l,{pane:'lines',color:col,weight:4.2,lineCap:'round'});p.on('click',e=>{if(app.view.v==='plan')return;e.originalEvent._hit=true;L.DomEvent.stop(e);location.hash='ruta-'+r.id});p.bindTooltip(()=>`<b>${esc(r.name)}</b> · ${esc(r.segs[si].l)}`,{sticky:true,className:'tip'});return p});
     routeL[r.id]={g:L.layerGroup([...casing,...main]),main,casing,kind:r.kind};
@@ -350,7 +368,7 @@ function initMap(){
   $('#b_layers').onclick=e=>{e.stopPropagation();const p=$('#pop');p.classList.toggle('on');$('#b_layers').setAttribute('aria-expanded',p.classList.contains('on'))};
   document.addEventListener('click',e=>{if(!e.target.isConnected||e.target.closest('#pop')||e.target.closest('#b_layers')||e.target.closest('#mchips'))return;$('#pop').classList.remove('on');$('#b_layers').setAttribute('aria-expanded','false')});
   renderPop();renderLegend();renderChips();
-  if(!store.get('coach',false)){$('#coach').classList.add('on');$('#coachOk').onclick=()=>{$('#coach').classList.remove('on');store.set('coach',true)}}
+  if(!store.get('coach',false)){$('#coach').classList.add('on');const ok=()=>{$('#coach').classList.remove('on');store.set('coach',true);map.off('dragstart',ok)};$('#coachOk').onclick=ok;map.on('dragstart',ok)}
   initSheet();initPlanMap();
 }
 let PAL=null;const pal=()=>PAL||(PAL={q:QV.map(css),land:css('--land'),ink:css('--ink')});
@@ -365,6 +383,7 @@ const ICGC='https://geoserveis.icgc.cat/servei/catalunya/mapa-base/wmts/estandar
 const isDark=()=>{const th=document.documentElement.dataset.theme;return th?th==='dark':matchMedia('(prefers-color-scheme: dark)').matches};
 let lastZB=null;
 function zoomStuff(){
+  drawStations();
   const z=map.getZoom();const zb=z>=13?3:z>=12?2:z>=11?1:0;if(zb!==lastZB){lastZB=zb;restyleDens();if(app.view.v==='mun')hiMun(app.view.id)}const tl=tilesOn();z>=8&&z<11&&!tl?labelL.addTo(map):labelL.remove();restyleOSM();
   if(z>=11&&z<14&&!tl){const bb=map.getBounds();const vis=MUN.filter(m=>bb.contains([m.y,m.x]));if(vis.length<90){munLabelL.clearLayers();vis.forEach(m=>munLabelL.addLayer(L.marker([m.y,m.x],{interactive:false,pane:'top',icon:L.divIcon({className:'clabel mun',html:esc(m.n),iconSize:null})})));munLabelL.addTo(map)}else munLabelL.remove()}else munLabelL.remove();
   if(osmLayer){app.layers.osm?osmLayer.addTo(map):osmLayer.remove()}
@@ -373,7 +392,8 @@ function zoomStuff(){
 }
 function padTL(){return innerWidth>760?[440,30]:[24,64]}
 function padBR(){return innerWidth>760?[80,20]:[70,Math.round(innerHeight*.5)]}
-function fit(b){map.fitBounds(b,{paddingTopLeft:padTL(),paddingBottomRight:padBR(),maxZoom:15})}
+/* en obrir un enllaç directe, el mapa encara té la mida de la portada: cal remesurar-lo o l'enquadrament surt malament */
+function fit(b){map.invalidateSize({animate:false,pan:false});map.fitBounds(b,{paddingTopLeft:padTL(),paddingBottomRight:padBR(),maxZoom:15})}
 function ensureOSM(){
   if(osmLayer||osmReq||!app.layers.osm)return;
   osmReq=fetch('osm.json').then(r=>r.ok?r.json():null).then(o=>{if(!o)return;OSM=o;
@@ -387,20 +407,21 @@ function ensureOSM(){
 }
 let lastOW=null;function restyleOSM(){if(!osmLayer)return;const z=map.getZoom();const w=z<9?1.1:z<11?1.8:z<13?2.4:z<14?2.8:z<15?3.2:4.4;if(w===lastOW)return;lastOW=w;osmG.seg&&osmG.seg.setStyle({weight:w});osmG.carril&&osmG.carril.setStyle({weight:w*.9});osmG.cami&&osmG.cami.setStyle({weight:w*.9});osmG.comp&&osmG.comp.setStyle({weight:Math.max(1,w*.7)})}
 function applyLayers(){
-  D.routes.forEach(r=>{app.layers[r.kind]?routeL[r.id].g.addTo(map):routeL[r.id].g.remove()});
+  showRoutes();
   ['urba','obres','ronda'].forEach(k=>app.layers[k]?urbL[k].addTo(map):urbL[k].remove());
   if(app.layers.osm)ensureOSM();
   if(osmLayer)Object.entries(osmG).forEach(([c,g])=>{lt(c)?osmLayer.addLayer(g):osmLayer.removeLayer(g)});
   $('#app')&&$('#app').classList.toggle('nolbl',!!app.layers.nolbl);
   if(app.layers.base&&tilesOk){const dk=isDark();if(!tiles||tiles._dk!==dk){tiles&&tiles.remove();tileLabels&&tileLabels.remove();if(CARTO_KEY){const o={maxZoom:20,subdomains:'abcd',detectRetina:true};tiles=L.tileLayer(CARTO(dk?'dark_nolabels':'voyager_nolabels'),{...o,attribution:'© OpenStreetMap · © CARTO'});tileLabels=L.tileLayer(CARTO(dk?'dark_only_labels':'voyager_only_labels'),{...o,pane:'labels'})}else{tiles=L.tileLayer(ICGC,{maxZoom:20,maxNativeZoom:20,className:dk?'tdark':'tlight',attribution:'Mapa de fons © <a href="https://www.icgc.cat">ICGC</a> · © OpenStreetMap'});tileLabels=L.layerGroup()}tiles._dk=dk}tiles.addTo(map);tileLabels.addTo(map)}else{tiles&&tiles.remove();tileLabels&&tileLabels.remove()}
   restyleDens();if(map)zoomStuff();
+  if(typeof drawStations==='function'&&app.ready)drawStations();
   store.set('layers3',app.layers);
 }
 const LT=[['seg','--blue',''],['carril','--blue','6 4'],['cami','--green',''],['comp','#8a9aa3','2 5']];
 const PRESETS={lanes:{osm:1,t_seg:1,t_carril:1,t_cami:1,t_comp:0,pac:0,poi:0,gran:0,verda:0,urba:0,obres:0,ronda:0,dens:0},
   move:{osm:1,t_seg:1,t_carril:1,t_cami:1,t_comp:1,pac:1,poi:1,gran:0,verda:0,urba:0,obres:0,ronda:0,dens:0},
   leisure:{osm:1,t_seg:1,t_carril:1,t_cami:1,t_comp:0,pac:0,poi:0,gran:1,verda:1,urba:0,obres:0,ronda:1,dens:0},
-  all:{osm:1,t_seg:1,t_carril:1,t_cami:1,t_comp:1,pac:1,poi:1,gran:1,verda:1,urba:1,obres:1,ronda:1,dens:1}};
+  all:{osm:1,t_seg:1,t_carril:1,t_cami:1,t_comp:1,pac:1,poi:1,gran:1,verda:1,urba:1,obres:1,ronda:1,dens:1,tren:1}};
 function curPreset(){return Object.keys(PRESETS).find(k=>Object.entries(PRESETS[k]).every(([x,v])=>!!app.layers[x]===!!v))||null}
 function setPreset(k){Object.assign(app.layers,Object.fromEntries(Object.entries(PRESETS[k]).map(([x,v])=>[x,!!v])));renderPop();applyLayers();renderLegend();renderChips()}
 function lt(k){return app.layers['t_'+k]!==false}
@@ -411,7 +432,7 @@ function renderPop(){
   $('#pop').innerHTML=`<div class="pophd"><h3>${esc(t('v_title'))}</h3><button class="ibtn sm" id="popx" aria-label="${esc(t('close'))}"><svg><use href="#i-x"/></svg></button></div>
    <div class="presets">${[['lanes','🚲'],['move','🏙️'],['leisure','🌳'],['all','✨']].map(([k,e])=>`<button data-ps="${k}" aria-pressed="${cp===k}"><span>${e}</span>${esc(t('ps_'+k))}</button>`).join('')}</div>
    <h4>${esc(t('v_lanes'))}</h4>${tog('osm','l_osm','l_osm_s',`<span class="ln" style="background:var(--blue)"></span>`)}${lanes}
-   <h4>${esc(t('v_city'))}</h4>${tog('pac','l_pac','l_pac_s',`<span class="ln" style="background:var(--pac);height:8px;opacity:.6"></span>`)}${tog('poi','l_poi','l_poi_s',`<span class="poi" style="background:var(--blue);display:inline-grid;width:18px;height:18px;font-size:10px">P</span>`)}${tog('urba','l_urba','l_urba_s','<span class="ln" style="background:var(--blue);opacity:.6"></span>')}${tog('obres','l_obres','l_obres_s','<span class="ln" style="background:#e98a00"></span>')}
+   <h4>${esc(t('v_city'))}</h4>${tog('pac','l_pac','l_pac_s',`<span class="ln" style="background:var(--pac);height:8px;opacity:.6"></span>`)}${tog('poi','l_poi','l_poi_s',`<span class="poi" style="background:var(--blue);display:inline-grid;width:18px;height:18px;font-size:10px">P</span>`)}${tog('tren','l_tren','l_tren_s','<span aria-hidden="true" style="font-size:18px">🚆</span>')}${tog('urba','l_urba','l_urba_s','<span class="ln" style="background:var(--blue);opacity:.6"></span>')}${tog('obres','l_obres','l_obres_s','<span class="ln" style="background:#e98a00"></span>')}
    <h4>${esc(t('v_routes'))}</h4>${tog('gran','l_gran','l_gran_s','<span class="ln" style="background:var(--pink)"></span>')}${tog('verda','l_verda','l_verda_s','<span class="ln" style="background:var(--green)"></span>')}${tog('ronda','l_ronda','l_ronda_s','<span class="ln" style="background:var(--green);opacity:.6"></span>')}
    <h4>${esc(t('v_map'))}</h4>${tog('dens','l_dens','l_dens_s','<span class="sq"></span>')}${tog('nolbl','l_lbl','l_lbl_s','<svg class="ic"><use href="#i-pin"/></svg>').replace(`aria-checked="${!!app.layers.nolbl}"`,`aria-checked="${!app.layers.nolbl}"`)}${tilesOk?tog('base','l_base','l_base_s','<svg class="ic"><use href="#i-area"/></svg>'):''}
    ${app.layers.dens?`<div class="seg full sm" id="pmetric" style="margin-top:6px">${[['km','m_km'],['h','m_h'],['d','m_d']].map(([k,l])=>`<button data-m="${k}" aria-pressed="${metric===k}">${esc(t(l))}</button>`).join('')}</div>`:''}`;
@@ -422,9 +443,9 @@ function renderPop(){
   $('#pmetric')&&$('#pmetric').querySelectorAll('button').forEach(b=>b.onclick=()=>{metric=b.dataset.m;store.set('metric',metric);renderPop();restyleDens();renderLegend();renderData()});
 }
 /* xips de filtre ràpid sobre el mapa */
-const CHIPS=[['osm','--blue','ch_lanes'],['pac','--pac','ch_pac'],['poi','--blue','ch_poi'],['rts','--pink','ch_routes']];
+const CHIPS=[['osm','--blue','ch_lanes'],['pac','--pac','ch_pac'],['poi','--blue','ch_poi'],['rts','--pink','ch_routes'],['tren','--ink','ch_tren']];
 function renderChips(){const el=$('#mchips');if(!el)return;
-  el.innerHTML=CHIPS.map(([k,c,l])=>{const on=k==='rts'?(app.layers.gran||app.layers.verda):!!app.layers[k];return`<button data-c="${k}" aria-pressed="${on}"><i style="background:var(${c})"></i>${esc(t(l))}</button>`}).join('')+`<button class="more" data-c="more" aria-label="${esc(t('v_title'))}"><svg><use href="#i-layers"/></svg>${esc(t('ch_more'))}</button>`;
+  el.innerHTML=CHIPS.map(([k,c,l])=>{const on=k==='rts'?(app.layers.gran||app.layers.verda):!!app.layers[k];return`<button data-c="${k}" aria-pressed="${on}">${k==='tren'?'<span aria-hidden="true">🚆</span>':`<i${k==='poi'?' class="sq"':''} style="background:var(${c})">${k==='poi'?'P':''}</i>`}${esc(t(l))}</button>`}).join('')+`<button class="more" data-c="more" aria-label="${esc(t('v_title'))}"><svg><use href="#i-layers"/></svg>${esc(t('ch_more'))}</button>`;
   el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.c;if(k==='more'){const p=$('#pop');p.classList.add('on');$('#b_layers').setAttribute('aria-expanded','true');renderPop();return}if(k==='rts'){const v=!(app.layers.gran||app.layers.verda);app.layers.gran=app.layers.verda=v}else app.layers[k]=!app.layers[k];applyLayers();renderLegend();renderChips();if($('#pop').classList.contains('on'))renderPop();
     toast(t(b.getAttribute('aria-pressed')==='true'?'ch_hidden':'ch_shown',{x:t(CHIPS.find(c=>c[0]===k)[2])}))})}
 
@@ -434,8 +455,10 @@ function renderLegend(){
   $('#mlegend').innerHTML=!app.layers.dens?(lrows.length?`<b>${esc(t('lg_head'))}</b>${lrows.join('')}`:''):app.layers.dens?`<b>${esc(t(MET[metric].u))}</b><div class="row"><i style="background:var(--q0)"></i>${br.map((_,k)=>`<i style="background:var(${QV[k+1]})"></i>`).join('')}</div><div class="ends"><span>0</span><span>${fmt(br[0],2)}</span><span>${fmt(br[2],2)}</span><span>≥${fmt(br[4],2)}</span></div>`:'';
   $('#mlegend').hidden=!$('#mlegend').innerHTML;
 }
+/* les sortides des de Barcelona només es pinten quan n'obres una: totes alhora taparien el mapa */
+function showRoutes(){D.routes.forEach(r=>{const on=r.nm?app.view.v==='route'&&app.view.id===r.id:app.layers[r.kind];on?routeL[r.id].g.addTo(map):routeL[r.id].g.remove()})}
 function restyle(){
-  if(!map)return;const z=map.getZoom(),sel=app.view.v==='route'?app.view.id:null;
+  if(!map)return;showRoutes();const z=map.getZoom(),sel=app.view.v==='route'?app.view.id:null;
   Object.entries(routeL).forEach(([id,o])=>{const s=sel&&id!==sel;const w=(z>=12?6:z>=10?5:4.2)+(id===sel?2:0);
     o.main.forEach((p,si)=>{const st=id===sel&&stageSel!=null;p.setStyle({weight:st&&si===stageSel?w+2:w,opacity:s?.3:st&&si!==stageSel?.45:1})});
     o.casing.forEach(p=>p.setStyle({weight:w+4,opacity:s?.25:.95}));if(id===sel)o.main.forEach(p=>p.bringToFront())});
@@ -446,11 +469,11 @@ let bcnS=null,bcnReq=null,bcnLayer=null,bcnLbl=null,lastSW=null;
 const BCNB=L.latLngBounds([41.317,2.052],[41.47,2.23]);
 const abbr=n=>n.replace(/^Carrer (de l'|de la |de les |dels |del |de |d')?/,'C. $1').replace(/^Avinguda (de l'|de la |dels |del |de |d')?/,'Av. $1').replace(/^Passeig (de l'|de la |dels |del |de |d')?/,'Pg. $1').replace(/^Plaça (de l'|de la |dels |del |de |d')?/,'Pl. $1').replace(/^Ronda (de l'|de la |dels |del |de |d')?/,'Rda. $1').replace(/^Passatge (de l'|de la |dels |del |de |d')?/,'Ptge. $1');
 function streetsStuff(){
-  if(!map)return;const z=map.getZoom();const want=!tilesOn()&&z>=13&&map.getBounds().intersects(BCNB);
+  if(!map)return;const z=map.getZoom();const tl=tilesOn();const want=(tl?z>=14&&z<16:z>=13)&&map.getBounds().intersects(BCNB);   // amb mapa de fons, només els noms (14-15), per sobre de les línies
   if(!want){bcnLayer&&bcnLayer.remove();bcnLbl&&bcnLbl.remove();return}
   if(!bcnS){if(!bcnReq)bcnReq=fetch('bcn_carrers.json').then(r=>r.json()).then(o=>{bcnS={names:o.names,segs:o.s.map(s=>{const ll=dec(s[3]);return{n:s[1],ll,a:ll[0],b:ll[ll.length-1],m:ll[Math.floor(ll.length/2)]}})};
     bcnLayer=L.polyline(bcnS.segs.map(s=>s.ll),{pane:'base',color:'#e6e1d3',weight:2,interactive:false,lineCap:'round',smoothFactor:1.5});bcnLbl=L.layerGroup();lastSW=null;streetsStuff()}).catch(()=>{});return}
-  bcnLayer.addTo(map);const w=z<14?1.4:z<15?2.6:z<16?4.5:z<17?7:11;if(w!==lastSW){lastSW=w;bcnLayer.setStyle({weight:w,color:isDark()?'#23404b':'#e6e1d3'})}
+  tl?bcnLayer.remove():bcnLayer.addTo(map);const w=z<14?1.4:z<15?2.6:z<16?4.5:z<17?7:11;if(w!==lastSW){lastSW=w;bcnLayer.setStyle({weight:w,color:isDark()?'#23404b':'#e6e1d3'})}
   bcnLbl.clearLayers();if(z<14){bcnLbl.remove();return}
   const bb=map.getBounds().pad(-.03);const byN={};
   for(const s of bcnS.segs){if(!bb.contains(s.m))continue;const n=bcnS.names[s.n];if(!n)continue;(byN[n]||(byN[n]=[])).push(s)}
@@ -475,23 +498,25 @@ const panel=html=>{const b=$('#pbody');b.innerHTML=html;b.scrollTop=0;return b};
 function bindItems(el){el.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{location.hash='ruta-'+b.dataset.r});el.querySelectorAll('[data-m]').forEach(b=>{if(b.closest('#pmetric'))return;b.onclick=()=>{location.hash='municipi-'+b.dataset.m}});el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{location.hash='comarca-'+b.dataset.c})}
 const itemHtml=r=>`<button class="ritem" data-r="${esc(r.id)}"><span class="th">${thumb(r)}</span><span><b>${esc(r.name)}</b><small>${esc(r.from)} → ${esc(r.to)} · ${fmtH(hoursFor(r.kmcat,r.gain))}</small></span><span class="k">${fmt(r.kmcat)} km</span></button>`;
 const munRow=m=>`<button class="mrow" data-m="${m.i}"><span>${esc(m.n)}<small>${esc(comName(m.c))} · ${fmt(m.pob)} ${esc(t('p_pob'))}</small></span><span class="k">${m.km?fmt1(m.km)+' km':'0'}</span></button>`;
-function refreshPanel(){const v=app.view;v.v==='plan'?showPlan():v.v==='route'?showRoute(v.id,false):v.v==='com'?showCom(v.id,false):v.v==='mun'?showMun(v.id,false):v.v==='prov'?showProv(v.id,false):showHome()}
+function refreshPanel(){const v=app.view;v.v==='plan'?showPlan():v.v==='lloc'?showLloc(v.ll,v.lbl,v.sub,false):v.v==='route'?showRoute(v.id,false):v.v==='com'?showCom(v.id,false):v.v==='mun'?showMun(v.id,false):v.v==='prov'?showProv(v.id,false):showHome()}
 let firstHome=true;
 function showHome(){
   app.view={v:'home'};if(firstHome){firstHome=false;if(innerWidth<=760)setTimeout(()=>sheet('peek'),40)}stageSel=null;clearMun();restyle();hideHi();startEnd&&startEnd.remove();
   const sv=D.routes.filter(r=>saved.includes(r.id));const top=MUN.filter(m=>m.km>0).sort((a,b)=>b.km-a.km).slice(0,8);
-  bindItems(panel(`<h2 class="hello">${esc(t('hello'))}</h2><p class="hint">${esc(t('p_intro'))}</p><button class="plcta" id="plcta"><span class="ic"><svg><use href="#i-route"/></svg></span><span><b>${esc(t('pl_cta'))}</b><small>${esc(t('pl_cta_s'))}</small></span><svg class="ar"><use href="#i-arrow"/></svg></button><a class="aboutlnk" href="#inici">${esc(t('about_lnk'))}<svg><use href="#i-arrow"/></svg></a>
+  bindItems(panel(`<h2 class="hello">${esc(t('hello'))}</h2><p class="hint">${esc(t('p_intro'))}</p><button class="plcta" id="plcta"><span class="ic"><svg><use href="#i-route"/></svg></span><span><b>${esc(t('pl_cta'))}</b><small>${esc(t('pl_cta_s'))}</small></span><svg class="ar"><use href="#i-arrow"/></svg></button><button class="plcta trcta" id="trcta"><span class="ic" aria-hidden="true">🚆</span><span><b>${esc(t('tr_cta'))}</b><small>${esc(t('tr_cta_s'))}</small></span><svg class="ar"><use href="#i-arrow"/></svg></button><a class="aboutlnk" href="#inici">${esc(t('about_lnk'))}<svg><use href="#i-arrow"/></svg></a>
   ${sv.length?`<div class="sech"><h3>${esc(t('p_saved'))}</h3></div><div class="rlist">${sv.map(itemHtml).join('')}</div>`:''}
-  <div class="sech"><h3>${esc(t('p_routes'))}</h3></div><div class="rlist">${D.routes.map(itemHtml).join('')}</div>
+  <div class="sech"><h3>${esc(t('so_t'))}</h3></div><div class="seg full sm" id="hso">${['bcn','tren'].map(k=>`<button data-s="${k}" aria-pressed="${so===k}">${k==='bcn'?'🚲':'🚆'} ${esc(t('so_'+k))}</button>`).join('')}</div><div class="rlist" id="hsol" style="margin-top:8px">${D.routes.filter(r=>r.kind===so).map(itemHtml).join('')}</div>
+  <div class="sech"><h3>${esc(t('p_routes'))}</h3></div><div class="rlist">${BASE().map(itemHtml).join('')}</div>
   <div class="sech"><h3>${esc(t('ct_prov'))}</h3></div><div class="chips">${['Barcelona','Girona','Tarragona','Lleida'].map(p=>`<button data-pv="${p}">${p} · ${fmt(S.prov[p].km)} km</button>`).join('')}</div>
   <div class="sech"><h3>${esc(t('p_top'))}</h3></div><div>${top.map(munRow).join('')}</div>`));
   $('#pbody').querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{location.hash='provincia-'+slugOf(b.dataset.pv)});
-  $('#plcta').onclick=()=>{location.hash='planifica'};
+  $('#plcta').onclick=()=>{location.hash='planifica'};$('#trcta').onclick=()=>{location.hash='trenbici'};
+  $('#hso').querySelectorAll('button').forEach(b=>b.onclick=()=>{so=b.dataset.s;store.set('sortides',so);$('#hso').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const l=$('#hsol');l.innerHTML=D.routes.filter(r=>r.kind===so).map(itemHtml).join('');bindItems(l)});
 }
 function showRoute(id,move=true){
   const r=D.routes.find(x=>x.id===id);if(!r){showHome();return}
   if(app.view.id!==id)stageSel=null;app.view={v:'route',id};clearMun();
-  if(!app.layers[r.kind]){app.layers[r.kind]=true;applyLayers()}
+  if(!r.nm&&!app.layers[r.kind]){app.layers[r.kind]=true;applyLayers()}
   restyle();
   if(move){fit(L.latLngBounds(r.lines.flat()));sheet('mid')}
   if(startEnd)startEnd.remove();const f=r.lines[0][0],l=r.lines[r.lines.length-1].slice(-1)[0];
@@ -499,13 +524,15 @@ function showRoute(id,move=true){
   startEnd=L.layerGroup([pin(f,'A',css('--green')),pin(l,'B',css('--ink'))]).addTo(map);
   const isSaved=saved.includes(r.id);const h=hoursFor(r.kmcat,r.gain);
   const b=panel(`<div class="rhead"><div class="bar"><button class="back" id="pback"><svg><use href="#i-back"/></svg>${esc(t('back'))}</button><div class="acts"><button class="ibtn" id="psave" aria-pressed="${isSaved}" aria-label="${esc(t('p_save'))}"><svg><use href="#i-heart"/></svg></button><button class="ibtn" id="pshare" aria-label="${esc(t('p_share'))}"><svg><use href="#i-share"/></svg></button></div></div>
-  <div class="tagrow"><span class="tag ${r.kind==='gran'?'p':'g'}">${esc(t(r.kind==='gran'?'k_gran':'k_verda'))}</span><span class="tag">${esc(t('lv_'+r.level))}</span><span class="tag">${esc(t('sf_'+r.surface))}</span></div>
+  <div class="tagrow"><span class="tag ${r.kind!=='verda'?'p':'g'}">${esc(t('k_'+r.kind))}</span><span class="tag">${esc(t('lv_'+r.level))}</span><span class="tag">${esc(t('sf_'+r.surface))}</span></div>
   <h2 class="rname">${esc(r.name)}</h2><div class="fromto"><i style="background:var(--green)">A</i>${esc(r.from)}<span>→</span><i style="background:var(--ink)">B</i>${esc(r.to)}</div></div>
-  <div class="kv"><div><b>${fmt(r.kmcat)} km</b><span>${esc(t('p_kmcat'))}</span></div><div><b>${r.gain!=null?fmt(r.gain)+' m':'–'}</b><span>${esc(t('gain'))}</span></div>
+  ${r.nm?`${r.av?`<p class="av">${esc(r.av[lang])}</p>`:''}<p class="rtx">${esc(r.tx[lang])}</p>${r.ln?`<div class="trow"><span>🚆</span><span>${esc(t('so_go',{l:r.ln,s:r.st}))}</span></div>`:''}<div class="trow"><span>↩️</span><span>${esc(r.ret[lang])}</span></div>${r.safe?`<div class="trow"><span>🛡️</span><span>${esc(t('so_safe_l',{p:r.safe}))}</span></div>`:''}${r.ln?`<a class="tst" href="https://rodalies.gencat.cat/${lang==='en'?'en':lang}/alteracions_del_servei/" target="_blank" rel="noopener">${esc(t('so_status'))} ↗</a>`:''}`:''}
+  <div class="kv"><div><b>${fmt(r.kmcat)} km</b><span>${esc(t(r.nm?'so_km':'p_kmcat'))}</span></div><div><b id="rgain">${r.gain!=null?fmt(r.gain)+' m':'–'}</b><span>${esc(t('gain'))}</span></div>
   <div class="wide"><span><b id="ptime">${fmtH(h)}</b><span>${esc(t('time'))}</span></span><div class="seg sm" id="pace">${['pace_easy','pace_norm','pace_fast'].map((k,i)=>`<button data-p="${i}" aria-pressed="${pace===i}">${esc(t(k))}</button>`).join('')}</div></div></div>
-  ${r.prof.length>2?`<div class="sech" style="margin-top:14px"><h3>${esc(t('p_profile'))}</h3><span class="hint">${r.emax!=null?esc(t('alt'))+' '+fmt(r.emax)+' m':''}</span></div><div class="prof" id="prof"><svg></svg></div><div class="slegend"><span><i style="background:#7cc79a"></i>${esc(t('sl_0'))}</span><span><i style="background:#f2c14e"></i>${esc(t('sl_1'))}</span><span><i style="background:#ef8a3c"></i>${esc(t('sl_2'))}</span><span><i style="background:#d6453d"></i>${esc(t('sl_3'))}</span></div>`:`<p class="note">${esc(t('p_noprof'))}</p>`}
-  <div class="cta2"><button class="btn" id="dl"><svg><use href="#i-dl"/></svg>${esc(t('p_dl'))}</button><button class="btn ghost" id="pshare2"><svg><use href="#i-share"/></svg>${esc(t('p_share'))}</button></div>
+  ${r.prof.length>2?`<div class="sech" style="margin-top:14px"><h3>${esc(t('p_profile'))}</h3><span class="hint">${r.emax!=null?esc(t('alt'))+' '+fmt(r.emax)+' m':''}</span></div><div class="prof" id="prof"><svg></svg></div><div class="slegend"><span><i style="background:#7cc79a"></i>${esc(t('sl_0'))}</span><span><i style="background:#f2c14e"></i>${esc(t('sl_1'))}</span><span><i style="background:#ef8a3c"></i>${esc(t('sl_2'))}</span><span><i style="background:#d6453d"></i>${esc(t('sl_3'))}</span></div>`:`<p class="note" id="noprof">${esc(t('p_noprof'))}</p>`}
+  <button class="btn pink" id="rgo" style="width:100%;margin-top:14px"><svg><use href="#i-route"/></svg>${esc(t('rt_go'))}</button><div class="cta2"><button class="btn" id="dl"><svg><use href="#i-dl"/></svg>${esc(t('p_dl'))}</button><button class="btn ghost" id="pshare2"><svg><use href="#i-share"/></svg>${esc(t('p_share'))}</button></div>
   ${r.segs.length>1?`<div class="sech"><h3>${esc(t('p_stages'))}</h3><span class="hint">${r.segs.length}</span></div><div class="stages">${r.segs.map((s,i)=>`<button class="stage" data-st="${i}" aria-current="${stageSel===i}"><span class="no">${i+1}</span><span>${esc(s.l)}<small>${s.g!=null?'+'+fmt(s.g)+' m · ':''}${fmtH(hoursFor(s.km,s.g))}</small></span><span class="k">${fmt1(s.km)} km</span></button>`).join('')}</div>`:''}
+  <div id="rst"></div>
   <div class="sech"><h3>${esc(t('p_coms'))}</h3></div><div class="chips">${r.coms.map(([c,k])=>`<button data-c="${esc(c)}">${esc(comName(c))} · ${fmt(k)} km</button>`).join('')}</div>
   <div class="sech"><h3>${esc(t('p_muns'))}</h3><span class="hint">${r.muns.length}</span></div><p class="hint">${esc(r.muns.join(', '))}</p>
   ${Math.abs(r.km-r.kmcat)>1?`<p class="note">${esc(t('p_total',{km:fmt(r.km)}))}</p>`:''}
@@ -513,12 +540,18 @@ function showRoute(id,move=true){
   $('#pback').onclick=()=>{location.hash='mapa'};bindItems(b);
   $('#pace').querySelectorAll('button').forEach(x=>x.onclick=()=>{pace=+x.dataset.p;store.set('pace',pace);showRoute(id,false);renderCards()});
   b.querySelectorAll('.stage').forEach(x=>x.onclick=()=>{const i=+x.dataset.st;stageSel=stageSel===i?null:i;restyle();b.querySelectorAll('.stage').forEach(y=>y.setAttribute('aria-current',+y.dataset.st===stageSel));if(stageSel!=null){fit(L.latLngBounds(r.lines[i]));drawProfile(r)}else drawProfile(r)});
-  $('#dl').onclick=()=>gpx(r);
+  trOnRoute(r);
+  $('#dl').onclick=()=>gpx(r);$('#rgo').onclick=()=>followRoute(r);
   const share=async()=>{const u=location.href.split('#')[0]+'#ruta-'+r.id;try{if(navigator.share&&window.self===window.top){await navigator.share({title:r.name,url:u});return}await navigator.clipboard.writeText(u);toast(t('p_copied'))}catch(e){toast(u)}};
   $('#pshare').onclick=share;$('#pshare2').onclick=share;
   $('#psave').onclick=()=>{saved=saved.includes(r.id)?saved.filter(x=>x!==r.id):[...saved,r.id];store.set('saved',saved);$('#psave').setAttribute('aria-pressed',saved.includes(r.id));toast(t(saved.includes(r.id)?'p_saved_t':'p_unsaved'))};
-  if(r.prof.length>2)drawProfile(r);
+  if(r.prof.length>2)drawProfile(r);else profFor(r).then(ok=>{if(ok&&app.view.v==='route'&&app.view.id===id)showRoute(id,false)}).catch(()=>{});
 }
+/* perfil d'altitud per a les rutes que no en porten: es calcula un cop i es desa al mòbil */
+async function profFor(r){if(r._pf||INFRAME)return false;r._pf=1;const k='prof_'+r.id,set=p=>{r.prof=p.prof;r.gain=p.gain;r.emax=p.emax;return true};
+  const c=store.get(k,null);if(c&&c.km===r.km)return set(c);
+  const pts=r.lines.flat(),cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+map.distance(pts[i-1],pts[i]));
+  const e=await elevFor({pts,cum,dist:cum[cum.length-1]});const p={km:r.km,gain:Math.round(e.up/10)*10,emax:Math.round(Math.max(...e.e)),prof:e.d.map((d,i)=>[+(d/1000).toFixed(2),Math.round(e.e[i])])};store.set(k,p);return set(p)}
 function drawProfile(r){
   const box=$('#prof');if(!box)return;const s=box.querySelector('svg');
   const pts=[];let acc=0;r.lines.forEach(l=>l.forEach((p,i)=>{if(i)acc+=map.distance(l[i-1],p)/1000;pts.push([acc,p])}));
@@ -583,7 +616,7 @@ function showMun(i,move=true){
   <p class="src">${esc(t('p_src'))}: <a href="https://carrilbici.opendata.cat/">carrilbici.opendata.cat</a> · OpenStreetMap (ODbL)</p>`);
   $('#pback').onclick=()=>history.length>1?history.back():(location.hash='mapa');bindItems(b);
   $('#prep').onclick=()=>{$('#n_mun').value=m.n;location.hash='cobertura'};
-  $('#pgo').onclick=async()=>{let ll=[m.y,m.x];try{const ph=await Promise.race([photon(m.n+', Catalunya'),new Promise(r=>setTimeout(()=>r([]),2500))]);const h=ph.find(x=>Math.hypot(x.ll[0]-m.y,x.ll[1]-m.x)<.15);if(h)ll=h.ll}catch(e){}plan.b={ll,label:m.n};plan.res=null;location.hash=planHash()};
+  $('#pgo').onclick=async()=>planTo({ll:await townLL(m),lbl:m.n});
   $('#psaveoff').onclick=()=>saveOffline(m.b);
 }
 function hiMun(i){densL.eachLayer(l=>{if(l.feature.properties.i===i){l.setStyle({weight:3,color:pal().ink,opacity:1});l.bringToFront()}else if(l.options.weight===3)densL.resetStyle(l)})}
@@ -633,27 +666,45 @@ $('#qclr').onclick=()=>{$('#q').value='';$('#qclr').classList.remove('on');$('#r
 $('#q').addEventListener('focus',()=>{if(innerWidth<=760)sheet('full')});
 /* full inferior (mòbil) */
 let sheetH=null;
-function sheet(s){if(innerWidth>760)return;const el=$('#side');const H=innerHeight;const h=s==='peek'?150:s==='full'?H*.9:H*.5;el.style.height=h+'px';sheetH=h}
+function sheet(s){if(innerWidth>760)return;const el=$('#side');const H=innerHeight;const h=s==='peek'?150:s==='full'?H*.9:H*.5;el.style.height=h+'px';sheetH=h;$('#app').style.setProperty('--sheet',h+'px')}
 function initSheet(){
   const el=$('#side'),hd=$('#handle'),top=$('#stop');let y0=null,h0=0,moved=false;
   const start=e=>{if(innerWidth>760)return;if(e.target.closest('input,button:not(.handle)'))return;y0=(e.touches?e.touches[0]:e).clientY;h0=el.getBoundingClientRect().height;moved=false;el.classList.add('drag')};
   const move=e=>{if(y0==null)return;const y=(e.touches?e.touches[0]:e).clientY;const h=Math.max(120,Math.min(innerHeight*.92,h0+(y0-y)));if(Math.abs(y-y0)>4)moved=true;el.style.height=h+'px';if(e.cancelable)e.preventDefault()};
   const end=()=>{if(y0==null)return;el.classList.remove('drag');const h=el.getBoundingClientRect().height,H=innerHeight;y0=null;
     if(!moved){sheet(h<H*.4?'mid':h<H*.8?'full':'peek');return}
-    const snaps=[150,H*.5,H*.9];let best=snaps[0];snaps.forEach(s=>{if(Math.abs(s-h)<Math.abs(best-h))best=s});el.style.height=best+'px'};
+    const snaps=[150,H*.5,H*.9];let best=snaps[0];snaps.forEach(s=>{if(Math.abs(s-h)<Math.abs(best-h))best=s});el.style.height=best+'px';$('#app').style.setProperty('--sheet',best+'px')};
   [hd,top].forEach(n=>{n.addEventListener('touchstart',start,{passive:true});n.addEventListener('mousedown',start)});
   addEventListener('touchmove',move,{passive:false});addEventListener('mousemove',move);addEventListener('touchend',end);addEventListener('mouseup',end);
 }
 /* controls */
 let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3000)}
+/* fitxa d'un lloc trobat amb el cercador */
+let llocMk=null;const clearLloc=()=>{llocMk&&llocMk.remove();llocMk=null};
+function showLloc(ll,lbl,sub,move=true){
+  app.view={v:'lloc',ll,lbl,sub};stageSel=null;clearMun();restyle();hideHi();startEnd&&startEnd.remove();clearLloc();const m=munAt(ll),h={ll,lbl,sub};
+  llocMk=L.marker(ll,{pane:'top',interactive:false,icon:L.divIcon({className:'',html:'<div class="pin big" style="background:var(--pink)"><svg class="ic"><use href="#i-pin"/></svg></div>',iconSize:[34,34],iconAnchor:[17,17]})}).addTo(map);
+  if(move){map.setView(ll,Math.max(15,Math.min(17,map.getZoom())),{animate:false});if(innerWidth<=760)map.panBy([0,innerHeight*.2],{animate:false})}
+  const b=panel(`<div class="rhead"><div class="bar"><button class="back" id="pback"><svg><use href="#i-back"/></svg>${esc(t('back'))}</button><div class="acts"><button class="ibtn" id="llsh" aria-label="${esc(t('p_share'))}"><svg><use href="#i-share"/></svg></button></div></div>
+   <h2 class="rname">${esc(lbl)}</h2>${sub?`<p class="hint" style="margin-top:4px">${esc(sub)}</p>`:''}</div>
+   <button class="btn pink" id="llto" style="width:100%;margin-top:14px"><svg><use href="#i-route"/></svg>${esc(t('ll_to'))}</button><div class="cta2"><button class="btn ghost" id="llfr">${esc(t('pl_from_here'))}</button><button class="btn ghost" data-m="${m.i}">${esc(m.n)}</button></div><div id="llst"></div><div id="llnr"></div>`);trCard(ll);
+  bindItems(b);$('#pback').onclick=()=>{location.hash='mapa'};$('#llto').onclick=()=>planTo(h);$('#llfr').onclick=()=>{plan.a={ll,label:lbl};plan.b=null;plan.vs=[];plan.loop=null;plan.res=null;location.hash=planHash()};
+  $('#llsh').onclick=async()=>{const u=location.href;try{if(navigator.share&&window.self===window.top){await navigator.share({title:lbl,url:u});return}await navigator.clipboard.writeText(u);toast(t('p_copied'))}catch(e){if(!e||e.name!=='AbortError')toast(u)}};
+  sheet('mid');
+  poiTile(Math.floor(ll[0]/PT),Math.floor(ll[1]/PT)).then(j=>{const box=$('#llnr');if(!box||app.view.ll!==ll)return;const N={};j.p.forEach(p=>{const d=kmTo(ll,[p[1],p[2]])*1000;if(d<600&&(!N[p[0]]||d<N[p[0]][0]))N[p[0]]=[d,p]});const e=Object.entries(N).sort((a,b)=>a[1][0]-b[1][0]);if(!e.length)return;
+    box.innerHTML=`<div class="sech"><h3>${esc(t('ll_near'))}</h3></div>${e.map(([k,[d,p]],i)=>`<button class="mrow" data-n="${i}"><span>${PIC[k][0].length>1||k==='drinking_water'?PIC[k][0]:'🅿️'} ${esc(p[3]||t('poi_'+k))}${p[3]?`<small>${esc(t('poi_'+k))}</small>`:''}</span><span class="k">${fmtD(d)}</span></button>`).join('')}`;
+    box.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{const p=e[+x.dataset.n][1][1];map.setView([p[1],p[2]],18);showHi([p[1],p[2]])})}).catch(()=>{})}
 $('#b_close').onclick=()=>{location.hash='inici'};$('#b_plan').onclick=()=>{location.hash='planifica'};
 $('#b_zin').onclick=()=>map.zoomIn();$('#b_zout').onclick=()=>map.zoomOut();
 $('#b_home').onclick=()=>{location.hash='mapa';fit([[40.5,0.15],[42.9,3.35]])};
 let me;$('#b_loc').onclick=()=>{if(!navigator.geolocation){toast(t('loc_err'));return}
-  navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];me=me||L.circleMarker(ll,{pane:'top',radius:9,color:'#fff',weight:3,fillColor:css('--blue'),fillOpacity:1}).addTo(map);me.setLatLng(ll);map.setView(ll,14);
+  navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];UPOS=ll;me=me||L.circleMarker(ll,{pane:'top',radius:9,color:'#fff',weight:3,fillColor:css('--blue'),fillOpacity:1}).addTo(map);me.setLatLng(ll);map.setView(ll,14);
     const near=MUN.reduce((a,m)=>{const d=(m.y-ll[0])**2+(m.x-ll[1])**2;return d<a[0]?[d,m]:a},[9,null])[1];if(near){toast(t('near',{n:near.n}));app._nofit=true;location.hash='municipi-'+near.i}},()=>toast(t('loc_err')),{enableHighAccuracy:true,timeout:9000})};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('in-app')&&!e.target.closest('input')){$('#pop').classList.remove('on');if(app.view.v!=='home')location.hash='mapa'}});
+/*MOTOR*/
+/*CERCA*/
 /*PLANNER*/
+/*TREN*/
 /* rutes per hash */
 let embedded=null;
 const HERO_VIEW=()=>innerWidth>900?[[41.33,2.02],[41.5,2.25]]:[[41.36,2.08],[41.46,2.22]];
@@ -671,12 +722,17 @@ function route(){
   if(!D)return;const h0=location.hash.slice(1);const h=h0;
   if(h0==='prova-planificador'){planSelfTest();return}
   if(h0==='inici'){document.body.classList.contains('in-app')&&setMode(false);if(!app.ready){}scrollTo(0,0)}
-  const inApp=h==='mapa'||/^(ruta|comarca|municipi|provincia)-/.test(h)||/^planifica(\/|$)/.test(h);
+  const inApp=h==='mapa'||/^(ruta|comarca|municipi|provincia)-/.test(h)||/^(planifica|trenbici|lloc)(\/|$)/.test(h);
   if(inApp||app.ready){initMap();setMode(inApp)}else{const go=()=>{initMap();if(!document.body.classList.contains('in-app'))setMode(false)};let done=0;const go1=(ev)=>{if(done)return;done=1;EV.forEach(e=>removeEventListener(e,go1,true));('requestIdleCallback' in window)?requestIdleCallback(go,{timeout:600}):setTimeout(go,60)};const EV=['pointerdown','pointermove','touchstart','keydown','wheel'];EV.forEach(e=>addEventListener(e,go1,{capture:true,passive:true}));const sc=()=>{if(scrollY>60){removeEventListener('scroll',sc);go1()}};addEventListener('scroll',sc,{passive:true});const hf=$('#heroFig');hf&&hf.addEventListener('mouseenter',go1);const ph=$('#heroFig img.ph');ph&&(ph.style.cursor='pointer',ph.onclick=()=>{location.hash='mapa'});const later=()=>setTimeout(go1,2500);document.readyState==='complete'?later():addEventListener('load',later,{once:true})}
   if(!inApp){embedded=true;if(h&&document.getElementById(h))document.getElementById(h).scrollIntoView();return}
   embedded=false;
-  if(h.startsWith('planifica')){const m=h.split('/');const pp=s=>{const q=(s||'').split(',');const v=q.slice(0,2).map(Number);let nm=null;if(q.length>2){try{nm=decodeURIComponent(q.slice(2).join(','))}catch(e){}}return v.length===2&&v.every(isFinite)?{ll:v,label:nm}:null};if(m.length>1){plan.a=pp(m[1]);plan.b=pp(m[2]);if(PROF[m[3]])plan.prof=m[3];const lm=/^l(\d+)-(\d+)$/.exec(m[4]||'');plan.loop=lm?{km:+lm[1],seed:+lm[2]}:null;plan.v=lm?null:pp(m[4])}const was=app.view.v==='plan';showPlan();if(!was||m.length>1){plan.res=null;const nameAll=()=>['a','b','v'].forEach(w=>{const p=plan[w];if(p&&!p.label){const ll=p.ll;nameFor(ll).then(n=>{if(plan[w]&&plan[w].ll===ll&&!plan[w].label){plan[w].label=n;fillInputs()}})}});nameAll();Promise.resolve(runPlan()).then(()=>{['a','b','v'].forEach(w=>{const p=plan[w];if(p&&p.label&&p.label.startsWith(t('pl_point')))p.label=null});nameAll()}).catch(()=>{})}return}
+  if(!h.startsWith('lloc'))clearLloc();
+  if(h.startsWith('planifica')||h.startsWith('trenbici')){plan.mode=h[0]==='t'?'tren':'bici';if(plan.mode==='bici')trClear();const m=h.split('/');const pp=s=>{const q=(s||'').split(',');const v=q.slice(0,2).map(Number);let nm=null;if(q.length>2){try{nm=decodeURIComponent(q.slice(2).join(','))}catch(e){}}return q[0]&&v.length===2&&v.every(isFinite)?{ll:v,label:nm}:null};
+    const was=app.view.v==='plan';if(m.length>1){const old=allP().map(getP).filter(Boolean);const nm=p=>{if(p&&!p.label){const o=old.find(x=>x.label&&Math.abs(x.ll[0]-p.ll[0])<2e-5&&Math.abs(x.ll[1]-p.ll[1])<2e-5);if(o)p.label=o.label}return p};
+      const lm=/^l(\d+)-(\d+)$/.exec(m[4]||'');plan.a=nm(pp(m[1]));plan.b=nm(pp(m[2]));if(plan.mode==='tren'){const v=+m[3];if(m[3]&&v<3)plan.tp=v;else if(v>=10&&v<=80)plan.tk=v}else if(PROF[m[3]])plan.prof=m[3];plan.loop=lm?{km:+lm[1],seed:+lm[2]}:null;plan.vs=lm?[]:(m[4]||'').split(';').map(x=>nm(pp(x))).filter(Boolean).slice(0,8);if(m.length>3&&plan.mode==='bici')plan.opt={asf:/a/.test(m[5]||''),flat:/p/.test(m[5]||'')}}
+    showPlan();if(!was||m.length>1){plan.res=null;runPlan()}return}
   if(app.view.v==='plan'||plan.layer)clearPlan();
+  if(h.startsWith('lloc/')){const m=h.split('/'),q=(m[1]||'').split(','),ll=[+q[0],+q[1]];const d=x=>{try{return decodeURIComponent(x||'')}catch(e){return''}};if(ll.every(isFinite)){showLloc(ll,d(q.slice(2).join(','))||t('pl_point'),d(m.slice(2).join('/')));return}}
   if(h.startsWith('ruta-'))showRoute(h.slice(5));else if(h.startsWith('comarca-'))showCom(h.slice(8));else if(h.startsWith('municipi-'))showMun(+h.slice(9));else if(h.startsWith('provincia-'))showProv(Object.keys(S.prov).find(p=>slugOf(p)===h.slice(10)));else showHome();
 }
 addEventListener('hashchange',route);

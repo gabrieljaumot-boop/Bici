@@ -1,6 +1,6 @@
 # Rodem · Mapa bici Catalunya
 
-> Mapa gratuït dels carrils bici de tot Catalunya (947 municipis, 2.035 km), amb zones pacificades, vies verdes i un planificador de rutes en bici que prioritza carrils bici i carrers tranquils. Funciona com a web i com a app (PWA) sense connexió. Dades obertes d'OpenStreetMap (ODbL) i carrilbici.opendata.cat. Disponible en català, castellà i anglès.
+> Mapa gratuït dels carrils bici de tot Catalunya (947 municipis, 2.035 km), amb zones pacificades, vies verdes i un planificador de rutes en bici que prioritza carrils bici i carrers tranquils, per a trajectes urbans i de llarga distància per tot Catalunya (amb desnivell, etapes i fins a 8 parades). Funciona com a web i com a app (PWA) sense connexió. Dades obertes d'OpenStreetMap (ODbL) i carrilbici.opendata.cat. Disponible en català, castellà i anglès.
 
 ## Principal
 - [Mapa i planificador](https://mapabicicatalunya.com/): mapa interactiu de carrils bici i planificador de rutes (català)
@@ -10,6 +10,7 @@
 - [Carril bici a l'AMB](https://mapabicicatalunya.com/carril-bici-amb.html): els 36 municipis de l'Àrea Metropolitana de Barcelona
 - [Rànquing de municipis](https://mapabicicatalunya.com/ranquing-carril-bici.html): municipis amb més carril bici
 - [Rutes en bici i vies verdes](https://mapabicicatalunya.com/rutes/index.html)
+- [Sortides en bici des de Barcelona](https://mapabicicatalunya.com/sortides-bici-barcelona.html): rutes des de la ciutat i combinades amb tren, i normes per portar la bici al tren
 - [Normes per anar en bici a Catalunya i Barcelona](https://mapabicicatalunya.com/normes-bici-catalunya.html): casc, vorera, avançaments (reforma DGT d'octubre de 2026)
 - [Tots els municipis](https://mapabicicatalunya.com/municipis/index.html): fitxa de carril bici de cada municipi
 - [Anar a la feina en bici](https://mapabicicatalunya.com/anar-a-la-feina-en-bici.html): guia pràctica per anar a treballar en bici

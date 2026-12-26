@@ -6,7 +6,7 @@ ST = {
    lead='<b>{s}</b> té <b>{km} km de carril bici</b> a {m}{tp}. És la {r} via amb més carril del municipi.', cap='El carril bici {s} (rosa) i la resta de carrils de {m} (blau).',
    types='Tipus de carril', tseg='segregat', tcar='pintat a la calçada', tcam='camí bici', tpx=', majoritàriament {t}', go='Planifica una ruta per aquí', gob='Com hi vaig?', gop='Obre el planificador amb la ruta d’una punta a l’altra del tram, per carrils bici i carrers tranquils.',
    oth='Altres carrers de {m} amb carril bici', near='Carrers amb carril bici a prop', mun='Fitxa de {m}',
-   q1='Té carril bici {s}?', a1='Sí. {s} té {km} km de carril bici a {m}, segons OpenStreetMap (novembre de 2026).', q2='Quin tipus de carril bici té {s}?', a2='El {p}% és carril {t}.',
+   q1='Té carril bici {s}?', a1='Sí. {s} té {km} km de carril bici a {m}, segons OpenStreetMap (@MES@).', q2='Quin tipus de carril bici té {s}?', a2='El {p}% és carril {t}.',
    q3='Com puc anar en bici per {s}?', a3='Obre el planificador de Rodem: et porta fins al carril bici {s} pels carrers més tranquils, amb indicacions pas a pas.', all='Tots els carrers amb carril bici'),
  'es': dict(k='Carril bici', idx='Calles con carril bici de Cataluña', idxd='Las {n} calles y vías de Cataluña con más de un kilómetro de carril bici: Diagonal, Gran Via, Meridiana, vías verdes y muchas más, con mapa y longitud.',
    idxl='Las {n} calles y vías con más de 1 km de carril bici, municipio por municipio. Toca una para ver el mapa del tramo y planificar una ruta.',
@@ -14,7 +14,7 @@ ST = {
    lead='<b>{s}</b> tiene <b>{km} km de carril bici</b> en {m}{tp}. Es la {r} vía con más carril del municipio.', cap='El carril bici de {s} (rosa) y el resto de carriles de {m} (azul).',
    types='Tipo de carril', tseg='segregado', tcar='pintado en la calzada', tcam='camino bici', tpx=', mayoritariamente {t}', go='Planifica una ruta por aquí', gob='¿Cómo llego?', gop='Abre el planificador con la ruta de un extremo al otro del tramo, por carriles bici y calles tranquilas.',
    oth='Otras calles de {m} con carril bici', near='Calles con carril bici cerca', mun='Ficha de {m}',
-   q1='¿Tiene carril bici {s}?', a1='Sí. {s} tiene {km} km de carril bici en {m}, según OpenStreetMap (noviembre de 2026).', q2='¿Qué tipo de carril bici tiene {s}?', a2='El {p}% es carril {t}.',
+   q1='¿Tiene carril bici {s}?', a1='Sí. {s} tiene {km} km de carril bici en {m}, según OpenStreetMap (@MES@).', q2='¿Qué tipo de carril bici tiene {s}?', a2='El {p}% es carril {t}.',
    q3='¿Cómo puedo ir en bici por {s}?', a3='Abre el planificador de Rodem: te lleva hasta el carril bici de {s} por las calles más tranquilas, con indicaciones paso a paso.', all='Todas las calles con carril bici'),
  'en': dict(k='Bike lane', idx='Streets with bike lanes in Catalonia', idxd='The {n} streets and paths in Catalonia with over a kilometre of bike lane: Diagonal, Gran Via, Meridiana, greenways and many more, with map and length.',
    idxl='The {n} streets and paths with over 1 km of bike lane, town by town. Tap one to see the map and plan a route along it.',
@@ -22,7 +22,7 @@ ST = {
    lead='<b>{s}</b> has <b>{km} km of bike lane</b> in {m}{tp}. It ranks {r} in town by bike lane length.', cap='The bike lane on {s} (pink) and the rest of the lanes in {m} (blue).',
    types='Lane type', tseg='segregated', tcar='painted on the road', tcam='bike path', tpx=', mostly {t}', go='Plan a route along here', gob='How do I get there?', gop='Open the planner with a route from one end of the section to the other, along bike lanes and quiet streets.',
    oth='Other streets in {m} with bike lanes', near='Nearby streets with bike lanes', mun='{m} town page',
-   q1='Does {s} have a bike lane?', a1='Yes. {s} has {km} km of bike lane in {m}, according to OpenStreetMap (November 2026).', q2='What type of bike lane does {s} have?', a2='{p}% is a {t} lane.',
+   q1='Does {s} have a bike lane?', a1='Yes. {s} has {km} km of bike lane in {m}, according to OpenStreetMap (@MES@).', q2='What type of bike lane does {s} have?', a2='{p}% is a {t} lane.',
    q3='How can I cycle along {s}?', a3='Open Rodem’s planner: it takes you to the {s} bike lane along the quietest streets, with turn-by-turn directions.', all='All streets with bike lanes'),
 }
 CSS2 += ".map .hl{fill:none;stroke:var(--pink);stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.map .lane.fa{opacity:.45}\n"

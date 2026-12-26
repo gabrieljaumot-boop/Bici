@@ -6,31 +6,17 @@ actualitza.py  ->  baixa de carrilbici.opendata.cat (OpenStreetMap, ODbL) les xi
 
   1. pip install shapely
   2. python3 actualitza.py
-  3. Torna a pujar la carpeta a Netlify.
+  3. Regenera les pàgines (vegeu el README) i puja els canvis a GitHub.
 
-Recomanat un cop per setmana (la font s'actualitza cada setmana).
+GitHub Actions ho fa sol cada dilluns, i només publica si la font té dades noves.
 
 ------------------------------------------------------------
-PLANIFICADOR DE RUTES · xarxa de carrers (xarxa.py)
+PLANIFICADOR DE RUTES · carrers de tot Catalunya
 ------------------------------------------------------------
-El planificador calcula les rutes al teu navegador amb els carrers
-d'OpenStreetMap. Funciona de dues maneres:
-
-1) Sense fer res: la primera vegada que algú planifica una ruta en una
-   zona, l'app descarrega els carrers d'Overpass (servei públic d'OSM)
-   i els guarda al mòbil 30 dies. Després funciona sense connexió.
-
-2) Recomanat per a l'AMB: precalcula la xarxa i puja-la amb la web.
-   Les rutes surten a l'instant i funcionen offline des del primer dia.
-
-     cd eines
-     python3 xarxa.py                # Àrea Metropolitana de Barcelona
-     python3 xarxa.py --zona girona  # també: tarragona, lleida, reus,
-                                     # sabadell-terrassa, mataro
-
-   Crea la carpeta  xarxa/  (al costat d'index.html). Puja-la a Netlify
-   amb la resta. Repeteix-ho cada uns quants mesos per tenir els canvis
-   d'OSM (carrils nous, zones 30, superilles...).
+Les rutes es calculen al navegador amb els fitxers de xarxa/. Els genera
+GitHub Actions el dia 1 de cada mes amb codi/dades/catalunya.py, a partir
+de l'extracte d'OpenStreetMap de Geofabrik i del relleu de l'ICGC.
+No cal fer res a mà. Vegeu el README.
 
 Què prioritza (perfil "Més segura"):
   carril bici exclusiu > carril a la calçada > carrer de prioritat

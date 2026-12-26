@@ -8,12 +8,15 @@ Què fa:
   2. Regenera osm.json (traçats per al mapa) i stats.json (anàlisi per municipi,
      comarca i província) al costat d'index.html.
 
-Com fer-lo servir (recomanat un cop per setmana):
+S'executa sol cada dilluns amb GitHub Actions (.github/workflows/carrils.yml). A mà:
     pip install shapely
     python3 actualitza.py
-Després torna a pujar la carpeta a Netlify.
+
+Només escriu els fitxers si la font ha canviat de debò, i s'atura sense tocar res
+si les dades noves semblen incompletes (falten municipis o desapareixen molts km).
 """
-import json, math, os, re, sys, collections, tempfile, unicodedata, urllib.request
+import json, math, os, re, sys, time, collections, tempfile, unicodedata, urllib.request
+from email.utils import parsedate_to_datetime
 from shapely.geometry import shape, Point
 from shapely.strtree import STRtree
 from shapely.prepared import prep
@@ -22,8 +25,17 @@ HERE = os.path.dirname(os.path.abspath(__file__)); SITE = os.path.dirname(HERE)
 TMP = tempfile.mkdtemp(prefix='rodem_')
 API = 'https://carrilbici.opendata.cat'
 def get(url, path):
-    req = urllib.request.Request(url, headers={'User-Agent': 'Rodem/1.0'})
-    with urllib.request.urlopen(req, timeout=300) as r, open(path, 'wb') as f: f.write(r.read())
+    req = urllib.request.Request(url, headers={'User-Agent': 'Rodem/1.0 (https://mapabicicatalunya.com)'})
+    for i in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r, open(path, 'wb') as f:
+                f.write(r.read()); return r.headers.get('Last-Modified')
+        except Exception as e:
+            if i == 3: raise
+            print(f'  {url}: {e}, hi tornem', flush=True); time.sleep(10 * (i + 1))
+def atura(msg): sys.exit(f'ATURAT, no s\'ha canviat res: {msg}')
+OLD_S = json.load(open(os.path.join(SITE, 'stats.json'))); OLD_O = json.load(open(os.path.join(SITE, 'osm.json')))
+AVUI = time.strftime('%Y-%m-%d')
 print('Baixant dades de carrilbici.opendata.cat …')
 rows = []
 for off in range(0, 1000, 100):
@@ -31,8 +43,11 @@ for off in range(0, 1000, 100):
     rows += json.load(open(p)).get('data', [])
 json.dump(rows, open(os.path.join(TMP, 'all_munis.json'), 'w'), ensure_ascii=False)
 print(f'  {len(rows)} municipis')
+if len(rows) != len(OLD_S['mun']): atura(f"la font dona {len(rows)} municipis i n'esperem {len(OLD_S['mun'])}")
+lm = []
 for prov in ['barcelona', 'girona', 'lleida', 'tarragona']:
-    get(f'{API}/data/osm_{prov}.geojson', os.path.join(TMP, f'osm_{prov}.geojson')); print('  traçats', prov)
+    lm.append(get(f'{API}/data/osm_{prov}.geojson', os.path.join(TMP, f'osm_{prov}.geojson'))); print('  traçats', prov, lm[-1])
+OSM_DATE = max([parsedate_to_datetime(x).strftime('%Y-%m-%d') for x in lm if x], default=AVUI)
 # municipis de geo.topo.json (TopoJSON) -> GeoJSON
 g = json.load(open(os.path.join(SITE, 'geo.topo.json'))); sc, tr = g['transform']['scale'], g['transform']['translate']
 ARCS = []
@@ -113,9 +128,10 @@ tot=collections.Counter()
 for m in M.values():
     for k,v in m.items(): tot[k]+=v
 print({k:round(v/1000,1) for k,v in tot.items()}, len(lanes))
-json.dump({'v':1,'src':'carrilbici.opendata.cat · OpenStreetMap (ODbL)','date':'2026-03-24','names':names,'lanes':lanes},open(os.path.join(SITE,'osm.json'),'w'),ensure_ascii=False,separators=(',',':'))
+old_km=sum(u[2] for u in OLD_O['lanes']);new_km=sum(u[2] for u in lanes)
+if new_km<old_km*.85: atura(f'els traçats baixen de {old_km/1000:.0f} a {new_km/1000:.0f} km')
+NEW_O={'v':1,'src':'carrilbici.opendata.cat · OpenStreetMap (ODbL)','date':OSM_DATE,'names':names,'lanes':lanes}
 json.dump({str(k):{kk:round(vv/1000,2) for kk,vv in v.items()} for k,v in M.items()},open(os.path.join(TMP,'osm_by_mun.json'),'w'))
-print('osm.json', os.path.getsize(os.path.join(SITE,'osm.json')))
 
 def norm(s):
     s=s.replace('’',"'")
@@ -133,7 +149,7 @@ M=[]
 for i,f in enumerate(mun):
     p=f['properties'];k=norm(p['n']);g=shape(f['geometry'])
     x=API[p['id']]
-    r={'i':i,'n':p['n'],'c':p['c'],'id':p['id'],'p':PROV[p['id'][:2]],'a':round(area_km2(g),1),'pob':x['poblacio'],
+    r={'i':i,'n':p['n'],'c':p['c'],'id':p['id'],'p':PROV[p['id'][:2]],'a':OLD_S['mun'][i][4] if OLD_S['mun'][i][0]==p['n'] else round(area_km2(g),1),'pob':x['poblacio'],
        'km':x['km_existent'],'kmt':x['km_total'],'comp':x['km_shared_lane'],'trams':x['num_trams'] if x['km_total']>0 else 0,'slug':x['slug']}
     assert r['p']==x['provincia'],(p['n'],r['p'],x['provincia'])
     o=OB.get(str(i),{});r['seg']=o.get('seg',0);r['car']=o.get('carril',0);r['cam']=o.get('cami',0)
@@ -184,11 +200,16 @@ for lo,hi in bands:
     km=sum(r['km'] for r in rs);pb=sum(r['pob'] for r in rs)
     tot['bands'].append([lo,hi,len(rs),sum(1 for r in rs if r['km']>0),round(km,1),round(km/pb*1000,3)])
 tot['big0']=[r['i'] for r in sorted(M,key=lambda r:-r['pob']) if r['km']==0][:12]
-out={'src':'carrilbici.opendata.cat (OpenStreetMap, ODbL) · actualització 21/11/2026','tot':tot,
+out={'src':'carrilbici.opendata.cat (OpenStreetMap, ODbL)','date':AVUI,'tot':tot,
  'prov':{k:{kk:(sorted(v) if isinstance(v,set) else v) for kk,v in a.items()} for k,a in P.items()},
  'com':{c:{k:v for k,v in a.items() if k!='m'} for c,a in C.items()},
  'mun':[[r['n'],r['c'],r['p'][0],r['pob'],round(r['a'],1),r['km'],r['kmt'],r['comp'],r['trams'],r['h'],r['d'],r['rk'],r['rh'],r['rh5'],round(r['seg'],2),round(r['car'],2),round(r['cam'],2),r['lit'],r['pav']] for r in M]}
-json.dump(out,open(os.path.join(SITE,'stats.json'),'w'),ensure_ascii=False,separators=(',',':'))
-print('stats.json', os.path.getsize(os.path.join(SITE,'stats.json')))
-
-print('Fet. Torna a pujar la carpeta a Netlify.')
+if tot['km']<OLD_S['tot']['km']*.85: atura(f"el total baixa de {OLD_S['tot']['km']} a {tot['km']} km")
+# només s'escriu si hi ha canvis de debò (la data sola no compta)
+def desa(nom,nou,vell):
+    cau=lambda d:{k:v for k,v in json.loads(json.dumps(d)).items() if k not in ('date','src')}
+    if cau(nou)==cau(vell): print(f'{nom}: sense canvis a la font (dades del {vell.get("date")})'); return
+    json.dump(nou,open(os.path.join(SITE,nom),'w'),ensure_ascii=False,separators=(',',':'))
+    print(f'{nom}: actualitzat ({nou["date"]})')
+desa('osm.json',NEW_O,OLD_O); desa('stats.json',out,OLD_S)
+print(f"Total: {OLD_S['tot']['km']} km -> {tot['km']} km")

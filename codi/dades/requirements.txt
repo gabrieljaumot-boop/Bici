@@ -1,0 +1,8 @@
+osmium>=4,<5
+numpy
+scipy
+numba
+shapely>=2,<3
+rasterio
+pillow
+mapbox-vector-tile

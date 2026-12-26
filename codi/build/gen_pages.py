@@ -2,14 +2,25 @@
 """Genera pàgines estàtiques (SEO) per a cada municipi i comarca + sitemap.xml."""
 import json, os, re, unicodedata, html, collections
 from urllib.parse import quote as _q
-D = '/home/claude/site/dist'
-S = json.load(open(f'{D}/stats.json')); DATA = json.load(open(f'{D}/data.json')); OSM = json.load(open(f'{D}/osm.json'))
+D = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'web')
+CUR = ['ca']
+class Ruta(dict):
+    """Ruta amb el nom en l'idioma de la pàgina que s'està generant (si en té)."""
+    def __getitem__(self, k): return self['nm'][CUR[0]] if k == 'name' and 'nm' in self else dict.__getitem__(self, k)
+S = json.load(open(f'{D}/stats.json')); DATA = json.load(open(f'{D}/data.json')); DATA['routes'] = [Ruta(r) for r in DATA['routes']]; OSM = json.load(open(f'{D}/osm.json'))
+# la data de les dades surt de stats.json; el sitemap només posa data nova a les pàgines que canvien
+AVUI = __import__('time').strftime('%Y-%m-%d'); CANVIADES = set(); ABANS = {}
+_y, _m, _d = S['date'].split('-'); DATA_TXT = f'{_d}/{_m}/{_y}'
+_MESOS = {'ca': 'gener febrer març abril maig juny juliol agost setembre octubre novembre desembre', 'es': 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre',
+          'en': 'January February March April May June July August September October November December'}
+_mn = {k: v.split()[int(_m) - 1] for k, v in _MESOS.items()}
+MES_TXT = {'ca': f"{_mn['ca']} de {_y}", 'es': f"{_mn['es']} de {_y}", 'en': f"{_mn['en']} {_y}"}
+LASTMOD = dict(re.findall(r'<loc>([^<]+)</loc><lastmod>([^<]+)', open(f'{D}/sitemap.xml').read())) if os.path.exists(f'{D}/sitemap.xml') else {}
 SITE = 'https://mapabicicatalunya.com'
 PROVN = {'B': 'Barcelona', 'G': 'Girona', 'L': 'Lleida', 'T': 'Tarragona'}
 def slug(s):
     s = unicodedata.normalize('NFD', s.lower().replace('’', "'")).encode('ascii', 'ignore').decode()
     return re.sub(r'[^a-z0-9]+', '-', s).strip('-')
-CUR = ['ca']
 def n(x, d=0):
     s = f'{x:,.{d}f}'
     if CUR[0] == 'en':
@@ -39,7 +50,7 @@ CSS = """@font-face{font-family:'Instrument Sans';font-weight:400;font-display:s
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b151b);--sand:light-dark(#f6f3ec,#101e26);--sea:light-dark(#d4ecf3,#0d2632);--ink:light-dark(#0f1d26,#eaf2f4);--mute:light-dark(#566770,#9db1b8);--line:light-dark(#e6e2d6,#22363f);--pink:light-dark(#e3166f,#ff5c9f);--green:light-dark(#0f9358,#3ccf8e);--blue:light-dark(#2459e0,#6f9dff);--blue:light-dark(#2459e0,#6f9dff);--chip:light-dark(#f2f5f6,#182d37);--panel:light-dark(#fff,#10212a)}
 *{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Instrument Sans","IS Fallback",system-ui,sans-serif}a{color:inherit}
 header{display:flex;align-items:center;gap:16px;padding:14px max(5vw,16px);background:var(--sea)}header a.logo{font-weight:700;font-size:21px;text-decoration:none;display:flex;gap:9px;align-items:center}header .btn{margin-left:auto}
-.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}.btn.pink{background:var(--pink);color:#fff}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none}.btn.pink{background:var(--pink);color:light-dark(#fff,#0b151b)}
 main{max-width:980px;margin:0 auto;padding:36px max(5vw,16px) 60px}nav.bc{font-size:14px;color:var(--mute);margin-bottom:12px}nav.bc a{color:var(--mute)}
 h1{font-size:clamp(32px,5vw,50px);line-height:1.05;letter-spacing:-.03em;margin:0 0 10px}h2{font-size:24px;letter-spacing:-.02em;margin:38px 0 12px}
 .lead{font-size:19px;color:var(--mute);max-width:720px}.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:24px 0}.kv div{background:var(--chip);border-radius:16px;padding:14px}.kv b{display:block;font-size:28px;letter-spacing:-.03em;line-height:1.1}.kv span{font-size:13.5px;color:var(--mute)}
@@ -84,7 +95,7 @@ def ordn(k, lg):
 
 L = {
     'ca': dict(mdir='municipis', cdir='comarques', open='Obre el mapa', all='Tots els municipis', muns='Municipis', km='km de carril bici', kmh='km per 1.000 hab.', pos='posició de {nl} a Catalunya', hab='habitants',
-               foot='Dades de carrils: <a href="https://carrilbici.opendata.cat/">carrilbici.opendata.cat</a> a partir d’OpenStreetMap (ODbL), actualització del 21/11/2026. Límits: ICGC/IGN.',
+               foot='Dades de carrils: <a href="https://carrilbici.opendata.cat/">carrilbici.opendata.cat</a> a partir d’OpenStreetMap (ODbL), actualització del @DATA@. Límits: ICGC/IGN.',
                types='Tipus de carril', tseg='Segregat', tcar='Carril pintat', tcam='Camí bici', tcomp='Compartit amb cotxes', lit='{l}% il·luminat · {p}% pavimentat.',
                cmp='Comparat amb la resta', cmpp='Km de carril per cada 1.000 habitants.', com='Comarca', prov='Província', cat='Catalunya',
                st='Carrers i vies amb més carril', via='Via', len='Longitud', routes='Rutes en bici que hi passen', others='Altres municipis {c}', mun='Municipi', kmc='Km', kmhc='Km / 1.000 hab.', habc='Habitants',
@@ -93,14 +104,14 @@ L = {
                leadm='{n} ({c}) té <b>{km} km de carril bici</b> repartits en {tr} trams. Són {h} km per cada 1.000 habitants, {mc} que la mitjana {cd} ({ch}) i {mt} que la de Catalunya ({th}).',
                desc0='{n} encara no té carril bici mapat a OpenStreetMap. Mira els municipis veïns {cd} amb carril i les rutes en bici properes.',
                lead0='{n} ({c}, {pob} habitants) encara no té cap tram de carril bici mapat a OpenStreetMap. {ca}, {nl} dels {nn} municipis en tenen.',
-               q1='Quants quilòmetres de carril bici té {n}?', a1='{n} té {km} km de carril bici segons OpenStreetMap (novembre de 2026).',
+               q1='Quants quilòmetres de carril bici té {n}?', a1='{n} té {km} km de carril bici segons OpenStreetMap (@MES@).',
                q2='{n} té més carril bici per habitant que la mitjana?', a2='{n} té {h} km per cada 1.000 habitants; la mitjana de Catalunya és {th}.',
                titm='Carril bici a {n}: mapa i {km} km · Rodem', titm0='Carril bici a {n}: mapa i rutes properes · Rodem', titc='Carril bici {c}: mapa i {km} km · Rodem',
                leadc='{C} té <b>{km} km de carril bici</b>: {h} km per cada 1.000 habitants. {nl} dels {nn} municipis en tenen, i hi viu el {cov}% de la població. És la {rk} comarca de Catalunya en quilòmetres.',
                descc='{C} té {km} km de carril bici en {nl} dels {nn} municipis. Mapa, rànquing de tots els municipis, rutes en bici i preguntes freqüents.', kmcar='km de carril', mcar='municipis amb carril',
                idxh='Carril bici a tots els municipis de Catalunya', idxl='{km} km de carril bici en {nl} dels 947 municipis. Tria una comarca o un municipi.', idxd='Quilòmetres de carril bici dels 947 municipis i 43 comarques de Catalunya.', other='Castellano', locale='ca_ES', goto='Planifica una ruta en bici fins a {n} pels carrers més tranquils', plan='Com hi vaig?'),
     'es': dict(mdir='municipios', cdir='comarcas', open='Abrir el mapa', all='Todos los municipios', muns='Municipios', km='km de carril bici', kmh='km por 1.000 hab.', pos='posición de {nl} en Cataluña', hab='habitantes',
-               foot='Datos de carriles: <a href="https://carrilbici.opendata.cat/">carrilbici.opendata.cat</a> a partir de OpenStreetMap (ODbL), actualización del 21/11/2026. Límites: ICGC/IGN.',
+               foot='Datos de carriles: <a href="https://carrilbici.opendata.cat/">carrilbici.opendata.cat</a> a partir de OpenStreetMap (ODbL), actualización del @DATA@. Límites: ICGC/IGN.',
                types='Tipos de carril', tseg='Segregado', tcar='Carril pintado', tcam='Camino bici', tcomp='Compartido con coches', lit='{l}% iluminado · {p}% pavimentado.',
                cmp='Comparado con el resto', cmpp='Km de carril por cada 1.000 habitantes.', com='Comarca', prov='Provincia', cat='Cataluña',
                st='Calles y vías con más carril', via='Vía', len='Longitud', routes='Rutas en bici que pasan por aquí', others='Otros municipios {c}', mun='Municipio', kmc='Km', kmhc='Km / 1.000 hab.', habc='Habitantes',
@@ -109,7 +120,7 @@ L = {
                leadm='{n} ({c}) tiene <b>{km} km de carril bici</b> repartidos en {tr} tramos. Son {h} km por cada 1.000 habitantes, {mc} que la media {cd} ({ch}) y {mt} que la de Cataluña ({th}).',
                desc0='{n} todavía no tiene carril bici mapeado en OpenStreetMap. Mira los municipios vecinos {cd} con carril y las rutas en bici cercanas.',
                lead0='{n} ({c}, {pob} habitantes) todavía no tiene ningún tramo de carril bici mapeado en OpenStreetMap. {ca}, {nl} de los {nn} municipios tienen.',
-               q1='¿Cuántos kilómetros de carril bici tiene {n}?', a1='{n} tiene {km} km de carril bici según OpenStreetMap (noviembre de 2026).',
+               q1='¿Cuántos kilómetros de carril bici tiene {n}?', a1='{n} tiene {km} km de carril bici según OpenStreetMap (@MES@).',
                q2='¿{n} tiene más carril bici por habitante que la media?', a2='{n} tiene {h} km por cada 1.000 habitantes; la media de Cataluña es {th}.',
                titm='Carril bici en {n}: mapa y {km} km · Rodem', titm0='Carril bici en {n}: mapa y rutas cercanas · Rodem', titc='Carril bici {c}: mapa y {km} km · Rodem',
                leadc='{C} tiene <b>{km} km de carril bici</b>: {h} km por cada 1.000 habitantes. {nl} de los {nn} municipios tienen, y en ellos vive el {cov}% de la población. Es la {rk} comarca de Cataluña en kilómetros.',
@@ -119,7 +130,7 @@ L = {
 
 
 L['en'] = dict(mdir='municipalities', cdir='comarques', open='Open the map', all='All municipalities', muns='Municipalities', km='km of bike lanes', kmh='km per 1,000 people', pos='rank out of {nl} in Catalonia', hab='inhabitants',
-    foot='Bike lane data: <a href="https://carrilbici.opendata.cat/">carrilbici.opendata.cat</a> from OpenStreetMap (ODbL), updated 21/11/2026. Boundaries: ICGC/IGN.',
+    foot='Bike lane data: <a href="https://carrilbici.opendata.cat/">carrilbici.opendata.cat</a> from OpenStreetMap (ODbL), updated @DATA@. Boundaries: ICGC/IGN.',
     types='Lane types', tseg='Segregated', tcar='Painted lane', tcam='Bike path', tcomp='Shared with cars', lit='{l}% lit · {p}% paved.',
     cmp='How it compares', cmpp='Km of bike lane per 1,000 inhabitants.', com='Comarca', prov='Province', cat='Catalonia',
     st='Streets with the most bike lanes', via='Street', len='Length', routes='Cycle routes through here', others='Other towns in {c}', mun='Municipality', kmc='Km', kmhc='Km / 1,000 people', habc='Inhabitants',
@@ -128,7 +139,7 @@ L['en'] = dict(mdir='municipalities', cdir='comarques', open='Open the map', all
     leadm='{n} ({c}) has <b>{km} km of bike lanes</b> across {tr} sections. That is {h} km per 1,000 inhabitants, {mc} than the {cd} average ({ch}) and {mt} than Catalonia’s ({th}).',
     desc0='{n} has no bike lanes mapped on OpenStreetMap yet. See nearby towns in {cd} with bike lanes and nearby cycle routes.',
     lead0='{n} ({c}, {pob} inhabitants) has no bike lane mapped on OpenStreetMap yet. {ca}, {nl} of the {nn} municipalities have one.',
-    q1='How many kilometres of bike lanes does {n} have?', a1='{n} has {km} km of bike lanes according to OpenStreetMap (November 2026).',
+    q1='How many kilometres of bike lanes does {n} have?', a1='{n} has {km} km of bike lanes according to OpenStreetMap (@MES@).',
     q2='Does {n} have more bike lanes per person than average?', a2='{n} has {h} km per 1,000 inhabitants; the Catalan average is {th}.',
     titm='Bike lanes in {n}: map and {km} km · Rodem', titm0='Bike lanes in {n}: map and nearby routes · Rodem', titc='Bike lanes {c}: map and {km} km · Rodem',
     leadc='{C} has <b>{km} km of bike lanes</b>: {h} km per 1,000 inhabitants. {nl} of its {nn} municipalities have them, home to {cov}% of the population. It ranks {rk} among Catalonia’s comarques by length.',
@@ -175,8 +186,11 @@ def page(lg, path, alt, title, desc, body, depth, faq=None, crumbs=None, extra=N
          f'<a class="btn" href="{up}index.html{hq}#mapa">{T["open"]}</a></header><main>{body}</main>\n'
          + footer_html(lg, up, hq, T["foot"]) + '</body></html>')
     h = h.replace(f'{up}index.html?lang=es', f'{up}castellano.html').replace(f'{up}index.html?lang=en', f'{up}english.html')
-    os.makedirs(os.path.dirname(f'{D}/{path}'), exist_ok=True)
-    open(f'{D}/{path}', 'w').write(h)
+    h = h.replace('@DATA@', DATA_TXT).replace('@MES@', MES_TXT[lg])
+    fp = f'{D}/{path}'; os.makedirs(os.path.dirname(fp), exist_ok=True)
+    if path not in ABANS: ABANS[path] = open(fp).read() if os.path.exists(fp) else None
+    (CANVIADES.discard if ABANS[path] == h else CANVIADES.add)(path)
+    open(fp, 'w').write(h)
 
 
 OGSRC = []
@@ -472,14 +486,14 @@ PP = {
  'ca': dict(path='planificador-rutes-bici.html', alt='es/planificador-rutas-bici.html', t='Planificador de rutes en bici per Barcelona i Catalunya · Rodem',
    d='Calcula la ruta en bici més segura: per carrils bici, zones 30, superilles i carrers tranquils. Indicacions pas a pas, navegació amb GPS, perfil d’altitud i GPX. Gratis.',
    h1='Planificador de rutes en bici', lead='Digues d’on surts i on vas: Rodem busca el camí que passa per més carrils bici i zones pacificades i evita les vies amb molt trànsit.',
-   f=['<b>Tres perfils</b>: més segura, equilibrada o més directa.', '<b>Navegació amb GPS</b> i indicacions per veu, que es recalculen si et desvies.', '<b>Quant fas per cada tipus de via</b>: carril bici, zona pacificada, carrer tranquil o amb trànsit.', '<b>Perfil d’altitud</b>, calories i CO₂ estalviat.', '<b>Parades</b>, Casa i Feina desats i rutes recents.', '<b>Aparcaments de bici</b> i Bicing a prop del destí.', '<b>Funciona sense connexió</b> un cop has fet servir una zona.'],
-   q=[('Quina ruta tria el planificador?', 'Prioritza els carrils bici exclusius, després els carrils a la calçada, els carrers de prioritat invertida i superilles, les zones 30 i els carrers de vianants, i evita les vies principals amb molt trànsit. Respecta els sentits únics.'), ('És gratis?', 'Sí. Rodem és gratuït, sense registre i sense publicitat.'), ('D’on surten les dades?', 'Dels carrers d’OpenStreetMap (ODbL) i dels carrils bici de carrilbici.opendata.cat.')],
+   f=['<b>Rutes curtes i llargues</b>: de casa a la feina o de punta a punta de Catalunya, partides en etapes i amb els pobles per on passes.', '<b>Quatre perfils</b>: amb nens, més segura, equilibrada o més directa. I pots evitar la terra o les pujades.', '<b>Navegació amb GPS</b> i indicacions per veu, que es recalculen si et desvies.', '<b>Quant fas per cada tipus de via</b>: carril bici, zona pacificada, carrer tranquil o amb trànsit.', '<b>Perfil d’altitud</b>, calories i CO₂ estalviat.', '<b>Fins a 8 parades</b>, Casa i Feina desats i rutes recents.', '<b>Aparcaments de bici</b> i Bicing a prop del destí.', '<b>Funciona sense connexió</b> un cop has fet servir una zona.'],
+   q=[('Puc planificar una ruta de llarga distància?', 'Sí. Escriu l’origen i el destí encara que siguin a 200 km. Rodem et diu quants quilòmetres són sense asfaltar, quant puges, per quins pobles passes i com partir la ruta en etapes.'), ('Quina ruta tria el planificador?', 'Prioritza els carrils bici exclusius, després els carrils a la calçada, els carrers de prioritat invertida i superilles, les zones 30 i els carrers de vianants, i evita les vies principals amb molt trànsit. Respecta els sentits únics.'), ('És gratis?', 'Sí. Rodem és gratuït, sense registre i sense publicitat.'), ('D’on surten les dades?', 'Dels carrers d’OpenStreetMap (ODbL) i dels carrils bici de carrilbici.opendata.cat.')],
    ctab='Obre el planificador', qh='Preguntes freqüents', fh='Què pots fer'),
  'es': dict(path='es/planificador-rutas-bici.html', alt='planificador-rutes-bici.html', t='Planificador de rutas en bici por Barcelona y Cataluña · Rodem',
    d='Calcula la ruta en bici más segura: por carriles bici, zonas 30, supermanzanas y calles tranquilas. Indicaciones paso a paso, navegación con GPS, perfil de altitud y GPX. Gratis.',
    h1='Planificador de rutas en bici', lead='Dinos de dónde sales y adónde vas: Rodem busca el camino que pasa por más carriles bici y zonas pacificadas y evita las vías con mucho tráfico.',
-   f=['<b>Tres perfiles</b>: más segura, equilibrada o más directa.', '<b>Navegación con GPS</b> e indicaciones por voz, que se recalculan si te desvías.', '<b>Cuánto haces por cada tipo de vía</b>: carril bici, zona pacificada, calle tranquila o con tráfico.', '<b>Perfil de altitud</b>, calorías y CO₂ ahorrado.', '<b>Paradas</b>, Casa y Trabajo guardados y rutas recientes.', '<b>Aparcamientos de bici</b> y Bicing cerca del destino.', '<b>Funciona sin conexión</b> una vez has usado una zona.'],
-   q=[('¿Qué ruta elige el planificador?', 'Prioriza los carriles bici exclusivos, después los carriles en la calzada, las calles de prioridad invertida y supermanzanas, las zonas 30 y las calles peatonales, y evita las vías principales con mucho tráfico. Respeta los sentidos únicos.'), ('¿Es gratis?', 'Sí. Rodem es gratuito, sin registro y sin publicidad.'), ('¿De dónde salen los datos?', 'De las calles de OpenStreetMap (ODbL) y de los carriles bici de carrilbici.opendata.cat.')],
+   f=['<b>Rutas cortas y largas</b>: de casa al trabajo o de punta a punta de Cataluña, divididas en etapas y con los pueblos por donde pasas.', '<b>Cuatro perfiles</b>: con niños, más segura, equilibrada o más directa. Y puedes evitar la tierra o las subidas.', '<b>Navegación con GPS</b> e indicaciones por voz, que se recalculan si te desvías.', '<b>Cuánto haces por cada tipo de vía</b>: carril bici, zona pacificada, calle tranquila o con tráfico.', '<b>Perfil de altitud</b>, calorías y CO₂ ahorrado.', '<b>Hasta 8 paradas</b>, Casa y Trabajo guardados y rutas recientes.', '<b>Aparcamientos de bici</b> y Bicing cerca del destino.', '<b>Funciona sin conexión</b> una vez has usado una zona.'],
+   q=[('¿Puedo planificar una ruta de larga distancia?', 'Sí. Escribe el origen y el destino aunque estén a 200 km. Rodem te dice cuántos kilómetros son sin asfaltar, cuánto subes, por qué pueblos pasas y cómo dividir la ruta en etapas.'), ('¿Qué ruta elige el planificador?', 'Prioriza los carriles bici exclusivos, después los carriles en la calzada, las calles de prioridad invertida y supermanzanas, las zonas 30 y las calles peatonales, y evita las vías principales con mucho tráfico. Respeta los sentidos únicos.'), ('¿Es gratis?', 'Sí. Rodem es gratuito, sin registro y sin publicidad.'), ('¿De dónde salen los datos?', 'De las calles de OpenStreetMap (ODbL) y de los carriles bici de carrilbici.opendata.cat.')],
    ctab='Abrir el planificador', qh='Preguntas frecuentes', fh='Qué puedes hacer'),
 }
 
@@ -492,8 +506,8 @@ SP['en'] = dict(path='en/bike-lanes-barcelona-metropolitan-area.html', t='Bike l
 PP['en'] = dict(path='en/bike-route-planner-barcelona.html', t='Bike route planner for Barcelona and Catalonia · Rodem',
    d='Find the safest bike route: along bike lanes, 30 km/h zones, superblocks and quiet streets. Turn-by-turn directions, GPS navigation, elevation profile and GPX. Free.',
    h1='Bike route planner', lead='Tell us where you start and where you’re going: Rodem finds the way with the most bike lanes and calmed streets and avoids busy roads.',
-   f=['<b>Three profiles</b>: safest, balanced or most direct.', '<b>GPS navigation</b> with voice directions that reroute if you go off course.', '<b>How much of each type of street</b>: bike lane, calmed zone, quiet street or busy road.', '<b>Elevation profile</b>, calories and CO₂ saved.', '<b>Stops</b>, saved Home and Work, and recent routes.', '<b>Bike parking</b> and bike share near your destination.', '<b>Works offline</b> once you have used an area.'],
-   q=[('Which route does the planner choose?', 'It favours dedicated bike lanes, then on-road lanes, shared-surface streets and superblocks, 30 km/h zones and pedestrian streets, and avoids busy main roads. It respects one-way streets.'), ('Is it free?', 'Yes. Rodem is free, with no sign-up and no ads.'), ('Where does the data come from?', 'Streets from OpenStreetMap (ODbL) and bike lanes from carrilbici.opendata.cat.')],
+   f=['<b>Short and long routes</b>: from home to work or right across Catalonia, split into stages and with the towns you ride through.', '<b>Four profiles</b>: with kids, safest, balanced or most direct. You can also avoid unpaved roads or climbs.', '<b>GPS navigation</b> with voice directions that reroute if you go off course.', '<b>How much of each type of street</b>: bike lane, calmed zone, quiet street or busy road.', '<b>Elevation profile</b>, calories and CO₂ saved.', '<b>Up to 8 stops</b>, saved Home and Work, and recent routes.', '<b>Bike parking</b> and bike share near your destination.', '<b>Works offline</b> once you have used an area.'],
+   q=[('Can I plan a long-distance route?', 'Yes. Type the start and the destination even if they are 200 km apart. Rodem tells you how much is unpaved, how much you climb, which towns you ride through and how to split the route into stages.'), ('Which route does the planner choose?', 'It favours dedicated bike lanes, then on-road lanes, shared-surface streets and superblocks, 30 km/h zones and pedestrian streets, and avoids busy main roads. It respects one-way streets.'), ('Is it free?', 'Yes. Rodem is free, with no sign-up and no ads.'), ('Where does the data come from?', 'Streets from OpenStreetMap (ODbL) and bike lanes from carrilbici.opendata.cat.')],
    ctab='Open the planner', qh='Frequently asked questions', fh='What you can do')
 for lg in LGS:
     CUR[0] = lg
@@ -520,14 +534,14 @@ def _sm(u):
     al = PATHALT.get(pth, {})
     x = ''.join(f'<xhtml:link rel="alternate" hreflang="{k}" href="{SITE}/{v}"/>' for k, v in al.items())
     im = f'<image:image><image:loc>{SITE}/{OGMAP[pth]}</image:loc></image:image>' if pth in OGMAP else ''
-    return f'<url><loc>{u}</loc><lastmod>2026-11-30</lastmod>{x}{im}</url>'
+    return f'<url><loc>{u}</loc><lastmod>{AVUI if pth in CANVIADES else LASTMOD.get(u, AVUI)}</lastmod>{x}{im}</url>'
 open(f'{D}/sitemap.xml', 'w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' + ''.join(_sm(u) for u in urls) + '</urlset>')
 open(f'{D}/robots.txt', 'w').write(f'User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n')
 CUR[0] = 'ca'
 _top = sorted(MUN, key=lambda x: -x['km'])[:30]
 open(f'{D}/llms.txt', 'w').write(f"""# Rodem · Mapa bici Catalunya
 
-> Mapa gratuït dels carrils bici de tot Catalunya (947 municipis, {n(S['tot']['km'])} km), amb zones pacificades, vies verdes i un planificador de rutes en bici que prioritza carrils bici i carrers tranquils. Funciona com a web i com a app (PWA) sense connexió. Dades obertes d'OpenStreetMap (ODbL) i carrilbici.opendata.cat. Disponible en català, castellà i anglès.
+> Mapa gratuït dels carrils bici de tot Catalunya (947 municipis, {n(S['tot']['km'])} km), amb zones pacificades, vies verdes i un planificador de rutes en bici que prioritza carrils bici i carrers tranquils, per a trajectes urbans i de llarga distància per tot Catalunya (amb desnivell, etapes i fins a 8 parades). Funciona com a web i com a app (PWA) sense connexió. Dades obertes d'OpenStreetMap (ODbL) i carrilbici.opendata.cat. Disponible en català, castellà i anglès.
 
 ## Principal
 - [Mapa i planificador]({SITE}/): mapa interactiu de carrils bici i planificador de rutes (català)
@@ -537,6 +551,7 @@ open(f'{D}/llms.txt', 'w').write(f"""# Rodem · Mapa bici Catalunya
 - [Carril bici a l'AMB]({SITE}/carril-bici-amb.html): els 36 municipis de l'Àrea Metropolitana de Barcelona
 - [Rànquing de municipis]({SITE}/ranquing-carril-bici.html): municipis amb més carril bici
 - [Rutes en bici i vies verdes]({SITE}/rutes/index.html)
+- [Sortides en bici des de Barcelona]({SITE}/sortides-bici-barcelona.html): rutes des de la ciutat i combinades amb tren, i normes per portar la bici al tren
 - [Normes per anar en bici a Catalunya i Barcelona]({SITE}/normes-bici-catalunya.html): casc, vorera, avançaments (reforma DGT d'octubre de 2026)
 - [Tots els municipis]({SITE}/municipis/index.html): fitxa de carril bici de cada municipi
 - [Anar a la feina en bici]({SITE}/anar-a-la-feina-en-bici.html): guia pràctica per anar a treballar en bici
@@ -547,7 +562,7 @@ open(f'{D}/llms.txt', 'w').write(f"""# Rodem · Mapa bici Catalunya
 ## Optional
 - [Sitemap]({SITE}/sitemap.xml)
 """)
-json.dump(OGSRC, open('/tmp/og_src.json', 'w'), ensure_ascii=False)
+json.dump(OGSRC, open(os.path.join(__import__('tempfile').gettempdir(), 'og_src.json'), 'w'), ensure_ascii=False)
 print(len(urls), 'urls')
 
 open(f'{D}/404.html', 'w').write(f"""<!DOCTYPE html><html lang="ca"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pàgina no trobada · Rodem</title><meta name="robots" content="noindex"><link rel="icon" href="/icon.svg"><style>{CSS.replace('../fonts/', '/fonts/')}</style></head><body><header><a class="logo" href="/">{LOGO}<span class="lw">Rodem<small>Mapa bici Catalunya</small></span></a><a class="btn" href="/#mapa" style="margin-left:auto">Obre el mapa</a></header><main><h1>Aquí no hi ha carril 🚲</h1><p class="lead">No hem trobat aquesta pàgina. · No hemos encontrado esta página. · We couldn’t find this page.</p><div class="cta"><p>Planifica una ruta o busca el teu poble.</p><a class="btn pink" href="/#planifica">Planifica una ruta</a></div><p><a href="/municipis/index.html">Tots els municipis</a> · <a href="/es/municipios/index.html">Todos los municipios</a> · <a href="/en/municipalities/index.html">All municipalities</a></p></main></body></html>""")
